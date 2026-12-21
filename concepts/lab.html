@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Double Arc · Tank Game Remastered</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #161919;
+      color: #f6f0e1;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1500px, 97%);
+      margin: 0 auto;
+      padding: clamp(12px, 3vw, 38px) 0;
+    }
+    header,
+    nav,
+    footer,
+    .pair {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 0 0 18px;
+    }
+    h1 {
+      font:
+        italic 36px/1 Georgia,
+        serif;
+      margin: 0;
+    }
+    button,
+    a,
+    small {
+      color: inherit;
+      font:
+        600 12px/1.4 ui-monospace,
+        monospace;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    button {
+      border-radius: 4px;
+      background: #252928;
+      border: 1px solid #565f5b;
+      padding: 10px 14px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: #ebddbf;
+      color: #15191c;
+    }
+    a {
+      color: #fcbb77;
+      text-underline-offset: 4px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2.25;
+      touch-action: none;
+    }
+    small {
+      color: #b9c4bd;
+    }
+    footer {
+      padding-top: 16px;
+    }
+    p {
+      margin: 12px 0;
+      color: #c6c9c7;
+      line-height: 1.45;
+    }
+    .touch {
+      display: none;
+    }
+    @media (max-width: 750px), (pointer: coarse) {
+      .touch {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        padding-top: 10px;
+      }
+      .touch button {
+        flex: 1;
+        font-size: 15px;
+        padding: 14px 5px;
+      }
+      button {
+        padding: 8px 10px;
+      }
+      h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Double Arc</h1>
+      <nav aria-label="Motion palette">
+        <button id="paper" aria-pressed="true">Red Winter</button
+        ><button id="scope" aria-pressed="false">Ghost Signal</button>
+      </nav>
+    </header>
+    <canvas
+      width="1350"
+      height="600"
+      aria-label="Tank duel. Left and right arrows move, Shift boosts, Space fires."
+    ></canvas>
+    <div class="touch">
+      <button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button
+      ><button data-k="ShiftLeft">Boost</button
+      ><button data-k="Space">Fire</button>
+    </div>
+    <footer>
+      <div class="pair">
+        <button id="start">Play duel</button><button id="pause">Pause</button
+        ><button id="reset">Restart</button>
+      </div>
+      <small id="state" aria-live="polite">Autoplay</small
+      ><a href="index.html">Art gallery ↗</a>
+    </footer>
+    <p>
+      ← → move · Shift boosts · Space fires · P pauses. Leave the striped zone
+      before the coils discharge. Change styles mid-fight to compare the same
+      attack.
+    </p>
+    <small>Motion study · shortened encounter · experimental timings</small>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      c = $("canvas"),
+      ctx = c.getContext("2d");
+    const palettes = [
+      [
+        "#f4e6c7",
+        "#272425",
+        "#164879",
+        "#ce3925",
+        "#ed9e32",
+        "#fff5d7",
+        "#75614a",
+      ],
+      [
+        "#051718",
+        "#9ab7ac",
+        "#47ffcf",
+        "#ff5b49",
+        "#ffb83b",
+        "#eaffda",
+        "#28605b",
+      ],
+    ];
+    let k = 0,
+      base,
+      ink,
+      hero,
+      red,
+      gold,
+      white,
+      dim,
+      field = document.createElement("canvas"),
+      g = ctx;
+    field.width = 1350;
+    field.height = 600;
+    function box(x, y, w, h, color) {
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+    }
+    function line(x, y, u, v, color, w = 1) {
+      g.strokeStyle = color;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(u, v);
+      g.stroke();
+    }
+    function shape(a, b, s, l = 2) {
+      g.beginPath();
+      for (let i = 0; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]);
+      g.closePath();
+      if (b) {
+        g.fillStyle = b;
+        g.fill();
+      }
+      if (s) {
+        g.strokeStyle = s;
+        g.lineWidth = l;
+        g.stroke();
+      }
+    }
+    function circle(x, y, r, b, s, w = 2) {
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      if (b) {
+        g.fillStyle = b;
+        g.fill();
+      }
+      if (s) {
+        g.strokeStyle = s;
+        g.lineWidth = w;
+        g.stroke();
+      }
+    }
+    function label(str, x, y, size, color, align = "left") {
+      g.fillStyle = color;
+      g.font = "bold " + size + "px monospace";
+      g.textAlign = align;
+      g.fillText(str, x, y);
+    }
+    function palette(i) {
+      k = i;
+      [base, ink, hero, red, gold, white, dim] = palettes[i];
+      $("#paper").setAttribute("aria-pressed", i === 0);
+      $("#scope").setAttribute("aria-pressed", i === 1);
+      g = field.getContext("2d");
+      box(0, 0, 1350, 600, base);
+      let s = 42;
+      const rand = () =>
+        (s = (Math.imul(1664525, s) + 1013904223) >>> 0) / 4294967296;
+      if (k) {
+        for (let x = 0; x < 1350; x += 50) line(x, 0, x, 600, "#0c302e");
+        for (let y = 0; y < 600; y += 50) line(0, y, 1350, y, "#0c302e");
+        for (let j = 0; j < 18; j++) {
+          g.globalAlpha = 0.35;
+          let a = rand() * 1350,
+            b = rand() * 610;
+          for (let r = 30; r < 95; r += 14) {
+            g.beginPath();
+            for (let i = 0; i < 90; i++) {
+              const t = (i * Math.PI) / 43;
+              g.lineTo(
+                a + Math.cos(t) * (r + 8 * Math.cos(4 * t)),
+                b + 0.63 * Math.sin(t) * (r + 15 * Math.cos(3 * t)),
+              );
+            }
+            g.strokeStyle = dim;
+            g.stroke();
+          }
+        }
+        g.globalAlpha = 1;
+        for (let x = 75; x < 1350; x += 150)
+          for (let y = 75; y < 600; y += 150) {
+            line(x - 4, y, x + 4, y, dim, 2);
+            line(x, y - 4, x, y + 4, dim, 2);
+          }
+      } else {
+        for (let j = 0; j < 90; j++) {
+          let x = rand() * 1350,
+            y = rand() * 600;
+          g.globalAlpha = 0.19;
+          for (let n = 0; n < Math.floor(rand() * 26) + 4; n++)
+            line(
+              x + n * 5,
+              y,
+              x + n * 5 + rand() * 21,
+              y - 10 * rand(),
+              hero,
+              1.5,
+            );
+        }
+        for (let j = 0; j < 18; j++) {
+          let x = rand() * 1350,
+            y = rand() * 550;
+          g.globalAlpha = 0.25;
+          for (let z = 0; z < 6; z++) {
+            let xx = x + (rand() - 0.3) * 60,
+              yy = y + rand() * 28;
+            line(x, y, xx, yy, hero, 1.1);
+            x = xx;
+            y = yy;
+          }
+        }
+        g.globalAlpha = 0.85;
+        for (let edge of [0, 1350])
+          for (let j = 0; j < 30; j++) {
+            let x = edge + (rand() - 0.5) * 94,
+              y = 85 + rand() * 400,
+              h = 22 + rand() * 48;
+            line(x, y, x, y - h, hero, 3);
+            for (let a = 0; a < 4; a++) {
+              let w = h * (0.15 + a * 0.055),
+                yy = y - h + a * h * 0.18;
+              shape(
+                [
+                  x,
+                  yy,
+                  x - w,
+                  yy + h * 0.38,
+                  x,
+                  yy + h * 0.29,
+                  x + w,
+                  yy + h * 0.38,
+                ],
+                hero,
+              );
+            }
+          }
+        g.globalAlpha = 0.1;
+        for (let j = 0; j < 52000; j++)
+          box(
+            rand() * 1350,
+            rand() * 600,
+            rand() * 2 + 0.6,
+            rand() * 1.7 + 0.4,
+            rand() > 0.5 ? ink : white,
+          );
+      }
+      g.globalAlpha = 1;
+      g = ctx;
+    }
+    function tank(x, y, type, scale = 1) {
+      g.save();
+      g.translate(Math.round(x), Math.round(y));
+      g.scale(scale, scale);
+      const own = type === "you",
+        boss = type === "boss",
+        t = own ? hero : boss && k ? gold : red,
+        d = k ? t : ink,
+        b = k ? base : t;
+      if (own) g.rotate(Math.PI);
+      if (!k) {
+        g.globalAlpha = 0.17;
+        box(-28, -23, 66, 59, ink);
+        g.globalAlpha = 1;
+      }
+      for (let a of [-1, 1]) {
+        let u = a * 26;
+        box(u - 8, -29, 16, 57, d);
+        box(u - 6, -27, 12, 53, k ? base : dim);
+        for (let n = -25; n <= 25; n += 6)
+          line(u - 6, n, u + 6, n, k ? d : ink, 3);
+        box(u - 5, -22, 10, 21, b);
+        box(u - 4, -18, 8, 3, k ? t : white);
+      }
+      shape(
+        [
+          -21, -28, 21, -28, 25, -20, 23, 18, 13, 27, -13, 27, -23, 18, -25,
+          -20,
+        ],
+        b,
+        d,
+        3,
+      );
+      for (let i = -12; i <= 12; i += 6) line(i, -23, i, -15, k ? d : ink, 2);
+      if (type === "runner") {
+        for (let n of [-9, 3])
+          shape(
+            [-18, n, 0, n + 9, 18, n, 18, n + 6, 0, n + 15, -18, n + 6],
+            k ? t : white,
+          );
+      } else {
+        if (type === "plow")
+          shape(
+            [-40, 22, 0, 30, 40, 22, 39, 31, 0, 40, -39, 31],
+            k ? base : ink,
+            d,
+            2,
+          );
+        for (let m of boss ? [-12, 12] : [0]) {
+          const r = boss ? 10 : 15;
+          circle(m, 2, r, k ? base : ink, d, 2);
+          circle(m, 2, r - 4, boss ? gold : b, k ? t : white, 2);
+          box(m - 5, 8, 10, 30, d);
+          box(m - 3, 9, 6, 27, b);
+          box(m - 7, 30, 14, 9, d);
+          box(m - 5, 31, 10, 3, k ? base : white);
+        }
+      }
+      if (boss) {
+        box(-21, -18, 42, 4, d);
+        for (let i of [-1, 1]) {
+          circle(i * 27, 12, 6, k ? base : gold, d);
+          circle(i * 27, 12, 2, d);
+        }
+      }
+      g.restore();
+    }
+    let hold = 0,
+      held = {},
+      auto = true,
+      paused = false,
+      tick,
+      px,
+      bx,
+      hp,
+      bhp,
+      ammo,
+      fuel,
+      shots,
+      enemies,
+      fx,
+      end,
+      cool,
+      load,
+      arc,
+      score;
+    function reset() {
+      hold = 0;
+      tick = 0;
+      px = 675;
+      bx = 675;
+      hp = 200;
+      bhp = 42;
+      ammo = 10;
+      fuel = 155;
+      shots = [];
+      fx = [];
+      end = "";
+      cool = 0;
+      load = 0;
+      score = 0;
+      arc = 675;
+      paused = false;
+      enemies = [
+        { x: 301, y: 135, type: "runner" },
+        { x: 353, y: 111, type: "runner" },
+        { x: 249, y: 111, type: "runner" },
+        { x: 1120, y: 221, type: "plow" },
+        { x: 925, y: 90, type: "gun" },
+      ];
+      statusText();
+    }
+    function statusText() {
+      $("#state").textContent =
+        end || (paused ? "Paused" : auto ? "Autoplay" : "Manual control");
+      $("#start").textContent = auto ? "Play duel" : "Watch demo";
+      $("#pause").textContent = end
+        ? "Play again"
+        : paused
+          ? "Resume"
+          : "Pause";
+    }
+    function spark(x, y) {
+      fx.push({ x, y, n: 22 });
+    }
+    function step() {
+      if (end) {
+        if (auto && ++hold >= 90) reset();
+        return;
+      }
+      tick++;
+      const m = tick % 540;
+      bx = 675 + Math.sin(tick / 127) * 330;
+      if (m === 280) arc = bx;
+      if (m === 0) {
+        arc = bx;
+        enemies.push(
+          { x: 220, y: 50, type: "runner" },
+          { x: 270, y: 50, type: "runner" },
+          { x: 245, y: 98, type: "runner" },
+          { x: 1130, y: 60, type: "plow" },
+        );
+      }
+      let aim = bx + Math.cos(tick / 127) * 36;
+      if (m < 280 && auto) {
+        const closest = shots.find(
+          (a) => a.dy > 0 && a.y > 353 && a.y < 547 && Math.abs(a.x - px) < 76,
+        );
+        if (closest) aim = px + (px > closest.x ? 154 : -154);
+      }
+      if (m >= 280 && m < 468) aim = arc + (arc > 675 ? -275 : 275);
+      const dir = auto
+        ? Math.abs(px - aim) < 7
+          ? 0
+          : Math.sign(aim - px)
+        : Number(!!held.ArrowRight) - Number(!!held.ArrowLeft);
+      const boost =
+        dir &&
+        fuel >= 2 &&
+        (auto ? Math.abs(px - aim) > 125 : held.ShiftLeft || held.ShiftRight);
+      fuel = boost ? fuel - 2 : Math.min(155, fuel + 0.7);
+      px = Math.max(40, Math.min(1310, px + dir * (boost ? 12 : 6)));
+      if (load > 0 && !--load && ammo < 10) {
+        ammo++;
+        if (ammo < 10) load = 27;
+      }
+      if (cool > 0) cool--;
+      if ((auto || held.Space) && !cool && ammo > 0) {
+        shots.push({ x: px, y: 511, dy: -15 });
+        ammo--;
+        load = ammo ? 63 : 27;
+        cool = 9;
+      }
+      if (m < 280 && tick % 18 === 0)
+        shots.push({
+          x: bx + (tick % 36 ? 27 : -27),
+          y: 166,
+          dy: 8,
+          track: true,
+        });
+      if (m >= 400 && m < 466 && Math.abs(px - arc) < 205) hp -= 1;
+      for (const e of enemies) {
+        if (e.type === "gun") {
+          e.x += Math.cos(tick / 52) * 1.7;
+          if (tick % 78 === 0) shots.push({ x: e.x, y: e.y + 32, dy: 6 });
+        } else e.y += e.type === "runner" ? 1.55 : 0.98;
+        if (e.y > 571) {
+          e.dead = true;
+          hp -= 12;
+          spark(e.x, 561);
+        }
+      }
+      for (const s of shots) {
+        s.y += s.dy;
+        if (s.track) s.x += Math.sign(px - s.x) * 1.5;
+        if (s.dy < 0) {
+          let e = enemies.find(
+            (e) =>
+              !e.dead && Math.abs(e.x - s.x) < 36 && Math.abs(e.y - s.y) < 35,
+          );
+          if (e) {
+            e.dead = s.dead = true;
+            score += 3;
+            spark(e.x, e.y);
+          } else if (s.y < 165 && Math.abs(s.x - bx) < 75) {
+            s.dead = true;
+            bhp--;
+            score++;
+            spark(s.x, 156);
+          }
+        } else if (s.y > 517 && Math.abs(s.x - px) < 47) {
+          s.dead = true;
+          hp -= 6;
+          spark(px, 523);
+        }
+      }
+      enemies = enemies.filter((e) => !e.dead);
+      shots = shots.filter((s) => !s.dead && s.y > 0 && s.y < 600);
+      fx = fx.filter((f) => --f.n > 0);
+      if (hp <= 0 || bhp <= 0) {
+        end = bhp <= 0 ? "Boss disabled" : "Hull lost";
+        statusText();
+      }
+    }
+    function draw() {
+      g.drawImage(field, 0, 0);
+      const m = tick % 540;
+      if (m >= 280 && m < 466) {
+        let firing = m >= 400;
+        g.save();
+        g.globalAlpha = firing ? 0.27 : 0.095;
+        box(arc - 165, 170, 330, 430, red);
+        g.globalAlpha = 0.35;
+        for (let a = arc - 165; a < arc + 145; a += 22)
+          line(a, 590, a + 20, 565, red, 6);
+        g.globalAlpha = 1;
+        for (let d of [-1, 1]) {
+          let x = arc + d * 165;
+          g.setLineDash(firing ? [] : [10, 8]);
+          line(x, 177, x, 600, red, 3);
+          g.setLineDash([]);
+          if (firing) {
+            let old = bx + d * 27;
+            for (let j = 1; j <= 20; j++) {
+              let xx =
+                old * 0.25 +
+                0.75 *
+                  (bx + d * 27 + ((arc + d * 101 - bx - d * 27) * j) / 20) +
+                Math.sin(tick * 0.58 + j * 15.7 + d * 2) * 16;
+              line(old, 150 + (j - 1) * 22, xx, 150 + j * 22, red, 13);
+              line(old, 150 + (j - 1) * 22, xx, 150 + j * 22, white, 3);
+              old = xx;
+            }
+          }
+        }
+        box(arc - 88, 451, 176, 33, red);
+        label(
+          firing ? "DISCHARGE" : "MOVE OUT   " + ((400 - m) / 60).toFixed(1),
+          arc,
+          474,
+          20,
+          white,
+          "center",
+        );
+        g.restore();
+      }
+      if (k) {
+        circle(bx, 80, 112, null, dim, 1);
+        circle(bx, 80, 122, null, dim, 1);
+      }
+      for (const e of enemies) tank(e.x, e.y, e.type, 0.9);
+      tank(bx, 76, "boss", 2.15);
+      tank(px, 555, "you", 1.04);
+      for (const f of fx) {
+        let r = (24 - f.n) * 1.7;
+        g.globalAlpha = Math.min(1, f.n / 10);
+        circle(f.x, f.y, r, null, k ? gold : red, 3);
+        for (let j = 0; j < 11; j++) {
+          let t = j * 2.4;
+          line(
+            f.x + Math.cos(t) * r * 0.4,
+            f.y + Math.sin(t) * r * 0.4,
+            f.x + Math.cos(t) * r * 1.45,
+            f.y + Math.sin(t) * r * 1.45,
+            j % 2 ? red : gold,
+            4,
+          );
+        }
+        g.globalAlpha = 1;
+      }
+      for (const s of shots) {
+        let color = s.dy < 0 ? hero : red;
+        if (k) {
+          g.shadowBlur = 10;
+          g.shadowColor = color;
+        }
+        line(s.x, s.y - 9, s.x, s.y + 9, k ? white : base, 11);
+        if (s.dy < 0) line(s.x, s.y - 11, s.x, s.y + 10, color, 7);
+        else
+          shape(
+            [s.x - 7, s.y - 8, s.x + 7, s.y - 8, s.x, s.y + 11],
+            color,
+            k ? white : ink,
+            1.5,
+          );
+        g.shadowBlur = 0;
+      }
+      if (m > 465) {
+        shape([245, 15, 224, 51, 266, 51], gold, ink, 3);
+        label("!", 245, 46, 24, base, "center");
+        label("×3", 271, 46, 21, red);
+      }
+      box(bx - 76, 168, 152, 10, ink);
+      box(bx - 74, 170, (148 * Math.max(0, bhp)) / 42, 6, red);
+      box(12, 10, 196, 78, base);
+      label("HULL", 23, 34, 16, ink);
+      label("FUEL", 23, 55, 16, ink);
+      for (let [y, v, col] of [
+        [22, hp / 200, hero],
+        [43, fuel / 155, gold],
+      ]) {
+        box(76, y, 119, 12, dim);
+        box(76, y, 119 * Math.max(0, v), 12, col);
+      }
+      for (let i = 0; i < 10; i++)
+        box(23 + 17.5 * i, 65, 13, 13, i < ammo ? hero : dim);
+      label(
+        "SCORE  " + String(score).padStart(5, "0"),
+        1325,
+        37,
+        23,
+        ink,
+        "right",
+      );
+      if (end || paused) {
+        box(465, 239, 420, 110, base);
+        line(465, 239, 885, 239, ink, 3);
+        label(end || "Paused", 675, 290, 32, ink, "center");
+        label("RESTART  /  R", 675, 326, 16, hero, "center");
+      }
+    }
+    function manual() {
+      if (auto || end) {
+        auto = false;
+        reset();
+      }
+    }
+    function key(code, on) {
+      if (on) manual();
+      held[code] = on;
+    }
+    window.onkeydown = (e) => {
+      if (
+        [
+          "Space",
+          "ArrowLeft",
+          "ArrowRight",
+          "ShiftLeft",
+          "ShiftRight",
+        ].includes(e.code)
+      ) {
+        e.preventDefault();
+        key(e.code, true);
+      }
+      if (!e.repeat && e.code === "KeyP") $("#pause").click();
+      if (!e.repeat && e.code === "KeyR") reset();
+    };
+    window.onkeyup = (e) => (held[e.code] = false);
+    window.onblur = () => {
+      held = {};
+      if (!auto && !end) {
+        paused = true;
+        statusText();
+      }
+    };
+    for (const btn of document.querySelectorAll("button"))
+      btn.addEventListener("click", () => btn.blur());
+    for (const btn of document.querySelectorAll("[data-k]")) {
+      btn.onpointerdown = (e) => {
+        btn.setPointerCapture(e.pointerId);
+        key(btn.dataset.k, true);
+        e.preventDefault();
+      };
+      btn.onlostpointercapture =
+        btn.onpointerup =
+        btn.onpointercancel =
+          () => key(btn.dataset.k, false);
+    }
+    $("#start").onclick = () => {
+      auto = !auto;
+      reset();
+    };
+    $("#pause").onclick = () => {
+      if (end) reset();
+      else paused = !paused;
+      statusText();
+    };
+    $("#reset").onclick = reset;
+    $("#paper").onclick = () => palette(0);
+    $("#scope").onclick = () => palette(1);
+    let last = 0,
+      acc = 0;
+    palette(0);
+    reset();
+    function frame(now) {
+      acc += Math.min(100, now - last);
+      last = now;
+      while (acc >= 1000 / 60) {
+        if (!paused) step();
+        acc -= 1000 / 60;
+      }
+      draw();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</html>

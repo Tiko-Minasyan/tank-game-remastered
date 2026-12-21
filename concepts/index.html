@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Tank Game Remastered · Art study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #121514;
+      color: #eeeae0;
+      margin: 0;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1460px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 50px);
+    }
+    header,
+    footer,
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #424540;
+      padding-bottom: 16px;
+    }
+    strong,
+    button,
+    a,
+    small {
+      font:
+        600 13px/1.5 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    a {
+      color: #fad16c;
+      text-underline-offset: 5px;
+    }
+    h1 {
+      font:
+        normal clamp(35px, 5vw, 76px)/1.1 Georgia,
+        serif;
+      margin: 30px 0 18px;
+    }
+    nav {
+      justify-content: flex-start;
+      margin-bottom: 12px;
+      gap: 6px;
+    }
+    button {
+      background: none;
+      border: 1px solid #565c56;
+      color: inherit;
+      padding: 9px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: #eeeae0;
+      color: #121514;
+    }
+    figure {
+      margin: 0;
+    }
+    img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 2.25;
+      object-fit: contain;
+    }
+    footer {
+      align-items: start;
+      padding: 18px 0;
+    }
+    p {
+      max-width: 68ch;
+      color: #c7c9c3;
+      margin: 0;
+    }
+    small {
+      color: #a7afa8;
+    }
+    footer a {
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      button {
+        font-size: 11px;
+        padding: 7px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>Tank Game Remastered / Art study</strong
+      ><a href="lab.html">Try the motion study →</a>
+    </header>
+    <h1 id="title">Red Winter</h1>
+    <nav aria-label="Art direction"></nav>
+    <figure><img id="scene" src="paper.png" alt="" /></figure>
+    <footer>
+      <p id="notes"></p>
+      <a id="full" href="paper.png">Full image ↗</a>
+    </footer>
+    <small
+      >Concept illustrations · HUD values and weapon paths are
+      illustrative</small
+    >
+  </main>
+  <script>
+    const designs = [
+      [
+        "paper",
+        "Red Winter",
+        "Screen-printed snow and sharp silhouettes. Can we make a six-tank formation readable with just three inks? Keep the trees out of the aiming lanes.",
+      ],
+      [
+        "ember",
+        "Cinder Run",
+        "A volcanic rail yard with animated furnace doors. Watch for enemy rounds disappearing into the warm background.",
+      ],
+      [
+        "signal",
+        "Ghost Signal",
+        "A phosphor plot with separated paths and sparse wireframes. On small screens, test thicker tank outlines and solid shot cores.",
+      ],
+      [
+        "foundry",
+        "Iron Delta",
+        "Worn industrial armor and a spillway. Compare bright shots over the two surfaces, particularly the yellow warning stripes.",
+      ],
+      [
+        "reef",
+        "Tidepool",
+        "Amphibious machines in sunlit shallows. A different fiction for the same fight. Test whether foam hides the leading edge of the charge.",
+      ],
+      [
+        "../research/screens/discharge",
+        "Original",
+        "Chromium replay of the second boss. Notice where the electric discharge reaches the player rail relative to the visible bolts.",
+      ],
+    ];
+    const pick = document.querySelector("nav"),
+      scene = document.querySelector("img");
+    function show(i) {
+      const [id, title, desc] = designs[i];
+      document.getElementById("title").textContent = title;
+      scene.src = id + (i === 5 ? ".jpg" : ".png");
+      scene.alt = title + " — " + desc;
+      document.querySelector("#full").href = scene.src;
+      document.querySelector("#notes").textContent = desc;
+      [...pick.children].forEach((button, k) =>
+        button.setAttribute("aria-pressed", i === k),
+      );
+    }
+    designs.forEach((d, i) => {
+      let b = document.createElement("button");
+      b.textContent = d[1];
+      b.onclick = () => show(i);
+      pick.append(b);
+    });
+    show(0);
+  </script>
+</html>
