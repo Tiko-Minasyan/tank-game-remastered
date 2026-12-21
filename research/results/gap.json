@@ -1,0 +1,123 @@
+{
+  "assumptions": "120 synthetic states, neutral latency, clamped fuel, one rail event lasting 31 ticks, optional 25px shots (true = one, 2 = symmetric pair) from -6 to +10 ticks",
+  "cases": [
+    {
+      "width": 196,
+      "lead": 90,
+      "delay": 12,
+      "escort": false,
+      "accepted": 101,
+      "exampleFailure": {
+        "x": 1310,
+        "fuel": 780,
+        "gap": 286,
+        "escortOffset": 119
+      }
+    },
+    {
+      "width": 196,
+      "lead": 120,
+      "delay": 12,
+      "escort": false,
+      "accepted": 114,
+      "exampleFailure": {
+        "x": 1310,
+        "fuel": 0,
+        "gap": 329,
+        "escortOffset": -38
+      }
+    },
+    {
+      "width": 196,
+      "lead": 150,
+      "delay": 12,
+      "escort": false,
+      "accepted": 120,
+      "exampleFailure": null
+    },
+    {
+      "width": 196,
+      "lead": 180,
+      "delay": 12,
+      "escort": false,
+      "accepted": 120,
+      "exampleFailure": null
+    },
+    {
+      "width": 196,
+      "lead": 180,
+      "delay": 12,
+      "escort": true,
+      "accepted": 120,
+      "exampleFailure": null
+    },
+    {
+      "width": 180,
+      "lead": 180,
+      "delay": 12,
+      "escort": true,
+      "accepted": 115,
+      "exampleFailure": {
+        "x": 1080,
+        "fuel": 1550,
+        "gap": 1139,
+        "escortOffset": -2
+      }
+    },
+    {
+      "width": 196,
+      "lead": 180,
+      "delay": 12,
+      "escort": 2,
+      "accepted": 70,
+      "exampleFailure": {
+        "x": 40,
+        "fuel": 1550,
+        "gap": 1127,
+        "escortOffset": -6
+      }
+    },
+    {
+      "width": 240,
+      "lead": 180,
+      "delay": 12,
+      "escort": 2,
+      "accepted": 92,
+      "exampleFailure": {
+        "x": 1080,
+        "fuel": 1550,
+        "gap": 312,
+        "escortOffset": -32
+      }
+    },
+    {
+      "width": 300,
+      "lead": 180,
+      "delay": 12,
+      "escort": 2,
+      "accepted": 119,
+      "exampleFailure": {
+        "x": 40,
+        "fuel": 780,
+        "gap": 901,
+        "escortOffset": -54
+      }
+    },
+    {
+      "width": 240,
+      "lead": 180,
+      "delay": 12,
+      "escort": true,
+      "accepted": 120,
+      "exampleFailure": null
+    },
+    {
+      "width": 196,
+      "lead": 180,
+      "delay": 18,
+      "escort": false,
+      "accepted": 120,
+      "exampleFailure": null
+    }
+  ]
+}
