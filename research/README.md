@@ -48,3 +48,7 @@ Tested with Python 3.12, Playwright 1.62 and headless Chromium 158.0.8127.0. The
 | **Forced boss three** | **Forced boss four** |
 | ![Sweep fixture](screens/fixture-3.jpg) | ![Burst fixture](screens/fixture-4.jpg) |
 
+
+## Additional proposal checks
+
+Run `node research/tools/check.cjs` for an offline comparison of the six numerical studies, replay regeneration and local Markdown links. This checks saved browser data without launching Chromium. Use the separate browser command above to generate a new report. [Fixed clock](tools/clock.cjs) compares the same trace across display rates. [Opening solver](tools/gap.cjs) enumerates legal horizontal paths through a proposed beam and escort overlap. Their results are [clock.json](results/clock.json) and [gap.json](results/gap.json).

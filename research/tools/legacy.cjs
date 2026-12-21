@@ -15,7 +15,7 @@ if (
   );
 // Bind implicit globals per trial so runs never share scheduled callbacks.
 const globals =
-  "waveInterval timeInterval playerExplosion waveMark waveEnemy bossAlarmInterval bossShootInterval bossImg bossBulletImg bossExplosionInterval boss2SuperImg boss2Super1Img bossSuperBullet enemyNum enemyNumHelper enemy drawReloadInterval autoReload i";
+  "makeBullet waveInterval timeInterval playerExplosion waveMark waveEnemy bossAlarmInterval bossShootInterval bossImg bossBulletImg bossExplosionInterval boss2SuperImg boss2Super1Img bossSuperBullet enemyNum enemyNumHelper enemy drawReloadInterval autoReload i";
 const vars =
   "time score bossTime waveSize bossComing bossAlive bossDying level bossLife bossPower bossPowerActive bossAlarmCount bossExplosionCount fuel life armor bulletCount reloadSpeed recoil reload gameLost speedBoost spawnEnemyCD spawnEnemyRate bossSuperSkip bossShooting".split(
     " ",
