@@ -1,0 +1,358 @@
+[
+  {
+    "file": "background.jpg",
+    "bytes": 6671,
+    "width": 225,
+    "height": 225
+  },
+  {
+    "file": "boss1.png",
+    "bytes": 34142,
+    "width": 143,
+    "height": 183
+  },
+  {
+    "file": "boss2.png",
+    "bytes": 31367,
+    "width": 143,
+    "height": 177
+  },
+  {
+    "file": "boss3.png",
+    "bytes": 36789,
+    "width": 143,
+    "height": 221
+  },
+  {
+    "file": "boss4.png",
+    "bytes": 41392,
+    "width": 142,
+    "height": 200
+  },
+  {
+    "file": "bossBullet1.png",
+    "bytes": 35345,
+    "width": 253,
+    "height": 425
+  },
+  {
+    "file": "bossBullet2.png",
+    "bytes": 26491,
+    "width": 188,
+    "height": 228
+  },
+  {
+    "file": "bossBullet3.png",
+    "bytes": 41085,
+    "width": 251,
+    "height": 526
+  },
+  {
+    "file": "bossBullet4.png",
+    "bytes": 61157,
+    "width": 450,
+    "height": 900
+  },
+  {
+    "file": "bossSuper2_1.png",
+    "bytes": 213586,
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "bossSuper2_2.png",
+    "bytes": 238678,
+    "width": 512,
+    "height": 512
+  },
+  {
+    "file": "bossSuper2a_1.png",
+    "bytes": 199598,
+    "width": 497,
+    "height": 566
+  },
+  {
+    "file": "bossSuper2a_2.png",
+    "bytes": 220944,
+    "width": 497,
+    "height": 565
+  },
+  {
+    "file": "bossSuperBullet.png",
+    "bytes": 379567,
+    "width": 954,
+    "height": 413
+  },
+  {
+    "file": "bosses.png",
+    "bytes": 265622,
+    "width": 622,
+    "height": 800
+  },
+  {
+    "file": "bullet.png",
+    "bytes": 51521,
+    "width": 479,
+    "height": 959
+  },
+  {
+    "file": "enemy1.png",
+    "bytes": 340787,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "enemy1a.png",
+    "bytes": 387117,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "enemy1b.png",
+    "bytes": 418786,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "enemy2.png",
+    "bytes": 199227,
+    "width": 829,
+    "height": 800
+  },
+  {
+    "file": "enemy2a.png",
+    "bytes": 347270,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "enemy2b.png",
+    "bytes": 334854,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "enemy3.png",
+    "bytes": 363601,
+    "width": 920,
+    "height": 771
+  },
+  {
+    "file": "enemy3a.png",
+    "bytes": 416568,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "enemy3b.png",
+    "bytes": 368452,
+    "width": 830,
+    "height": 800
+  },
+  {
+    "file": "explosion.png",
+    "bytes": 453256,
+    "width": 628,
+    "height": 628
+  },
+  {
+    "file": "player.png",
+    "bytes": 50957,
+    "width": 256,
+    "height": 256
+  },
+  {
+    "file": "warning.png",
+    "bytes": 38877,
+    "width": 2400,
+    "height": 2400
+  },
+  {
+    "file": "boss2Charge.wav",
+    "bytes": 881660,
+    "duration": "9.995646",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 1
+    },
+    "mean_volume": "-11.7",
+    "max_volume": "0.0"
+  },
+  {
+    "file": "boss2Shoot.mp3",
+    "bytes": 9648,
+    "duration": "0.504000",
+    "audio": {
+      "codec_name": "mp3",
+      "sample_rate": "48000",
+      "channels": 1
+    },
+    "mean_volume": "-17.1",
+    "max_volume": "-2.0"
+  },
+  {
+    "file": "boss2Super.wav",
+    "bytes": 263220,
+    "duration": "2.983855",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 1
+    },
+    "mean_volume": "-16.4",
+    "max_volume": "-2.6"
+  },
+  {
+    "file": "boss4Shoot.wav",
+    "bytes": 128894,
+    "duration": "1.460884",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 1
+    },
+    "mean_volume": "-18.5",
+    "max_volume": "0.0"
+  },
+  {
+    "file": "bossComing.wav",
+    "bytes": 175542,
+    "duration": "3.979546",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "22050",
+      "channels": 1
+    },
+    "mean_volume": "-14.4",
+    "max_volume": "-2.7"
+  },
+  {
+    "file": "damaged.mp3",
+    "bytes": 55680,
+    "duration": "1.368000",
+    "audio": {
+      "codec_name": "mp3",
+      "sample_rate": "48000",
+      "channels": 2
+    },
+    "mean_volume": "-15.7",
+    "max_volume": "-0.0"
+  },
+  {
+    "file": "damagedBoss2.wav",
+    "bytes": 34172,
+    "duration": "0.386939",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 1
+    },
+    "mean_volume": "-16.8",
+    "max_volume": "-0.0"
+  },
+  {
+    "file": "explosion.wav",
+    "bytes": 50472,
+    "duration": "0.571746",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 1
+    },
+    "mean_volume": "-4.5",
+    "max_volume": "0.0"
+  },
+  {
+    "file": "lose.wav",
+    "bytes": 2305156,
+    "duration": "8.000000",
+    "tags": {
+      "encoded_by": "Pro Tools",
+      "originator_reference": "!9oZZISVgAlaaaGk",
+      "date": "2010-09-21",
+      "creation_time": "12:58:46",
+      "time_reference": "0"
+    },
+    "audio": {
+      "codec_name": "pcm_s24le",
+      "sample_rate": "48000",
+      "channels": 2
+    },
+    "mean_volume": "-22.0",
+    "max_volume": "-4.9"
+  },
+  {
+    "file": "miss.wav",
+    "bytes": 72534,
+    "duration": "0.821882",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 1
+    },
+    "mean_volume": "-16.3",
+    "max_volume": "-0.2"
+  },
+  {
+    "file": "music1.mp3",
+    "bytes": 5132120,
+    "duration": "213.838333",
+    "audio": {
+      "codec_name": "mp3",
+      "sample_rate": "44100",
+      "channels": 2
+    },
+    "mean_volume": "-10.7",
+    "max_volume": "-0.4"
+  },
+  {
+    "file": "reload.mp3",
+    "bytes": 9984,
+    "duration": "0.600000",
+    "audio": {
+      "codec_name": "mp3",
+      "sample_rate": "48000",
+      "channels": 1,
+      "side_data_list": [
+        {}
+      ]
+    },
+    "mean_volume": "-29.0",
+    "max_volume": "-9.8"
+  },
+  {
+    "file": "shoot.mp3",
+    "bytes": 89580,
+    "duration": "2.067200",
+    "tags": {
+      "album": "www.FesliyanStudios.com",
+      "artist": "www.FesliyanStudios.com",
+      "album_artist": "www.FesliyanStudios.com",
+      "comment": "www.FesliyanStudios.com",
+      "composer": "www.FesliyanStudios.com",
+      "genre": "Sound Clip",
+      "title": "www.FesliyanStudios.com",
+      "id3v2_priv.XMP": "<?xpacket begin=\"\\xef\\xbb\\xbf\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\\x0a<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"Adobe XMP Core 5.6-c145 79.163499, 2018/08/13-16:40:22        \">\\x0a <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\\x0a  <rdf:Description rdf:about=\"\"\\x0a    xmlns:xmpDM=\"http://ns.adobe.com/xmp/1.0/DynamicMedia/\"\\x0a    xmlns:bext=\"http://ns.adobe.com/bwf/bext/1.0/\"\\x0a    xmlns:iXML=\"http://ns.adobe.com/ixml/1.0/\"\\x0a    xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\"\\x0a    xmlns:xmpMM=\"http://ns.adobe.com/xap/1.0/mm/\"\\x0a    xmlns:stEvt=\"http://ns.adobe.com/xap/1.0/sType/ResourceEvent#\"\\x0a    xmlns:stRef=\"http://ns.adobe.com/xap/1.0/sType/ResourceRef#\"\\x0a    xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\\x0a   xmpDM:projectName=\"medium indoor gunshots\"\\x0a   bext:originationDate=\"2019-08-27\"\\x0a   bext:originationTime=\"21:30:33\"\\x0a   bext:umid=\"0B4CF15C7BE848BA989614379D8B3983\"\\x0a   bext:timeReference=\"0\"\\x0a   xmp:MetadataDate=\"2019-08-28T22:27:59-07:00\"\\x0a   xmp:ModifyDate=\"2019-08-28T22:27:59-07:00\"\\x0a   xmpMM:InstanceID=\"xmp.iid:3453469d-b349-e540-9bc5-8d88d9eb97a3\"\\x0a   xmpMM:DocumentID=\"xmp.did:3453469d-b349-e540-9bc5-8d88d9eb97a3\"\\x0a   xmpMM:OriginalDocumentID=\"xmp.did:159dd6d6-dae4-c44a-88f9-04b1bc2f4543\"\\x0a   dc:format=\"audio/mpeg\">\\x0a   <xmpDM:Tracks>\\x0a    <rdf:Bag>\\x0a     <rdf:li\\x0a      xmpDM:trackName=\"CuePoint Markers\"\\x0a      xmpDM:trackType=\"Cue\"\\x0a      xmpDM:frameRate=\"f48000\"/>\\x0a     <rdf:li\\x0a      xmpDM:trackName=\"CD Track Markers\"\\x0a      xmpDM:trackType=\"Track\"\\x0a      xmpDM:frameRate=\"f48000\"/>\\x0a     <rdf:li\\x0a      xmpDM:trackName=\"Subclip Markers\"\\x0a      xmpDM:trackType=\"InOut\"\\x0a      xmpDM:frameRate=\"f48000\"/>\\x0a    </rdf:Bag>\\x0a   </xmpDM:Tracks>\\x0a   <iXML:trackList>\\x0a    <rdf:Bag>\\x0a     <rdf:li\\x0a      iXML:channelIndex=\"1\"\\x0a      iXML:interleaveIndex=\"1\"\\x0a      iXML:function=\"L-MIX\"/>\\x0a     <rdf:li\\x0a      iXML:channelIndex=\"2\"\\x0a      iXML:interleaveIndex=\"2\"\\x0a      iXML:function=\"R-MIX\"/>\\x0a    </rdf:Bag>\\x0a   </iXML:trackList>\\x0a   <xmpMM:History>\\x0a    <rdf:Seq>\\x0a     <rdf:li\\x0a      stEvt:action=\"saved\"\\x0a      stEvt:instanceID=\"xmp.iid:159dd6d6-dae4-c44a-88f9-04b1bc2f4543\"\\x0a      stEvt:when=\"2019-08-28T22:27:59-07:00\"\\x0a      stEvt:softwareAgent=\"Adobe Audition CC 2019.0 (Windows)\"\\x0a      stEvt:changed=\"/metadata\"/>\\x0a     <rdf:li\\x0a      stEvt:action=\"saved\"\\x0a      stEvt:instanceID=\"xmp.iid:3453469d-b349-e540-9bc5-8d88d9eb97a3\"\\x0a      stEvt:when=\"2019-08-28T22:27:59-07:00\"\\x0a      stEvt:softwareAgent=\"Adobe Audition CC 2019.0 (Windows)\"\\x0a      stEvt:changed=\"/\"/>\\x0a    </rdf:Seq>\\x0a   </xmpMM:History>\\x0a   <xmpMM:DerivedFrom\\x0a    stRef:instanceID=\"xmp.iid:159dd6d6-dae4-c44a-88f9-04b1bc2f4543\"\\x0a    stRef:documentID=\"xmp.did:159dd6d6-dae4-c44a-88f9-04b1bc2f4543\"\\x0a    stRef:originalDocumentID=\"xmp.did:159dd6d6-dae4-c44a-88f9-04b1bc2f4543\"/>\\x0a  </rdf:Description>\\x0a </rdf:RDF>\\x0a</x:xmpmeta>\\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                                                                                                    \\x0a                           \\x0a<?xpacket end=\"w\"?>\\x00"
+    },
+    "audio": {
+      "codec_name": "mp3",
+      "sample_rate": "48000",
+      "channels": 2
+    },
+    "mean_volume": "-19.4",
+    "max_volume": "-0.8"
+  },
+  {
+    "file": "wave.wav",
+    "bytes": 407700,
+    "duration": "2.288005",
+    "audio": {
+      "codec_name": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 2
+    },
+    "mean_volume": "-29.2",
+    "max_volume": "-9.8"
+  }
+]

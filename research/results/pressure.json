@@ -1,0 +1,279 @@
+{
+  "latestShotTickAfterSpawn": {
+    "runner": 166,
+    "slow": 251,
+    "waveFront2": 233,
+    "waveFront3": 216
+  },
+  "centeredB1": [
+    {
+      "dir": 37,
+      "delay": 0,
+      "hit": false
+    },
+    {
+      "dir": 37,
+      "delay": 1,
+      "hit": false
+    },
+    {
+      "dir": 37,
+      "delay": 2,
+      "hit": true
+    },
+    {
+      "dir": 37,
+      "delay": 3,
+      "hit": true
+    },
+    {
+      "dir": 39,
+      "delay": 0,
+      "hit": false
+    },
+    {
+      "dir": 39,
+      "delay": 1,
+      "hit": true
+    },
+    {
+      "dir": 39,
+      "delay": 2,
+      "hit": true
+    },
+    {
+      "dir": 39,
+      "delay": 3,
+      "hit": true
+    }
+  ],
+  "ammo": [
+    {
+      "fps": 30,
+      "reloadSpeed": 600,
+      "shots": 107,
+      "overwrite": 97
+    },
+    {
+      "fps": 30,
+      "reloadSpeed": 450,
+      "shots": 135,
+      "overwrite": 125
+    },
+    {
+      "fps": 30,
+      "reloadSpeed": 300,
+      "shots": 204,
+      "overwrite": 194
+    },
+    {
+      "fps": 60,
+      "reloadSpeed": 600,
+      "shots": 107,
+      "overwrite": 0
+    },
+    {
+      "fps": 60,
+      "reloadSpeed": 450,
+      "shots": 140,
+      "overwrite": 130
+    },
+    {
+      "fps": 60,
+      "reloadSpeed": 300,
+      "shots": 205,
+      "overwrite": 195
+    },
+    {
+      "fps": 120,
+      "reloadSpeed": 600,
+      "shots": 107,
+      "overwrite": 0
+    },
+    {
+      "fps": 120,
+      "reloadSpeed": 450,
+      "shots": 140,
+      "overwrite": 0
+    },
+    {
+      "fps": 120,
+      "reloadSpeed": 300,
+      "shots": 205,
+      "overwrite": 0
+    },
+    {
+      "fps": 144,
+      "reloadSpeed": 600,
+      "shots": 107,
+      "overwrite": 0
+    },
+    {
+      "fps": 144,
+      "reloadSpeed": 450,
+      "shots": 139,
+      "overwrite": 0
+    },
+    {
+      "fps": 144,
+      "reloadSpeed": 300,
+      "shots": 201,
+      "overwrite": 0
+    },
+    {
+      "fps": 240,
+      "reloadSpeed": 600,
+      "shots": 107,
+      "overwrite": 0
+    },
+    {
+      "fps": 240,
+      "reloadSpeed": 450,
+      "shots": 140,
+      "overwrite": 0
+    },
+    {
+      "fps": 240,
+      "reloadSpeed": 300,
+      "shots": 205,
+      "overwrite": 0
+    }
+  ],
+  "phases": [
+    {
+      "name": "stage1",
+      "start": 0,
+      "hp": 200,
+      "ammo": 10,
+      "fuel": 155,
+      "shots": 52,
+      "empty": 72,
+      "enemies": 43,
+      "wave": 12,
+      "peak": 5,
+      "foeTicks": 4846,
+      "fuelLow": 153,
+      "fuelHigh": 155.7,
+      "frames": 3834,
+      "damageTicks": 1,
+      "insideField": 0,
+      "avgFoes": 1.264,
+      "emptyFraction": 0.019
+    },
+    {
+      "name": "boss1",
+      "start": 63.9,
+      "hp": 186.88,
+      "ammo": 3,
+      "fuel": 155.5,
+      "shots": 71,
+      "empty": 2361,
+      "enemies": 0,
+      "wave": 9,
+      "peak": 3,
+      "foeTicks": 960,
+      "fuelLow": 153.1,
+      "fuelHigh": 155.7,
+      "frames": 2629,
+      "damageTicks": 1,
+      "insideField": 0,
+      "avgFoes": 0.365,
+      "emptyFraction": 0.898
+    },
+    {
+      "name": "death1",
+      "start": 107.717,
+      "hp": 184.17,
+      "ammo": 0,
+      "fuel": 155.7,
+      "shots": 0,
+      "empty": 15,
+      "enemies": 0,
+      "wave": 0,
+      "peak": 0,
+      "foeTicks": 0,
+      "fuelLow": 153.1,
+      "fuelHigh": 155.7,
+      "frames": 273,
+      "damageTicks": 0,
+      "insideField": 0,
+      "avgFoes": 0,
+      "emptyFraction": 0.055
+    },
+    {
+      "name": "stage2",
+      "start": 112.267,
+      "hp": 200,
+      "ammo": 8,
+      "fuel": 155.5,
+      "shots": 114,
+      "empty": 844,
+      "enemies": 72,
+      "wave": 18,
+      "peak": 5,
+      "foeTicks": 5683,
+      "fuelLow": 10.1,
+      "fuelHigh": 155.7,
+      "frames": 5634,
+      "damageTicks": 2,
+      "insideField": 0,
+      "avgFoes": 1.009,
+      "emptyFraction": 0.15
+    },
+    {
+      "name": "boss2",
+      "start": 206.167,
+      "hp": 188.83,
+      "ammo": 0,
+      "fuel": 11.7,
+      "shots": 134,
+      "empty": 1985,
+      "enemies": 16,
+      "wave": 0,
+      "peak": 1,
+      "foeTicks": 2150,
+      "fuelLow": -149.2,
+      "fuelHigh": 155.4,
+      "frames": 5136,
+      "damageTicks": 164,
+      "insideField": 154,
+      "avgFoes": 0.419,
+      "emptyFraction": 0.386
+    },
+    {
+      "name": "death2",
+      "start": 291.767,
+      "hp": 64.79,
+      "ammo": 0,
+      "fuel": 12.3,
+      "shots": 4,
+      "empty": 33,
+      "enemies": 1,
+      "wave": 0,
+      "peak": 1,
+      "foeTicks": 151,
+      "fuelLow": 10.1,
+      "fuelHigh": 98.2,
+      "frames": 270,
+      "damageTicks": 0,
+      "insideField": 0,
+      "avgFoes": 0.559,
+      "emptyFraction": 0.122
+    }
+  ],
+  "final": {
+    "score": 871,
+    "level": 3,
+    "life": 98.99,
+    "coming": true
+  },
+  "alternating": {
+    "last": 166,
+    "width": 1194,
+    "frames": 527,
+    "boost": 195,
+    "available": 4332,
+    "required": 4776,
+    "maxReversedDistance": 924
+  }
+}

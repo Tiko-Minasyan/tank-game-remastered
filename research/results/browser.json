@@ -1,0 +1,185 @@
+{
+  "chromium": "158.0.8127.0",
+  "cdnBlocked": [
+    [
+      "$ is not defined"
+    ],
+    false
+  ],
+  "live": {
+    "started": true,
+    "ammo": 7,
+    "x": 792,
+    "musicReady": 4,
+    "lostAt": 8,
+    "firstEnterAfterDeath": false,
+    "secondEnterAfterDeath": true
+  },
+  "widths": {
+    "390": {
+      "canvasRight": 1360,
+      "scrollWidth": 1352
+    },
+    "1280": {
+      "canvasRight": 1360,
+      "scrollWidth": 1352
+    },
+    "1366": {
+      "canvasRight": 1360,
+      "scrollWidth": 1352
+    },
+    "1920": {
+      "canvasRight": 1360,
+      "scrollWidth": 1904
+    }
+  },
+  "replay": {
+    "warning": {
+      "frame": 875,
+      "idx": 47,
+      "life": 200,
+      "armor": 0,
+      "level": 1,
+      "score": 27,
+      "bossLife": 150,
+      "bossAlive": false,
+      "bossComing": false,
+      "bossPower": 0,
+      "gameLost": false,
+      "time": 14,
+      "ammo": 9,
+      "fuel": 155.49999999999733,
+      "foes": 1,
+      "wave": 0
+    },
+    "formation": {
+      "frame": 930,
+      "idx": 51,
+      "life": 200,
+      "armor": 0,
+      "level": 1,
+      "score": 27,
+      "bossLife": 150,
+      "bossAlive": false,
+      "bossComing": false,
+      "bossPower": 0,
+      "gameLost": false,
+      "time": 15,
+      "ammo": 9,
+      "fuel": 154.8999999999973,
+      "foes": 2,
+      "wave": 3
+    },
+    "pursuit": {
+      "frame": 3922,
+      "idx": 243,
+      "life": 138.05999999997618,
+      "armor": 0,
+      "level": 1,
+      "score": 159,
+      "bossLife": 150,
+      "bossAlive": true,
+      "bossComing": true,
+      "bossPower": 44.5,
+      "gameLost": false,
+      "time": 65,
+      "ammo": 2,
+      "fuel": 155.49999999998641,
+      "foes": 0,
+      "wave": 0
+    },
+    "crossfire": {
+      "frame": 9030,
+      "idx": 1071,
+      "life": 200,
+      "armor": 0,
+      "level": 2,
+      "score": 421,
+      "bossLife": 150,
+      "bossAlive": false,
+      "bossComing": false,
+      "bossPower": 0,
+      "gameLost": false,
+      "time": 150,
+      "ammo": 2,
+      "fuel": 22.399999999980174,
+      "foes": 0,
+      "wave": 3
+    },
+    "tracking": {
+      "frame": 12520,
+      "idx": 2077,
+      "life": 191.82999999999697,
+      "armor": 0,
+      "level": 2,
+      "score": 632,
+      "bossLife": 150,
+      "bossAlive": true,
+      "bossComing": true,
+      "bossPower": 22.649999999999963,
+      "gameLost": false,
+      "time": 208,
+      "ammo": 2,
+      "fuel": 11.39999999998114,
+      "foes": 0,
+      "wave": 0
+    },
+    "charge": {
+      "frame": 13300,
+      "idx": 2809,
+      "life": 190.8499999999956,
+      "armor": 0,
+      "level": 2,
+      "score": 658,
+      "bossLife": 120,
+      "bossAlive": true,
+      "bossComing": true,
+      "bossPower": 139.65000000000242,
+      "gameLost": false,
+      "time": 221,
+      "ammo": 4,
+      "fuel": -94.200000000019,
+      "foes": 1,
+      "wave": 0
+    },
+    "discharge": {
+      "frame": 13420,
+      "idx": 2816,
+      "life": 178.0499999999945,
+      "armor": 0,
+      "level": 2,
+      "score": 664,
+      "bossLife": 120,
+      "bossAlive": true,
+      "bossComing": true,
+      "bossPower": 99.00000000000281,
+      "gameLost": false,
+      "time": 223,
+      "ammo": 4,
+      "fuel": -112.20000000001944,
+      "foes": 0,
+      "wave": 0
+    },
+    "level-three": {
+      "frame": 17776,
+      "idx": 5920,
+      "life": 98.98999999999278,
+      "armor": 0.005,
+      "level": 3,
+      "score": 871,
+      "bossLife": 0,
+      "bossAlive": false,
+      "bossComing": true,
+      "bossPower": 75.95000000001131,
+      "gameLost": false,
+      "time": 296,
+      "ammo": 4,
+      "fuel": 33.89999999998028,
+      "foes": 1,
+      "wave": 0
+    }
+  },
+  "errors": [
+    "The play() request was interrupted by a call to pause(). https://goo.gl/LdLk22"
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "runs": [
+    {
+      "fps": 30,
+      "interval": 0,
+      "period": 1,
+      "attempts": 40,
+      "boss1": 1,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 35.9,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 30,
+      "interval": 100,
+      "period": 3,
+      "attempts": 40,
+      "boss1": 1,
+      "level2": 1,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 29.9,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 30,
+      "interval": 200,
+      "period": 6,
+      "attempts": 40,
+      "boss1": 1,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 29.933333333333334,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 60,
+      "interval": 0,
+      "period": 1,
+      "attempts": 40,
+      "boss1": 40,
+      "level2": 40,
+      "boss2": 22,
+      "level3": 3,
+      "medianSurvivalOrCutoff": 233.6,
+      "bestBoss2HP": 0
+    },
+    {
+      "fps": 60,
+      "interval": 100,
+      "period": 6,
+      "attempts": 40,
+      "boss1": 39,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 74.05,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 60,
+      "interval": 200,
+      "period": 12,
+      "attempts": 40,
+      "boss1": 5,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 35.95,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 120,
+      "interval": 0,
+      "period": 1,
+      "attempts": 40,
+      "boss1": 39,
+      "level2": 38,
+      "boss2": 38,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 230.95833333333334,
+      "bestBoss2HP": 60
+    },
+    {
+      "fps": 120,
+      "interval": 100,
+      "period": 12,
+      "attempts": 40,
+      "boss1": 18,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 62.21666666666667,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 120,
+      "interval": 200,
+      "period": 24,
+      "attempts": 40,
+      "boss1": 0,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 14.966666666666667,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 144,
+      "interval": 0,
+      "period": 1,
+      "attempts": 40,
+      "boss1": 40,
+      "level2": 40,
+      "boss2": 40,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 237.34722222222223,
+      "bestBoss2HP": 3
+    },
+    {
+      "fps": 144,
+      "interval": 100,
+      "period": 14,
+      "attempts": 40,
+      "boss1": 0,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 28.22222222222222,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 144,
+      "interval": 200,
+      "period": 29,
+      "attempts": 40,
+      "boss1": 0,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 11.722222222222221,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 240,
+      "interval": 0,
+      "period": 1,
+      "attempts": 40,
+      "boss1": 39,
+      "level2": 23,
+      "boss2": 23,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 213.92083333333332,
+      "bestBoss2HP": 85.5
+    },
+    {
+      "fps": 240,
+      "interval": 100,
+      "period": 24,
+      "attempts": 40,
+      "boss1": 0,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 14.233333333333333,
+      "bestBoss2HP": null
+    },
+    {
+      "fps": 240,
+      "interval": 200,
+      "period": 48,
+      "attempts": 40,
+      "boss1": 0,
+      "level2": 0,
+      "boss2": 0,
+      "level3": 0,
+      "medianSurvivalOrCutoff": 11.233333333333333,
+      "bestBoss2HP": null
+    }
+  ],
+  "sample": {
+    "seed": 1,
+    "fps": 60,
+    "period": 1,
+    "level": 3,
+    "seconds": 296.26666666666665,
+    "score": 871,
+    "lost": false,
+    "stats": {
+      "level1": {
+        "start": 0,
+        "hp": 200,
+        "ammo": 10,
+        "minHP": 150.01,
+        "end": 63.88333333333333,
+        "boss": 150
+      },
+      "boss1": {
+        "start": 63.9,
+        "hp": 186.87999999997697,
+        "ammo": 3,
+        "minHP": 137.19999999997668,
+        "end": 112.25,
+        "boss": 0
+      },
+      "level2": {
+        "start": 112.26666666666667,
+        "hp": 200,
+        "ammo": 8,
+        "minHP": 185.01,
+        "end": 206.15,
+        "boss": 150
+      },
+      "boss2": {
+        "start": 206.16666666666666,
+        "hp": 188.82999999999834,
+        "ammo": 0,
+        "minHP": 38.269999999994155,
+        "end": 296.25,
+        "boss": 0
+      }
+    },
+    "events": []
+  }
+}

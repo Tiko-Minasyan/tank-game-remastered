@@ -1,0 +1,399 @@
+{
+  "spawn1": {
+    "counts": {
+      "img/enemy1.png": 10000
+    },
+    "gapMs": 1500,
+    "hitDemandPerSecond": 0.6666666666666666,
+    "maxGap": 800
+  },
+  "spawn2": {
+    "counts": {
+      "img/enemy1.png": 3947,
+      "img/enemy1a.png": 3023,
+      "img/enemy2.png": 3030
+    },
+    "gapMs": 1287.9,
+    "hitDemandPerSecond": 1.0111809923130677,
+    "maxGap": 1277
+  },
+  "spawn3": {
+    "counts": {
+      "img/enemy1a.png": 2480,
+      "img/enemy3.png": 3020,
+      "img/enemy2a.png": 823,
+      "img/enemy1.png": 1497,
+      "img/enemy1b.png": 943,
+      "img/enemy2.png": 1237
+    },
+    "gapMs": 1355.8,
+    "hitDemandPerSecond": 1.1202979790529577,
+    "maxGap": 1269
+  },
+  "fixture3": [
+    {
+      "seed": 1,
+      "trigger": 7.333333333333333,
+      "kill": 93.28333333333333,
+      "lowest": 185.12,
+      "seconds": 97.85,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 2,
+      "trigger": 7.333333333333333,
+      "kill": 85.55,
+      "lowest": 181.21999999999971,
+      "seconds": 90.11666666666666,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 3,
+      "trigger": 7.333333333333333,
+      "kill": 93.13333333333334,
+      "lowest": 172.75499999999977,
+      "seconds": 97.7,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 4,
+      "trigger": 7.333333333333333,
+      "kill": 87.35,
+      "lowest": 198.28999999999996,
+      "seconds": 91.91666666666667,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 5,
+      "trigger": 7.333333333333333,
+      "kill": 94.63333333333334,
+      "lowest": 200,
+      "seconds": 99.2,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 6,
+      "trigger": 7.333333333333333,
+      "kill": 122.36666666666666,
+      "lowest": 200,
+      "seconds": 126.93333333333334,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 7,
+      "trigger": 7.333333333333333,
+      "kill": 93.13333333333334,
+      "lowest": 200,
+      "seconds": 97.7,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 8,
+      "trigger": 7.333333333333333,
+      "kill": 94.63333333333334,
+      "lowest": 158.17999999999176,
+      "seconds": 99.2,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 9,
+      "trigger": 7.333333333333333,
+      "kill": 116.86666666666666,
+      "lowest": 200,
+      "seconds": 121.43333333333334,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 10,
+      "trigger": 7.333333333333333,
+      "kill": 113.11666666666666,
+      "lowest": 175.69999999999942,
+      "seconds": 117.68333333333334,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 11,
+      "trigger": 7.333333333333333,
+      "kill": 86.2,
+      "lowest": 159.49999999999946,
+      "seconds": 90.76666666666667,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    },
+    {
+      "seed": 12,
+      "trigger": 7.333333333333333,
+      "kill": 80.13333333333334,
+      "lowest": 176.85999999999956,
+      "seconds": 84.7,
+      "lost": false,
+      "bossHP": 150,
+      "next": 4
+    }
+  ],
+  "fixture4": [
+    {
+      "seed": 1,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 49.11666666666667,
+      "lost": true,
+      "bossHP": 112,
+      "next": 4
+    },
+    {
+      "seed": 2,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 70.45,
+      "lost": true,
+      "bossHP": 115,
+      "next": 4
+    },
+    {
+      "seed": 3,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 19.45,
+      "lost": true,
+      "bossHP": 137,
+      "next": 4
+    },
+    {
+      "seed": 4,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 34.416666666666664,
+      "lost": true,
+      "bossHP": 118,
+      "next": 4
+    },
+    {
+      "seed": 5,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 22.45,
+      "lost": true,
+      "bossHP": 132,
+      "next": 4
+    },
+    {
+      "seed": 6,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 48.833333333333336,
+      "lost": true,
+      "bossHP": 117,
+      "next": 4
+    },
+    {
+      "seed": 7,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 37.45,
+      "lost": true,
+      "bossHP": 120,
+      "next": 4
+    },
+    {
+      "seed": 8,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 63.833333333333336,
+      "lost": true,
+      "bossHP": 112,
+      "next": 4
+    },
+    {
+      "seed": 9,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 22.45,
+      "lost": true,
+      "bossHP": 130,
+      "next": 4
+    },
+    {
+      "seed": 10,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 56.95,
+      "lost": true,
+      "bossHP": 118,
+      "next": 4
+    },
+    {
+      "seed": 11,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 49.416666666666664,
+      "lost": true,
+      "bossHP": 122,
+      "next": 4
+    },
+    {
+      "seed": 12,
+      "trigger": null,
+      "kill": null,
+      "lowest": 0,
+      "seconds": 19.416666666666668,
+      "lost": true,
+      "bossHP": 133,
+      "next": 4
+    }
+  ],
+  "fixture4Solo": [
+    {
+      "seed": 1,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 2,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 3,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 4,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 5,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 6,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 7,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 8,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 9,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 10,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 11,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    },
+    {
+      "seed": 12,
+      "trigger": null,
+      "kill": 107.18333333333334,
+      "lowest": 200,
+      "seconds": 111.75,
+      "lost": false,
+      "bossHP": 0,
+      "next": 5
+    }
+  ]
+}
