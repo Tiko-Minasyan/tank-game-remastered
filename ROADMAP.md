@@ -42,4 +42,3 @@ Use the same questions for each option. Does it deepen the tension between posit
 **First expansion experiment.** Combine arcade score attack with a local ghost and a “last shell” challenge. Let players immediately replay a missed interval and compare when they left the boss lane to meet a formation. A previous run can be drawn as a thin mark on the bottom rail instead of a second tank. That is a useful coaching tool even if the project never grows past four bosses.
 
 Do not fund a large content pipeline, multiplayer, economy, persistent stat upgrades or online score service yet. If testers repeatedly ask for more situations, try the handcrafted route. If they repeat existing stages for mastery, deepen scoring and challenges. If they stop because the gun always feels the same, try one sidegrade comparison first.
-

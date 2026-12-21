@@ -13,11 +13,10 @@ The owner developed the original game while learning JavaScript. Its high skill 
 
 - `python3 -m http.server 8000 --bind 127.0.0.1` from the root. Open / for the old game, /concepts/ to compare art and /concepts/lab.html for an experimental duel. The legacy page starts blank. Press Enter and use arrows, Space and later Shift. The original requires jQuery from the Google CDN.
 - `node research/tools/check.cjs` checks deterministic results, contract tests and local links. See research/README.md for individual commands. The original simulation adapter requires the exact JS blob. Use a separate checkout for these tests after migration. Never treat a forced late-boss fixture as an end-to-end win.
-- `git diff --exit-code legacy-2022 -- index.html js img sounds .vscode` verifies baseline parity during pre-production. It is historical evidence, not a ban on future approved remaster changes.
+- `git diff --exit-code origin/legacy-2022 -- index.html js img sounds .vscode` verifies baseline parity during pre-production. It is historical evidence, not a ban on future approved remaster changes.
 
 ## Engineering rules for this phase
 
 Keep measurements distinct from recommendations. Annotate controlled initial state, seeds, input pacing, clock assumptions and test limitations. Preserve a 60 Hz reference and test other render rates. Treat ammunition, score and health as gameplay rules. Record intended deviations when a bug fix changes the replay. Review new mechanics against actual play, synthetic tests and their visual cues. A bot failure alone is not evidence of impossibility.
 
 Do not infer publication rights from the presence of legacy files. Maintain an asset ledger for replacements. Keep the animated study separate from production balance. Use the repository for decisions and reproducible evidence so future work does not depend on a specific chat or model.
-

@@ -67,4 +67,3 @@ Boss hulls share a 150 × 200 collision box at (600,−5) and a 150 HP green bar
 ## What to keep
 
 Protect horizontal interception, the response to a one-second wave warning, interruptible shell loading, healing on accurate play and each boss's defining pressure. Keep the original rush of a hard first win. The ability to predict a rhythm matters more than smoothing every mistake. Preserve the historical version exactly on its branch and record intentional departures in Classic. Treat substitute graphics, proposed tactics and all future tuning as open until playtested.
-

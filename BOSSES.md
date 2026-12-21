@@ -62,4 +62,3 @@ A clear should stop spawns, disarm remaining hostile fire, preserve the final fr
 ## Campaign acceptance
 
 Require clean start → four approaches → four fights → victory and a second fresh run in the same tab. Include snapshots at warning, charge, lethal hit and restart. Kill each boss during a volley, during a special and while the player is losing HP. No previous-phase timer, effect or projectile may affect a later stage without an explicit carryover rule. Keep favorable and unfavorable seeds and at least one human-completed Classic replay as regression evidence.
-

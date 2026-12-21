@@ -44,4 +44,3 @@ Run `node research/tools/check.cjs` with Node 24 for offline numerical, replay a
 The remaster preserves original commit [69b1adf](https://github.com/Tiko-Minasyan/tank-game-remastered/commit/69b1adf35ce6969272bd10e119ecc8286c032762) on [legacy-2022](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022). A one-time [import job](https://github.com/Tiko-Minasyan/tank-game-remastered/actions/runs/50910592808) merged that history into the new repository and was removed. The resulting baseline tree was `394bf6567244e0f5ce44a891dbe681a462a90a4d`. The [original repository](https://github.com/Tiko-Minasyan/tank-game) remains separate.
 
 No human usability trial, hardware refresh-rate test, audio listening pass or release clearance has been completed. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.
-

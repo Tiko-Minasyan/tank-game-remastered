@@ -30,4 +30,3 @@ Decisions are open unless the owner explicitly records approval. The current sou
 | 2026-12-22 | No production rewrite or asset replacement | Owner requested pre-production and review before committing direction |
 
 When a choice is approved, record its date, reason, affected files, rejected alternatives and the evidence needed to reconsider it. Move superseded suggestions out of the active list.
-

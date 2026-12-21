@@ -53,4 +53,3 @@ The 120 cases share seeded gap centers and aim offsets, five initial positions a
 5. Compare at least two variants on identical seeds in counterbalanced order. Change one family at a time. If players understand a death and improve, retain the pressure. If they cannot tell what hit them, fix the cue before weakening the attack. If a controller cannot survive, inspect its policy before declaring an encounter impossible.
 
 Only promote these values after the Classic build exists. A clear path and a fun encounter are separate acceptance checks.
-

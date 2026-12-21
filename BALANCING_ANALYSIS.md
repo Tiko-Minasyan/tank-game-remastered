@@ -101,4 +101,3 @@ Each cell below is **entered boss 1 / advanced to stage 2 / entered boss 2 / adv
 At 60 Hz, seeds 1, 3 and 34 reached the third approach in 296.27, 310.43 and 305.02 s. The human author's experience supports the ordering of difficulty. No player cohort was tested. The controller has precise state, deterministic timers and frame-perfect input. Its win demonstrates existence. Its losses cannot establish impossibility.
 
 In isolated fixtures the third boss was killed in 12/12 runs, 80.13–122.37 s to lethal hit. The sweep is harmless there. The fourth boss was killed in 107.18 s alone, yet the same policy lost 12/12 with a stale runner roster and six-unit formations. This suggests that escort load controls the encounter. No inferred final roster can claim canonical status. Test one mechanic at a time before tuning health. See [boss plan](BOSSES.md) and [difficulty experiments](DIFFICULTY.md).
-

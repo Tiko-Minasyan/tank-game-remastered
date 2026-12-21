@@ -42,4 +42,3 @@ The third boss death also **starts a second boss clock** without stopping the or
 ## Residual uncertainty
 
 No real 30–240 Hz monitor comparison, sustained GPU profile, long heap recording, real iOS Safari, Firefox, gamepad or physical touch session was conducted. The observed runaway timer is conditional on a forced transition. Unbounded memory consumption under ordinary play was not established. No broad browser support or asset clearance should be inferred from Chromium measurements. [Media findings](ART_DIRECTION.md) and [migration](ARCHITECTURE.md) describe follow-up gates.
-

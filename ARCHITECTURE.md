@@ -67,4 +67,3 @@ Load a versioned manifest with frame bounds, pivots, cue IDs and source rights. 
 6. Run the reference graph in CI, test against real browsers, profile at original and scaled resolution, and use a release asset manifest. No requirement to publish from CI.
 
 Hard-to-reverse choices include logical aspect ratio, art grid, input semantics, event order and replay format. Defer engine lock-in, native wrappers and online play. A tick-indexed local input stream makes a future replay ghost or remote prototype possible. It does not itself provide secure multiplayer, cross-runtime determinism or an authoritative score service.
-
