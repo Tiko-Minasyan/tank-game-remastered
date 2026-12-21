@@ -1,0 +1,28 @@
+name: Import verified 2022 baseline once
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/import-legacy.yml]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'Tiko-Minasyan/tank-game-remastered' && github.event.created
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source commit and fast-forward the new repository
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-list --count HEAD)" = 1
+          git fetch --no-tags https://github.com/Tiko-Minasyan/tank-game.git master
+          original=69b1adf35ce6969272bd10e119ecc8286c032762
+          test "$(git rev-parse FETCH_HEAD)" = "$original"
+          test "$(git rev-parse "$original^{tree}")" = "394bf6567244e0f5ce44a891dbe681a462a90a4d"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff --allow-unrelated-histories "$original" -m "Import original tank game and preserve its full commit history"
+          git push --atomic origin "$original:refs/heads/legacy-2022" HEAD:refs/heads/main
