@@ -1,0 +1,48 @@
+{
+  "runs": [
+    {
+      "frames": 8889,
+      "n": 17776,
+      "hz": 30,
+      "score": 871,
+      "life": 98.98999999999278,
+      "matchedSnapshots": 297
+    },
+    {
+      "frames": 17777,
+      "n": 17776,
+      "hz": 60,
+      "score": 871,
+      "life": 98.98999999999278,
+      "matchedSnapshots": 297
+    },
+    {
+      "frames": 35553,
+      "n": 17776,
+      "hz": 120,
+      "score": 871,
+      "life": 98.98999999999278,
+      "matchedSnapshots": 297
+    },
+    {
+      "frames": 42664,
+      "n": 17776,
+      "hz": 144,
+      "score": 871,
+      "life": 98.98999999999278,
+      "matchedSnapshots": 297
+    },
+    {
+      "frames": 71105,
+      "n": 17776,
+      "hz": 240,
+      "score": 871,
+      "life": 98.98999999999278,
+      "matchedSnapshots": 297
+    }
+  ],
+  "pauseSeconds": 5,
+  "postResumeStallMs": 500,
+  "stallTicks": 6,
+  "droppedMs": 400
+}
