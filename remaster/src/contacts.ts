@@ -95,7 +95,10 @@ export function contacts(w: World, lastShot = w.uid) {
   w.shots = w.shots.filter((s) => {
     if (s.id > lastShot) return true;
     savePosition(s);
-    if (s.type === "bolt") s.vx = Math.max(-3, Math.min(3, w.player.x - s.x));
+    if (s.type === "bolt") {
+      const steering = w.rules.steering;
+      s.vx = Math.max(-steering, Math.min(steering, w.player.x - s.x));
+    }
     s.x += s.vx;
     s.y += s.vy;
     if (s.friendly) {

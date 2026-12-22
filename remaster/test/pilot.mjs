@@ -5,7 +5,8 @@ import { band } from "../src/enemies.ts";
 import { arcCenter } from "../src/hazards.ts";
 import { pathToFileURL } from "node:url";
 const dodges = new WeakMap();
-export function pilot(w, dismantle = false) {
+const escapes = new WeakMap();
+export function pilot(w, dismantle = false, alternate = false) {
   const p = w.player.x,
     b = w.boss;
   const candidates = w.enemies
@@ -65,8 +66,25 @@ export function pilot(w, dismantle = false) {
       const dodge = dodges.get(w);
       if (dodge && b.age < dodge.until) goal = p + dodge.sign * 140;
     }
-    if (b.action === "pull") goal = b.x < 675 ? 1310 : 40;
-    if (b.action === "field") goal = b.x + (b.x < 675 ? 360 : -330);
+    // The alternate policy commits to a long runway from off-center
+    // charges. It also waits longer to sidestep fortress rounds.
+    if (b.action === "patrol") escapes.delete(w);
+    if (b.action === "pull" || b.action === "field") {
+      if (!escapes.has(w))
+        escapes.set(w, !alternate ? 0 : b.x < 530 ? 1 : b.x > 835 ? -1 : 0);
+      const side = escapes.get(w);
+      goal = side
+        ? b.action === "pull"
+          ? side > 0
+            ? 1310
+            : 40
+          : b.x + side * 355
+        : b.action === "pull"
+          ? b.x < 675
+            ? 1310
+            : 40
+          : b.x + (b.x < 675 ? 360 : -330);
+    }
     if (b.action === "seek" || b.action === "return")
       goal = clamp(goal, 310, 1040);
     if (b.action === "sweep") {
@@ -77,12 +95,13 @@ export function pilot(w, dismantle = false) {
         shoot ||= Math.abs(p - b.x - dir * 20 * b.scanSpeed) < 79;
     }
   }
+  const lateDodge = alternate && b?.stage === 4;
   const danger = w.shots.filter(
     (s) =>
       !s.friendly &&
-      s.y + s.h > 363 &&
+      s.y + s.h > (lateDodge ? 420 : 363) &&
       s.y < 600 &&
-      Math.abs(s.x - p) < (s.w + 80) / 2 + 38,
+      Math.abs(s.x - p) < (s.w + 80) / 2 + (lateDodge ? 20 : 38),
   );
   if (
     danger.length &&
@@ -112,7 +131,7 @@ export function pilot(w, dismantle = false) {
         time + 1300 < stageDuration[w.level]),
   };
 }
-export function run(mode, seed, dismantle = false) {
+export function run(mode, seed, dismantle = false, alternate = false) {
   const w = start(config(mode, seed));
   let was = "",
     trace = [];
@@ -132,7 +151,7 @@ export function run(mode, seed, dismantle = false) {
     }
     if (w.phase === "over" || w.phase === "lost") break;
     if (w.phase === "clear") continueRun(w);
-    step(w, pilot(w, dismantle));
+    step(w, pilot(w, dismantle, alternate));
   }
   return {
     mode,
@@ -143,10 +162,13 @@ export function run(mode, seed, dismantle = false) {
     duration: w.endlessTicks,
   };
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   const [mode = "Normal", total = "5", path] = process.argv.slice(2);
   for (let seed = 1; seed <= Number(total); seed++) {
-    const r = run(mode, seed, path === "parts");
+    const r = run(mode, seed, path === "parts", path === "alternate");
     console.log(seed, JSON.stringify(r.trace));
     if (r.clear) break;
   }

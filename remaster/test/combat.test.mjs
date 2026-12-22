@@ -105,3 +105,36 @@ test("no tunnelling and no adjacent projectile skipped", () => {
   assert.equal(w.player.hp, 152);
   assert.equal(w.shots.length, 0);
 });
+test("drone protection has one charge and cannot form a shield loop", () => {
+  const w = setup();
+  const d = add(w, "drone", 400),
+    b = add(w, "drone", 445),
+    e = add(w, "runner", 430);
+  enemyStep(w);
+  assert.equal(e.ward, 1);
+  assert.equal(d.ward + b.ward, 0);
+  e.ward = 0;
+  enemyStep(w);
+  assert.equal(e.ward, 0);
+});
+test("a breach cannot be healed away with an ordinary hit on the lethal tick", () => {
+  const w = setup();
+  w.player.hp = 1;
+  add(w, "runner", 400, 530);
+  add(w, "runner", 600, 350);
+  projectile(w, "shell", 600, 428, 15, 32, -15, 1);
+  enemyStep(w);
+  contacts(w);
+  assert.equal(w.player.hp, 0);
+});
+test("Easy bolts compensate for their longer flight, Classic steering is preserved", () => {
+  for (const [mode, x] of [
+    ["Easy", 212.3],
+    ["Classic", 213],
+  ]) {
+    const w = createWorld(config(mode));
+    const s = projectile(w, "bolt", 210, 155, 40, 40, 8 * w.rules.speed, 10);
+    contacts(w);
+    assert.equal(s.x, x);
+  }
+});

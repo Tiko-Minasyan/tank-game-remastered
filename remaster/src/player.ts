@@ -53,6 +53,7 @@ export function rewardHit(w: World, boss: boolean) {
   const p = w.player;
   const times = boss && (w.level === 2 || w.level === 3) ? 2 : 1;
   w.stats.score += boss ? 1 : 3;
+  if (p.hp <= 0) return; // Only an actual boss kill can win a lethal trade.
   const amount = w.rules.recovery * (w.level >= 4 ? 1.35 : 1);
   for (let i = 0; i < times; i++) {
     const wounded = p.hp < 200;

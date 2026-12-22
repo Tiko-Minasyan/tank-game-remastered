@@ -189,3 +189,41 @@ test("a full-speed dodge from the Pursuer's muzzle cue still clears at tick ten"
     assert.equal(w.player.hp, 200);
   }
 });
+test("Sweeper phase budgets and openings persist through a return", () => {
+  const w = practice(3),
+    b = w.boss;
+  w.player.grace = 5000;
+  hit(w, 675, 197, 30);
+  let high = 0;
+  for (let i = 0; i < 520; i++) {
+    step(w);
+    high = Math.max(high, w.traps.length);
+  }
+  assert.equal(high, 1);
+  hit(w, b.x, 197, 40);
+  let waves = 0;
+  for (let i = 0; i < 3700; i++) {
+    step(w);
+    high = Math.max(high, w.traps.length);
+    waves = Math.max(waves, w.arcs.length);
+  }
+  assert.equal(high, 2);
+  assert.equal(waves, 2);
+  assert(b.scans >= 3);
+});
+test("electric field includes the visible edge, restores fuel with shield bypass", () => {
+  const w = practice(2),
+    b = w.boss;
+  b.action = "field";
+  b.end = 100;
+  const p = w.player;
+  p.fuel = 1;
+  p.shield = 0;
+  p.x = b.x - 291;
+  step(w);
+  assert.equal(p.hp, 200);
+  p.x = b.x - 290;
+  step(w);
+  assert.equal(p.hp, 199);
+  assert(p.fuel > 5);
+});

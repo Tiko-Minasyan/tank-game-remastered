@@ -180,7 +180,16 @@ export function queue(w: World, name: string, units: Spawn[], wait = 60) {
 }
 export function dueWaves(w: World) {
   for (const plan of w.plans)
-    if (w.time === plan.due) for (const s of plan.units) spawn(w, s);
+    if (w.time === plan.due)
+      for (const s of plan.units) {
+        const e = spawn(w, s);
+        // The coil guard's extra plate is a one-hit ward. A Level II
+        // gunner has no permanent armor tiers yet.
+        if (w.boss?.stage === 2 && plan.name === "Escort") {
+          e.ward = 1;
+          e.protected = true;
+        }
+      }
   w.plans = w.plans.filter((p) => p.due > w.time);
 }
 export function schedule(w: World) {

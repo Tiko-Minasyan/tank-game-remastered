@@ -19,6 +19,7 @@ type Preset = {
   speed: number;
   recovery: number;
   density: number;
+  steering: number;
 };
 export const presets = {
   Easy: {
@@ -28,6 +29,7 @@ export const presets = {
     speed: 0.77,
     recovery: 1.45,
     density: 1.55,
+    steering: 2.3,
   },
   Normal: {
     retry: "level",
@@ -36,6 +38,7 @@ export const presets = {
     speed: 0.9,
     recovery: 1.15,
     density: 1.21,
+    steering: 3,
   },
   Hard: {
     retry: "limited",
@@ -44,6 +47,7 @@ export const presets = {
     speed: 0.97,
     recovery: 1.05,
     density: 1.08,
+    steering: 3,
   },
   Classic: {
     retry: "global",
@@ -52,6 +56,7 @@ export const presets = {
     speed: 1,
     recovery: 1,
     density: 1,
+    steering: 3,
   },
 } satisfies Record<string, Preset>;
 export type Mode = keyof typeof presets;

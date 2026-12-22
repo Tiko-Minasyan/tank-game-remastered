@@ -7,7 +7,7 @@ import { pilot } from "./pilot.mjs";
 
 // No direct-entry fixtures or retries. Decisions are recorded once and replayed
 // across synthetic frame schedules. A clear is irrevocable after survival.
-function replay(mode, seed, hz, commands, parts = false) {
+function replay(mode, seed, hz, commands, parts = false, alternate = false) {
   const w = start(config(mode, seed)),
     clock = new Clock(),
     states = [];
@@ -22,7 +22,7 @@ function replay(mode, seed, hz, commands, parts = false) {
     clock.frame((frame * 1000) / hz, () => {
       if (w.phase === "over" || w.phase === "lost") return;
       if (w.phase === "clear") continueRun(w);
-      const cmd = (commands[n] ??= pilot(w, parts));
+      const cmd = commands[n] ?? (commands[n] = pilot(w, parts, alternate));
       step(w, cmd);
       n++;
       if (w.boss?.fort)
@@ -64,11 +64,16 @@ function replay(mode, seed, hz, commands, parts = false) {
   if (parts) assert.equal(engines, 2);
   return states;
 }
-test("Normal seed 3 from first spawn to terminal survival, one input stream, five render rates", () => {
+test("Normal seed 5 from first spawn to terminal survival, one input stream, five render rates", () => {
   const commands = [];
-  const baseline = replay("Normal", 3, 60, commands);
+  const baseline = replay("Normal", 5, 60, commands);
+  Object.freeze(commands);
   for (const hz of [30, 120, 144, 240])
-    assert.deepEqual(replay("Normal", 3, hz, commands), baseline);
+    assert.deepEqual(replay("Normal", 5, hz, commands), baseline);
 });
 test("Easy seed 2 dismantles both engines and clears the full campaign", () =>
   replay("Easy", 2, 60, [], true));
+
+test("Hard seed 629 clears with no retries", () => replay("Hard", 629, 60, []));
+test("Classic seed 302 clears with the alternate late dodge", () =>
+  replay("Classic", 302, 60, [], false, true));
