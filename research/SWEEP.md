@@ -1,5 +1,7 @@
 # How much pressure does the laser create?
 
+**Historical experiment.** The owner approved the existing boss order, a substantially expanded Sweeper with two enrages and slow traps/arced waves, and reward progression in the [current campaign specification](../CAMPAIGN_SPEC.md). This experiment remains evidence for tuning; earlier alternatives are not a mandate to reopen that order.
+
 The designer confirmed that the interruption is an escape opportunity. The third encounter was never finished or fully playtested. This experiment asks whether crossing a moving beam can sustain a fight after the player learns the opening. The original game still deals zero special damage here.
 
 **Recommendation for a playable comparison.** Keep the electric fight second for now. Test a 60 px/s introductory pass against 90 and 120 px/s passes, with a visible break on the player line. Start with the existing 100 px interruption in muzzle travel. Try the faster return only after showing its speed during wind-up. Measure whether there is enough time to shoot while staying clear. Decide on order after testing both encounters with comparable equipment.

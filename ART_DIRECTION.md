@@ -1,5 +1,7 @@
 # Art direction review
 
+**Approved design context:** [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) allows different designs/environments per stage and requires clear common hazard cues, armor tiers, visible sniper lock/rocket radius/drainer beam, enrage changes and Juggernaut component/power states. Illustrative stages: frozen outpost, power complex, weapons lab, fortress; these and the player silhouette are not finalized. Temporary graphics must not block implementation.
+
 **Owner review.** None of these studies has been selected. Explore a slightly realistic treatment, a horizontally mounted gun and changing stage environments or enemy art with stable silhouettes. Original assets are optional. Temporary graphics can support the boss comparison. Keep identical hitboxes and a common visual language for hazards across environments.
 
 **Initial art recommendation — Red Winter.** A blue hull on pale ground is easy to locate while looking at the boss. The two-tone printing technique can carry warning shapes, readable tread counts and clear shot ownership across all four stages. It gives a small team an achievable visual identity. The runner-up is **Cinder Run** for a more traditional arcade feel. No style has been adopted.

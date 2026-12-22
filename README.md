@@ -2,9 +2,9 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Status — pre-production.** The original game remains playable at the root. The research, art gallery and short playable study are separate. The four-boss remaster has not been implemented.
+**Status — design approved, implementation next.** The original game remains playable at the root. Research, art gallery and short playable study are separate. The owner has approved four boss concepts, player progression, expanded enemies/formations, retries and bossless Level V survival. No production remaster has been implemented yet. **Start with [the approved campaign specification](CAMPAIGN_SPEC.md)** and [developer handoff](AGENTS.md).
 
-[Five art directions](ART_DIRECTION.md) · [Original screenshots](research/README.md) · [Decisions to review](OPEN_DECISIONS.md) · [Roadmap](ROADMAP.md)
+[Five art directions](ART_DIRECTION.md) · [Original screenshots](research/README.md) · [Decision log and remaining tuning](OPEN_DECISIONS.md) · [Roadmap](ROADMAP.md)
 
 ![Red Winter and Ghost Signal in the same nine-second prototype sequence](concepts/motion.gif)
 
@@ -22,8 +22,8 @@ To run the 2022 game, serve the project root with `python3 -m http.server 8000 -
 - **The third boss cannot arrive normally.** The second death path leaves the arrival flag set, HP zero and a counter past its termination condition. The later laser is visual only, the last stage has no defined roster, and defeating boss four leads to an undefined stage five. [Defect register](TECHNICAL_AUDIT.md)
 - **Difficulty is real, and some of it depends on the display.** At 60 Hz the first boss shell makes contact in 167 ms. At 240 Hz it takes 42 ms. At 60 Hz the centered dodge needs almost the entire flight. A 600-run controller comparison is evidence of timing sensitivity. It cannot estimate how many people will win. [Math and run table](BALANCING_ANALYSIS.md)
 - **The original mechanics are worth preserving.** Keep the battle for firing position, the one-shell reload decision and recovery on successful hits. A six-unit triangular formation can be hit from a shared firing column about 15 px wide. [Rules and enemy table](GAME_DESIGN.md)
-- **Only stages one and two were finished.** The designer confirmed that shock restores boost fuel deliberately and that the third boss should briefly stop lasering so the player can cross. The fourth boss’s descent was an early idea. Late rewards and order are open. [1,040 isolated encounter trials](research/SWEEP.md) compare laser speed, timing, escorts and armor. [Boss plans](BOSSES.md) · [Difficulty experiments](DIFFICULTY.md)
-- **Next design test.** Compare the electric fight and moving laser with matched resources. Temporary graphics are fine. A semi-realistic setting and a rail-mounted gun are candidates. No style is selected. Strict TypeScript with Canvas 2D and a fixed 60 Hz simulation is the proposed technical path. The isolated clock matched 297 samples across five simulated refresh rates. [Engineering proposal](ARCHITECTURE.md)
+- **Only stages one and two were finished.** The designer confirmed that shock restores boost fuel deliberately and that the third boss should briefly stop lasering so the player can cross. The fourth boss’s descent was an early idea. Those studies are historical; the owner now approves the original order, an expanded Sweeper, and a modular descending Juggernaut. [1,040 isolated encounter trials](research/SWEEP.md) compare laser speed, timing, escorts and armor. [Boss plans](BOSSES.md) · [Difficulty experiments](DIFFICULTY.md)
+- **Next implementation slice.** Follow [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) and [ROADMAP.md](ROADMAP.md). Establish a strict TypeScript/Canvas fixed-step playable foundation, preserve and refine the two finished bosses, then implement later encounters and bossless endless Level V. Exact tuning and final art remain open, not the approved boss concepts.
 
 ## Five looks at the twin-cannon fight
 

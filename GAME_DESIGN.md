@@ -1,5 +1,7 @@
 # How the 2022 game actually plays
 
+**Historical baseline only.** For the owner-approved remaster campaign, including new bosses, enemy behaviors, armor progression and Level V, see [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md). The numbers below describe the 2022 source, not final remaster balance.
+
 The reference is [the single original commit](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022). Names below are working descriptions. All measurements use the 1350 × 600 logical canvas at 60 updates/s unless stated. [Numbers and experiments](BALANCING_ANALYSIS.md) and [defects](TECHNICAL_AUDIT.md) are separated from [proposed boss changes](BOSSES.md).
 
 ## What makes a run interesting

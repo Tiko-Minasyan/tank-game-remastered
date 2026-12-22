@@ -1,0 +1,171 @@
+# Campaign implementation specification
+
+**Owner-approved design, 2026-12-22 (Yerevan).** This is the current creative source of truth for the remaster. It consolidates the separate design discussion and supersedes earlier gameplay proposals where they conflict. The original 2022 game remains preserved unchanged; measured legacy behavior is documented in [GAME_DESIGN.md](GAME_DESIGN.md), [BALANCING_ANALYSIS.md](BALANCING_ANALYSIS.md), and [BOSSES.md](BOSSES.md). Only the first two original levels were finished. These are implementation requirements, not claims that the remaster is already implemented.
+
+**Status language:** Requirements below are settled concepts; a "first test" or "provisional" value is a starting point, not a balance commitment. The owner granted discretion over detailed design and vetoes to protect playability. Do not reopen the four boss concepts, order, or basic reward progression based on old research notes. Revisit only with actual playtest evidence and record any changes in [OPEN_DECISIONS.md](OPEN_DECISIONS.md).
+
+## 1. Core game and progression
+
+- Keep horizontal-only player movement along the bottom defense line, upward shooting, interception of enemies threatening the whole line, finite shell magazine, per-shell reload and tactical choices about when to shoot, reposition, spend boost or absorb damage. This is *not* a generic bullet hell. Enemy breaches and overlaps should matter even when the player is attacking a boss.
+- Preserve strong challenge, timing anticipation, learned attack patterns, accurate play rewarding recovery, and the intentionally helpful conversion of shock damage into boost fuel in Boss II. Maintain clear, truthful damage boundaries and audiovisual cues. A recoverable unavoidable hit can be an intentional tradeoff; avoid forced death from ordinary campaign random overlaps. Shield becomes a renewable resource to strategically spend.
+- Four complete approaches and boss fights in fixed order. On defeating IV, mark campaign success, award the final survival upgrade, then advance explicitly into bossless Level V endless survival (not the legacy undefined stage-five bug). Further authored bosses, rewards, campaigns and other modes are deferred until the four-boss game is actually playable and enjoyable.
+- Baseline for first migration: original 1350 x 600 logical field at fixed 60 Hz simulation, 200 starting HP, zero shield, ten-shell magazine, 600 ms per-shell reload and original recoil/health/breach rules, subject to tuning. Preserve legacy separately. Fix projectile-slot reuse, fuel under/overflow, clock dependence, boss-transition/death defects, and runtime lifecycle bugs; don't reproduce bugs as Classic mechanics.
+
+| Reached by defeating | Player capability | Starting balance proposal |
+|---|---|---|
+| None | Basic cannon, movement, health recovery | 10 shells, 600 ms reload, 200 HP |
+| I | Boost and faster reloading | 450 ms reload; retain original boost/fuel mechanics, fix clamping |
+| II | Regenerating armor/shield | Original armor-first absorption/recovery baseline; shock exception below |
+| III | Explosive heavy shell special, faster reload, enhanced recovery | 300 ms reload, improve health/shield recovery; tune passive vs on-hit values separately |
+| IV | One-time modest survival armor upgrade | **Delegated decision: yes** to additional shield capacity and modest recovery improvement as a meaningful clear reward. No repeated permanent upgrades during endless survival; tune to prolong, not trivialize, escalating pressure. |
+
+Terminology: shield and armor mean the player's regenerating protective pool, while enemy armor tiers denote extra hits to kill, except temporary shields which form a separate protection layer. Exact capacities and recovery rates remain tunable. Weapon and shield upgrades are in-run, not persistent stat grinding.
+
+### Player explosive heavy shell
+
+- A distinct player-activated special unlocked after Boss III, independently charged/reloaded, not consuming the standard magazine. Slow projectile, long cooldown, substantial single-target damage and area damage with distance falloff. Valuable against bosses, fortress components, and dense armored formations; choose when to spend it rather than making every wave free.
+- Initial test only: equivalent to 6–8 normal hits at center, 150–180 logical px radius, 20–25 s cooldown, about 60% normal bullet speed; calibrate against boss HP, enemy density and actual play. Ensure one impact does not damage the same entity multiple times accidentally. A single explosion may affect distinct adjacent fortress modules.
+- Telegraph readiness/cooldown on HUD; choose keyboard/touch binding later. Overdrive (temporary firing/reload acceleration) is a good potential *future* upgrade, not necessary for these four bosses. Piercing shells are **not** the chosen reward: too effective at trivializing waves and weak usefulness against bosses.
+
+## 2. Enemies, armor and formations
+
+### Enemy families and first implementation placement
+
+Preserve the original families; plan the full set of new behaviors, phasing them in with explanations and playtests rather than flooding Level I. Introduction levels in this table are initial content defaults and may be tuned. Original "bombers" in waves are the legacy rushing/breaching units (called runners in the research), distinct from a new ranged area-bomber/rocket-launcher behavior.
+
+| First level | Family | Tactical behavior / first movement policy |
+|---|---|---|
+| I | Legacy bomber/runner | Descends toward defense line, intercept before breach; classic base one-hit unit |
+| I | Sprinter | Descends slowly first, clearly winds up then accelerates toward the line |
+| II | Strafing gunner | Descends to firing band, then patrols side to side and fires; armor variants |
+| II | Sniper | Tracks/marks player, telegraphed delayed high-speed shot; generally stationary or patrols in firing band |
+| III | Armed runner | Descends while shooting; preserve original armed runner |
+| III | Shield bearer | Periodically front-protected/invulnerable; cue vulnerability windows, not permanent invulnerability |
+| III | Area bomber / rocket launcher | Marks rail impact zone before fast rocket strike; patrol or stop at firing band |
+| III | Drainer | Fires a sustained EM ray with nonstacking mobility/fuel interference; follows player within a bounded engagement band (tune pursuit/range) |
+| IV | Splitter | On destruction splits into two smaller, interceptable runners; controlled spawn positions/timing |
+| IV | Support drone | Protects/heavily assists nearby enemies; follows a local squad rather than chasing player across the entire rail, never creates mutual indefinite invulnerability |
+
+Enemy movement is delegated: implement data-driven family-specific descent, patrol, follow/track or fixed behavior as appropriate; not every enemy should home on the player. Use original motion as a baseline for existing types. Armored versions of earlier families remain relevant rather than being replaced.
+
+**Armor rule:** in Level L, a family introduced in level F (F <= L) may have armor tier 0 through L−F inclusive. Each additional tier initially adds one required normal hit (family-specific base durability may differ; historical variants are baseline, not double-counted). Weighted toward low tiers; max tiers uncommon. Armor appearance must show meaningful tiers at a glance. Use the same rule in campaign and the Level V pool, for waves as well as ordinary spawns, while allowing authored encounters and enrage upgrades to select specific permitted tiers.
+
+| Family's debut | L1 | L2 | L3 | L4 | L5 (endless) |
+|---|---|---|---|---|---|
+| L1 | 0 | 0–1 | 0–2 | 0–3 | 0–4 |
+| L2 | — | 0 | 0–1 | 0–2 | 0–3 |
+| L3 | — | — | 0 | 0–1 | 0–2 |
+| L4 | — | — | — | 0 | 0–1 |
+
+### Sniper
+
+Mark the player, then wind up and fire a very fast shot aimed at the marked/locked position. **It may be intentionally unavoidable from close range.** A long-distance sufficiently early boosted dodge can sometimes avoid it; otherwise kill the sniper before the shot, accept the clearly signaled hit, or spend shield. First test: track during the mark/windup, lock just before release with a clear lock cue; do not make the mark a stationary target for the entire delay if that makes every dodge trivial. Tune distances, aim lock, delay, damage and flight speed. Explicitly cap overlapping unavoidable shots so the campaign is still beatable; do not silently turn the sniper into a standard easily dodged projectile.
+
+### Drainer
+
+- EM ray slightly slows and prevents boost recovery (basic first test); stronger variants may actively drain fuel or have longer uptime. Beam is range-limited: if player moves sufficiently far away the effect ends, no global influence. Show an actual connecting ray and unmistakable active effect.
+- **Nonstacking:** one or two (or more) in-range active Drainers have the same effect as one; use one aggregate status rather than summing slow/drain/regen-block effects. With differing variant strength, apply at most the strongest single effect, not additive effects. Removing one source does not clear the aggregate while another valid source remains. If all are out of range/destroyed, neutralize the status immediately (unless an explicitly short, visible recovery is tuned).
+- Do not confuse this with Boss II's intentional damaging field which **restores** boost fuel, or the Juggernaut's temporary global EM module. Avoid compounding multiple slow/drain statuses into forced campaign death.
+
+### Rocket attacks
+
+Universal reusable attack system: telegraph a ground/rail target area, lock it, then a very fast visible projectile arrives and explodes at that **pre-shown** location. Actual impact zone equals the marked zone. Damage falls toward the outside based on distance to impact (full near center, partially mitigated nearer the edge, zero outside); do not punish escaping with hidden extra radius. A partial dodge is useful even when a full escape isn't possible. Use impact timing, lock cue and concentric warning boundaries to communicate relative risk. Can author single targeted shots, sequential barrages, carpet patterns and staggered delays. Apply to enemy area bombers and Juggernaut rocket modules; reuse simulation, not bespoke collision logic. Initial damage/radius/delay are playtest values.
+
+### Formations
+
+Prior waves contained only original bombers in triangles; evolve into authored, telegraphed geometric and tactical squads, mixed species according to family introduction and armor tiers. Keep original triangles (small armored or growing larger as levels progress); don't just increase size every time. A triangle can share a firing column, which preserves the original ammunition/movement tradeoff.
+
+| Shape | Examples |
+|---|---|
+| Triangle | Legacy bombers; large soft units or compact armored units |
+| Wall | Runners/sprinters spread across the rail |
+| Column | Heavily armored sequential units, high ammo demand |
+| Pincer | Fast attackers from both sides |
+| Protected squad | Support drone plus bombers; no mutually invulnerable support loop |
+| Assault squad | Shield bearer plus snipers/armed units |
+| Mixed swarm | Splitters, bombers, armed runners |
+
+Use clear pre-spawn marker(s) and warning sound; actual footprint agrees with warning. Weight sets by stage, difficulty, phase and pressure budget; use family-specific squad behavior rather than indiscriminate random mixing. Phase-specific escorts can upgrade in armor/type/count or cadence as bosses enrage. Control maximum active enemies and finite ammo demand; in the campaign a dangerous pattern may cost health/shield, not demand a physically impossible sequence of kills to survive.
+
+## 3. Four boss fight specifications
+
+Existing attack numbers in [BOSSES.md](BOSSES.md) are historical baselines, not new requirements. Enrages trigger once at downward HP crossings (each threshold is its own phase); show activation visibly and audibly, and avoid unexpected cadence jumps without warning. A killing shot should clean up attack/escort state under the selected transition rule. No boss attacks persist into a new stage accidentally.
+
+### I — Pursuer (timing)
+
+Keep the completed tracking boss: fast, predictable single shell, periodic acceleration faster than normal player motion, ordinary formations still arriving. Original 60 hits, nominal one-second cadence, 30 damage, and surge are first reference values. Preserve the player's timing challenge; add barrel compression/audio click before the shot, obvious charge/surge cue and coherent wave warnings.
+
+- 100–30%: standard rhythm.
+- At 30%: slight increase in firing cadence (test projectile speed only if needed), reduced special/recovery cooldown; upgrade formation escorts, e.g. occasional armored wave units or slightly more pressure.
+- Reward: boost + 450 ms reload from 600 ms initial.
+
+### II — Electromagnet / Twin Coils (position)
+
+Keep original patrol, partially homing eight-projectile electrical volley, armored strafe-gunner escorts, pull then damaging electrical field. **Shock increases fuel while damaging the player, intentionally**; clamp to tank capacity and allow boost-assisted escape. Telegraph actual field bounds, pull direction, charge/lock/discharge with coherent graphics and cues. Preserve recoverable mistakes and runway choice.
+- 100–30%: established existing pattern.
+- At 30%: modestly faster volleys and special recovery; stronger escorts (e.g. upgraded gunner armor, controlled recruitment). Do not erase the intended fuel-to-escape interaction.
+- Reward: regenerating armor/shield. Field bypassed armor historically; stage-II player doesn't yet have armor; replay/practice behavior and later EM damage should be documented and tested.
+
+### III — Sweeper (planning, terrain and timing)
+
+Keep third in this order; make it sufficiently challenging through real collision, active terrain and multiple phases rather than inflated HP. The unfinished legacy beam was visual only: implement damaging sweep with temporally safe moving opening. The interruption is when the previous beam segments actually clear the player's line; don't confuse muzzle-off time with safe crossing. Clearly indicate actual gap at bottom and warn return direction. Try faster sweeps (legacy 60 px/s first pass, 90–120 test later) and return pacing, avoid long inactive waiting. Include original conventional pulse barrage and escorts; tune pulse damage and ammunition pressure.
+
+| HP phase | New behavior |
+|---|---|
+| 100–70% | Conventional pulses plus basic moving sweep with escape gap; no persistent slow trap requirement yet |
+| 70–30% (enrage I) | Unlock new attacks including curved/arced laser waves and **one** simultaneous persistent ground slow trap; strengthen escorts |
+| 30–0% (enrage II) | Up to **two** simultaneous slow traps, multiple waves / faster returning or reversed sweeps, stronger enrage escorts; carefully control combinations and actual crossing route |
+
+Persistent laser/energy zones substantially slow the player's travel while occupying them, making poor positioning sometimes cost unavoidable damage. Boost may partially help, test severity (initial 70–80% slow concept, not a fixed value), duration and boundary. Curved/arced waves should have moving escape openings, potentially multiple successive waves during rage, and meaningful safe windows along the one-dimensional defense line. Show hit geometry rather than imply the player can move vertically. Keep one/multiple trap state deterministic and visible. Prefer clear situational sacrifices over scripted mandatory lethal combinations.
+- Reward: explosive heavy shell special, improved recovery and faster reload (300 ms initial proposal).
+
+### IV — Juggernaut (modular descending fortress)
+
+**Final boss concept settled.** Replace the incomplete single descending turret idea with a large modular mobile fortress; direct core kill or dismantling are both viable approaches. It patrols while gradually advancing downward, eventually stopping at a minimum distance. At full advance dodging becomes very hard: a high-pressure kill-or-be-killed final stand, not an instant contact loss. Engines can slow the advance, buying time. Do not let the fortress physically overwrite the player's movement rail.
+
+**Fixed chassis:** central vulnerable core + main cannon (always the conventional threat); two edge engines/drive components affect horizontal and/or advance speed (delegate exact split; first test horizontal speed and slower descent when disabled); sliding deployment doors release real enemy squads with visible telegraph. Door destruction/disable behavior needs a first prototype; if doors are attackable they count as finite components. Core must never become totally invulnerable. Give all targetable modules clear HP/damage feedback and location; damage the part actually hit. The explosive shell is useful for adjacent distinct modules.
+
+**Interchangeable bays:** first prototype four clearly visible utility slots plus a finite reserve. A module may retract and swap occasionally; a destroyed component leaves an empty interval before a replacement can slide in. Preannounce swaps, do not make targeting impossible by swapping mid-shot with no cue. Persist each living module's own damage when retracted; destroyed module instances never return in that fight, even if another reserve instance of same family is available. No infinite repairs, respawning or full invulnerability. Limit reserves and expose real strategic choices.
+
+| Module | Ability while powered (unless explicitly chassis/passive) |
+|---|---|
+| Escort shield generator | Additional protective hits for escorts; capped, no stacking/infinite shield refresh |
+| Slow-trap emitter | Persistent ground slowing zones |
+| Auxiliary cannon | Extra conventional rounds |
+| Global electromagnetic generator | Slightly slows player anywhere, drains boost; telegraph activation and remaining duration; unlike ordinary range-limited Drainer |
+| Area-target rocket launcher | Marked locked areas, fast rocket, damage falloff |
+| Guidance radar | Improves other weapons' tracking/aim |
+| Defensive generator | Temporary, limited protection of nearby components; never total core invulnerability |
+| Accelerator | Temporarily increases escort movement speed, cue clearly |
+
+**Power-routing special:** base main cannon remains active. Most utility weapons and support systems are dormant except during announced charge/special windows. Select compatible combinations, visibly energize chosen bays, activate for a bounded duration and recover. First test: 1–2 active modules initially, eventually up to 3 in later enrage; adapt to difficulty and module destruction. Use deployment doors as a controlled spawn action, not infinite spam. Fixed engine effects may remain passive. Examples: doors + escort shields, radar + cannons, slow trap + accelerator, global EM + rockets (test counterplay), rockets + cannons. Avoid stacked slow/drain effects plus forced lethal rocket zones. No indiscriminate all-module simultaneous fire.
+
+**Escalation (provisional initial thresholds):** 100–75% standard movement/power; 75–50% faster advance/stronger barrages; 50–25% heavier attacks, stronger bounded escorts and additional active modules; below 25% final stand aggression. Damage thresholds and physical descent are related but independently tracked; once advance cap is reached, pressure is severe. Module damage alters available abilities and movement instead of magically reviving parts. Tune so target prioritization (disable engines/cannons/support before core) and blitz (core before full advance) both matter. Escorts are capped; phase upgrade types/armor and not all axes concurrently.
+
+**Clear:** record four-boss victory at lethal core hit under explicit tie/death cleanup rule; stop boss modules, disarm boss attack queue; show campaign-clear result before seamless/explicit continuation into Level V. Do not let endless continuation undo the clear.
+
+## 4. Difficulty, retries and score
+
+Combat difficulty and retry policy are independently configurable. Initial mode names/defaults (not locked numerical combat presets):
+
+| Preset | Default death policy |
+|---|---|
+| Easy | Respawn during current encounter |
+| Normal | Restart current level |
+| Hard | Limited level restarts |
+| Classic | Whole campaign restarts on death |
+
+Expose custom policy selection including global restart, respawn, level restart and limited restarts; define limit/restore details in config, not hardcoded. Preserve unlock/progression rules correctly. For respawn, resume encounter without restoring score exploits; choose safe respawn grace/reset care during implementation. For level restart, restore the start-of-level snapshot (earned abilities and baseline resources, seed policy), not all earned points from failed attempts. If retries are limited and spent, end run. Classic is hardest original-style continuous campaign, not original bugs. Difficulty primarily adjusts encounter behavior, density, cadence, warnings, reaction windows, aggressiveness, resource recovery, and phase/escort pressure; avoid HP multipliers as the sole difficulty axis. Establish a reference rule version first, then tune presets.
+
+Keep scoring and accuracy meaningful, reward deathless campaigns and survival. On a death, score must not simply carry over unchanged: respawn reduces score or disqualifies continued clean scoring, level retry rolls back score to level start with an additional penalty (initial policy; prevent score farming), no-death completion earns meaningful bonus/distinction. Decide floor/penalty and save behavior during tuning. Track deaths/retries, campaign completion separately from endless score, config/rule version, difficulty and retry policy; do not compare incompatible records. Preserve original scoring baseline as reference (hit points, misses, healing, boss awards) but correct accidental explosion counts/duplication. Local records are sufficient; online score service not needed. Pause, restart, clear/failed outcomes, UI and input must be coherent.
+
+## 5. Level V — bossless endless survival
+
+Current post-campaign scope is **only** endlessly spawning mobs after victory, no fifth boss. Level V uses the armor progression above (L1 families 0–4, L2 0–3, L3 0–2, L4 0–1). Gradually ramp spawn frequency, armor distribution (within L5 limits initially), formation mixes, pressure and ability combinations. Ultimately unsustainable pressure is intentional: no player should survive indefinitely, even with the modest final shield upgrade. Maintain understandable death/score; not a sudden arbitrary forced-death timer. The campaign fairness cap differs from the late survival escalation: do not cap endless difficulty at a forever-survivable schedule. Record campaign clear, survival duration, score and results on eventual loss; retry policy for endless first test is terminal run after death, with an explicit fresh endless/practice option only if separated from clean score tracking. No new boss or larger postgame expansion right now.
+
+## 6. Visuals and implementation priorities
+
+- Semi-realistic direction is a candidate; actual original tank may become a rail gun or other horizontal vehicle. Owner allows art and enemy/background style changes per level; keep shapes, hitboxes, meanings and hazard cue grammar legible across styles. Different level environments (examples only: frozen outpost, power complex, weapons laboratory, fortress stronghold); no final art selected, avoid holding rules hostage to artwork.
+- Indicate boss fire windup, special charge/phase transitions, tracking/aim locks, actual field width/slow radius, safe gap timing on rail, rocket risk radius, armor tier, escort warning footprint, shield/boost/ammo/special state. Visual and audio cues; support sound-off readability. Temporary/replacement art permitted; use original or cleared assets in released game, no assumed ownership of historical third-party materials.
+- Work in a separate remaster production source path, preserve the original repository and legacy-2022 untouched. Start with fixed-step/typed engine, deterministic entities/schedules/collision, distinct projectiles and ammo, shared attack/status/formation systems and clean transitions. A bounded fortress module system with independent instances and attack activation is essential; no need for an overbuilt ECS.
+- Test naturally reachable four-boss clear (not just forced fixture) and endless entry. Use temporary graphics when needed. Test ease of reading/avoiding cues, every enrage once, fuel/armor status and no stacking, sniper/rocket deliberate damage, moving gap and trap count, bosses/escort swaps, engine destruction, core-only vs module-target paths, score rollback and repeat attempts, separate RNG streams, resets/multiple render rates. Test individual encounters with fair resources, then full campaign at playable reference difficulty. Automated experiments are not evidence of human difficulty; adjust only when playtested. See [ROADMAP.md](ROADMAP.md) for next steps. No production implementation is claimed by this document.

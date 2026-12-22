@@ -1,8 +1,10 @@
 # Difficulty as decisions per second
 
-This is a tuning proposal. No parameter in the shipped 2022 game was changed. First establish one reference mode that can be cleared. Preserve the legacy branch separately as an exact historical record, including its bugs.
+**Current owner decision:** [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) supersedes the old preset defaults below. Combat difficulty and death policy are independent: Easy defaults to respawn, Normal to level restart, Hard to limited restarts, Classic to global restart. Custom settings can select these independently. Death reduces score or rolls it back with penalty; deathless completion rewarded; records separated by configuration. Exact combat values and retry details remain open. Deliberately unavoidable but survivable hits can be legitimate (notably sniper). Boss IV is modular Juggernaut and Level V is intentional endless escalation until defeat.
 
-## First pass at three presets
+The older numerical study below is a tuning proposal, not current preset/retry definitions. No parameter in the shipped 2022 game was changed. First establish one reference mode that can be cleared. Preserve the legacy branch separately as an exact historical record, including its bugs.
+
+## Earlier three-preset numerical study (historical candidate values)
 
 Keep hull size, player speed, recoil, boss HP and hit values constant. This keeps aim and learned burst lengths transferable. Add the following switches as data. Each column is an experiment. Keep a versioned configuration ID with every result.
 
@@ -51,7 +53,7 @@ The 120 cases share seeded gap centers and aim offsets, five initial positions a
 ## How to tune without losing the original challenge
 
 1. Freeze baseline clocks and run identical inputs at 30, 60, 120, 144 and 240 render FPS. Require identical simulation state at the same tick. Give presentation randomness a separate seed.
-2. For curated patterns, require a witnessed route through every mandatory lethal hazard under the mode's reaction and initial-fuel assumptions. Count consecutive safe ticks, viable entry width and whether the player can identify the route. For generated overlaps, first reject impossible schedules, then shift one spawn or delay a shot within a bounded window. Log original and amended seeds. Classic may allow a survivable deliberate breach. Decide explicitly how many.
+2. For curated patterns, require a witnessed route through every mandatory lethal hazard under the mode's reaction and initial-fuel assumptions. Count consecutive safe ticks, viable entry width and whether the player can identify the route. For generated overlaps, first reject impossible schedules, then shift one spawn or delay a shot within a bounded window. Log original and amended seeds. All modes may allow deliberate survivable damage within the agreed balance. Level V is intentionally eventually unsustainable, not subject to the campaign's perpetual route guarantee.
 3. Test scenarios in isolation, then the whole run. Record time to first breach, hit source, time empty, reload interrupts, shots lost to end-of-wave transitions, boost remaining at charge, percent of incoming formations cleared, boss time to kill, death phase and attempt count. Use no assistance for scored runs. Keep attempts local unless players agree to share.
 4. Recruit target for the first small test is 7–9 of 10 newcomers reaching boss one by attempt three. Veteran target is 4–7. For Classic, prioritize recognition by the original author, a repeatable four-boss clear by a practiced player and an identifiable cause after each death. Report actual counts, not population estimates from ten people.
 5. Compare at least two variants on identical seeds in counterbalanced order. Change one family at a time. If players understand a death and improve, retain the pressure. If they cannot tell what hit them, fix the cue before weakening the attack. If a controller cannot survive, inspect its policy before declaring an encounter impossible.

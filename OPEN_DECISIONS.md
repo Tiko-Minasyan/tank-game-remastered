@@ -1,26 +1,30 @@
-# Owner review
+# Owner review and decision log
 
-Decisions are open unless the owner explicitly records approval. The current source of truth for historical behavior is the preserved branch. The defaults below are recommendations.
+**Updated 2026-12-22, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. No production runtime change was made by this documentation handoff.
 
-## Resolve before the next slice
+## Approved / delegated choices
 
-| Decision | Suggested first test | What changes if declined |
+| Choice | Decision and reason | Affected |
 |---|---|---|
-| Should the laser fight come before electricity? | Try the current order with an accelerated return sweep. Repeat both encounters with the equipment from each slot. [Evidence](research/SWEEP.md) | If electricity stays substantially harder once both fights are learned, test the reversed order and retune the approaches |
-| What does Classic preserve? | Preserve the 60 Hz movement, one-second rhythm, original ammo demand, warning periods and healing incentives. Fix clock, input, projectile reuse and transition defects. Keep exact bugs accessible in legacy only. | If a historical quirk is deliberate, mark it as a tested rule in Classic before porting |
+| Boss order | I Pursuer, II Electromagnet, III Sweeper, IV Juggernaut. Preserve first two identities, redesign III to justify escalation instead of swapping. | Bosses, approach schedule |
+| Enrages | I & II at 30%; III at 70%/30%, one then two persistent slow traps, new arced / multiple-wave attacks, stronger escorts. Juggernaut escalates via power routing and descent, candidate thresholds in spec. | Encounter state, telegraphs, escorts |
+| Final boss | Modular descending fortress, fixed core/engines/doors, finite intermittent interchangeable modules, finite reserve, damage persists, no core invulnerability, capped advance/final stand. Direct kill and dismantling viable. Rejected standalone simple descending turret, commander-only/trinity/nemesis alternatives. | Boss IV, status/rocket systems |
+| Player rewards | I boost/reload; II regenerating armor; III explosive special, reload and recovery. Piercing rejected (wave trivialization, weak boss benefit); Overdrive deferred. After IV owner delegated decision: one modest survival armor capacity/recovery upgrade chosen, not recurrent stat progression. | Player, HUD, score |
+| Enemy expansion | New distinct families approved, older-family armor rises with level (up to L−F), weighted low tiers. At V: L1 0–4, L2 0–3, L3 0–2, L4 0–1. Existing movement policies preserved where useful; patrol/follow fixed per family or data-driven at implementer's discretion. | Roster, waves |
+| Additional attacks | Rockets mark fixed ground area then fast impact with distance falloff. Sniper marks player then very fast shot, can be intentionally unavoidable close up; prioritize or accept damage, boost dodge possible far away. Range-limited Drainers: no stacking irrespective of count, stop when too far, slightly slow and drain/block recovery. | Shared attacks, enemy AI |
+| Formations | Original bomber triangles stay (larger or smaller armored), mixed geometry/squad composition based on level/formation; escort escalation. | Spawn director |
+| Difficulty & retry | Combat difficulty and retry policy independent. Presets support respawn, level reset, limited restarts, whole-run reset. Score reduced or rolled back on death; reward deathless. Deliberate survivable damage okay, campaign forced defeat not goal. | Settings, checkpoints, records |
+| Beyond IV | Mark campaign complete, enter Level V bossless endless mobs, pressure escalates until unsustainable. All further authored content deferred until playtested. | Lifecycle, level 5 |
+| Presentation | Clear timed visual/audio cues, actual boundaries, recognizable states. Environments may change per level, assets optional; semi-realistic direction candidate and vehicle need not be a tank. | Art / UI |
 
-## Resolve before coding the affected rule
+## Resolve through implementation and playtesting (not prerequisites to starting)
 
-- **Input.** Should an empty magazine resume automatically on the first refill while Space is held? Recommend yes, with a visible next-shell pip. Compare the current key-repeat behavior. Define whether Shift automatically resumes after exhaustion or waits for release.
-- **Fairness.** Is an occasional unavoidable 50 HP leak acceptable in a long run? Recommend rejecting forced lethal overlaps in all modes and keeping some recoverable tactical sacrifices in Classic. A no-breach medal needs stricter seed selection.
-- **Damage.** Preserve shock-to-fuel conversion. Test clamping it to tank capacity with the exact field marked. Is the current left/right asymmetry desirable? Confirm whether the old armor bypass would matter if this fight were replayed later with armor.
-- **Death and rewards.** Should landing a lethal boss hit guarantee survival? Recommend disarming boss attacks on death and resolving same-tick lethal trades in favor of a clear. Separately decide whether escorts stay dangerous during the death animation. Replace accidental 51/50 explosion scoring with an explicit award if Classic scoring may change.
-- **Late encounters.** Select sweep pace, cue, damage and escort overlap after testing the timed opening. For the finale, compare gradual descent with a staged advance. Either concept may change. Test the two unused armored variants of the shooting runner as candidates, subject to roster review.
-- **Late rewards.** The level-three and level-four rewards were undecided. Armor and the 300 ms reload found in the prototype are test settings. Establish how much protection and ammunition each approach needs. Test a post-finale result screen before adding any lasting reward.
-- **Visuals.** Try a rail-mounted defense gun, a semi-realistic environment and stage-specific finishes on recognizable silhouettes. No requirement to retain old sprites. Avoid delaying timing and combat tests for art selection.
-- **Platform and ownership.** Start keyboard-first in a responsive browser. Decide whether touch parity is a release gate. Recover source files or permissions for old art and music if considering reuse. Replacement art is allowed. Choose a release license separately.
-- **Technology.** Review strict TypeScript and Canvas, 1350 × 600 logical units and a 60 Hz simulation before migration. The clock proof is complete. The implementation is still open.
-- **Beyond four.** Wait for the completed loop before choosing arcade mastery, a campaign, drafts or survival. The first low-cost test is a local ghost.
+- **Tuning.** First use legacy-style resources/pressure as reference; exact enemy intro distribution, armor weights, spawn patterns, threat budgets, timings, damage, shield capacity/recovery, explosive cooldown/radius/damage, laser geometry, trap duration, enrage modifier rates, all IV modules/HP/slots/reserve/deployment timing, descent cap and endless curve remain provisional. Use human clears and replay tests, compare variants with matched resources; a bot result is not a human difficulty ranking.
+- **Input.** Held fire resumes on refill recommended; define held boost after depletion, independent special binding; test controls and touch access. 
+- **Checkpoints.** Select restart snapshot, safe respawn grace, retry count, seed and score penalty/floor details. Separate records by config, track deaths and deathless. Level V terminal-on-death first test; prevent score farming and campaign-clear revocation.
+- **Damage.** Explicitly resolve same-tick lethal events, armor bypass where applicable (original shock behavior), and cleanup of previously fired boss shots/escorts upon kill. Recommended boss lethal disarm and favorable same-tick tie, verify with owner/playtests. Preserve shock-to-fuel gain under bounded capacity. Don't stack drain/slow sources into forced lethal combinations.
+- **Art and platform.** No fixed final art style, level environment list, character/vehicle design, asset clearance, touch release requirement or release platform. Start with temporary graphics, clear cues and stable dimensions. Strict TypeScript/Canvas 2D/60 Hz architecture is the prior recommendation; validate technical choice in foundational implementation.
+- **Beyond Level V.** Defer actual fifth boss, full campaign expansion, meta progression, new vehicles, ghosts/other modes, networking and score services.
 
 ## Decision history
 
@@ -28,10 +32,8 @@ Decisions are open unless the owner explicitly records approval. The current sou
 |---|---|---|
 | 2026-12-22, Yerevan | Separate remaster and unchanged original | Owner mandate |
 | 2026-12-22 | Original SHA on legacy-2022 and research on main | Reversible branch convention chosen for pre-production |
-| 2026-12-22 | 60 updates/s and seed 1 for reference experiments | Requested initial baseline and verified complete early-game trace. Actual intended original monitor refresh remains unconfirmed |
-| 2026-12-22 | No production rewrite or asset replacement | Owner requested pre-production and review before committing direction |
-| 2026-12-22 | Preserve intentional shock-to-fuel recovery | Designer confirmation. [Boss two](BOSSES.md) should still give escape fuel while the field hurts |
-| 2026-12-22 | Treat stages three and four as prototypes | Designer confirmed only the first two stages were complete. Preserve the escape opportunity during laser fire as the starting point. Order, damage and late rewards remain open. Descent was an idea only |
-| 2026-12-22 | Original assets optional | Designer clarification. Gameplay can be evaluated separately from final graphics |
+| 2026-12-22 | 60 updates/s reference and seed 1 | Requested baseline and verified complete early-game trace; intended original refresh rate unconfirmed |
+| 2026-12-22 | Preserve shock-to-fuel recovery, original laser escape, acknowledge incomplete stages III and IV; original assets optional | Owner clarification |
+| 2026-12-22 | Four boss concepts, progression, armor, formations, modulated difficulty, and endless Level V approved; authorize implementation | Owner design discussion and explicit handoff request; [full specification](CAMPAIGN_SPEC.md) |
 
-When a choice is approved, record its date, reason, affected files, rejected alternatives and the evidence needed to reconsider it. Move superseded suggestions out of the active list.
+Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
