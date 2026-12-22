@@ -130,10 +130,12 @@ export function step(w: World, input: Input = idle) {
   dueWaves(w);
   schedule(w);
   status(w);
+  // A newly fired shell must spend a tick at its muzzle before travelling.
+  const lastShot = w.uid;
   playerStep(w, input);
   enemyStep(w);
   if (w.boss) bossStep(w, w.boss);
-  contacts(w);
+  contacts(w, lastShot);
   // A lethal hull/core hit resolves first, even on the player's last HP.
   if (w.boss && w.boss.hp <= 0) {
     win(w);

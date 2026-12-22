@@ -172,3 +172,20 @@ test("flash and movement are independent of damage, no repeated heavy damage to 
   assert.equal(w.stats.hits, 1);
   assert(b.fort.bays.some((p) => p.hp < p.max));
 });
+test("Pursuer projectile starts at muzzle and has ten ticks of flight from alignment", () => {
+  const w = practice(1);
+  for (let i = 0; i < 60; i++) step(w);
+  assert.equal(w.shots[0].y, 195);
+  for (let i = 0; i < 9; i++) step(w);
+  assert.equal(w.player.hp, 200);
+  step(w);
+  assert.equal(w.player.hp, 170);
+});
+test("a full-speed dodge from the Pursuer's muzzle cue still clears at tick ten", () => {
+  for (const move of [-1, 1]) {
+    const w = practice(1);
+    for (let i = 0; i < 60; i++) step(w);
+    for (let i = 0; i < 14; i++) step(w, { move });
+    assert.equal(w.player.hp, 200);
+  }
+});

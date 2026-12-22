@@ -88,11 +88,12 @@ function strike(w: World, s: Shot, targets: Target[]) {
   }
   return true;
 }
-export function contacts(w: World) {
+export function contacts(w: World, lastShot = w.uid) {
   const b = w.boss;
   const targets: Target[] = [...w.enemies];
   if (b) targets.push(...(b.fort ? [...b.fort.fixed, ...b.fort.bays] : [b]));
   w.shots = w.shots.filter((s) => {
+    if (s.id > lastShot) return true;
     savePosition(s);
     if (s.type === "bolt") s.vx = Math.max(-3, Math.min(3, w.player.x - s.x));
     s.x += s.vx;
@@ -104,7 +105,16 @@ export function contacts(w: World) {
         return false;
       }
     } else {
-      if (impact(s, w.player) < Infinity) {
+      // The Pursuer's original 10-tick dodge needs the final 6 px. A
+      // continuous corner test hits a full-speed aligned dodge at tick 9.17.
+      // Its vertical travel cannot skip the player, so sample on the beat.
+      const hit =
+        s.type === "slug"
+          ? Math.abs(s.x - w.player.x) < (s.w + w.player.w) / 2 &&
+            s.y + s.h > w.player.y &&
+            s.y < w.player.y + w.player.h
+          : impact(s, w.player) < Infinity;
+      if (hit) {
         hurt(w, s.damage);
         return false;
       }

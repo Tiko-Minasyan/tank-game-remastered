@@ -1,0 +1,153 @@
+// Reads visible state, returns player commands. Never writes to the simulation.
+import { start, step, continueRun } from "../src/game.ts";
+import { config, clamp, stageDuration } from "../src/model.ts";
+import { band } from "../src/enemies.ts";
+import { arcCenter } from "../src/hazards.ts";
+import { pathToFileURL } from "node:url";
+const dodges = new WeakMap();
+export function pilot(w, dismantle = false) {
+  const p = w.player.x,
+    b = w.boss;
+  const candidates = w.enemies
+    .map((e) => {
+      const move =
+        band(e.family) &&
+        e.y >= 158 &&
+        ["gunner", "launcher"].includes(e.family);
+      const x =
+        e.x +
+        (move ? e.dir * (e.family === "gunner" ? 28 : 14) * w.rules.speed : 0);
+      const n = w.shots.filter(
+        (s) =>
+          s.friendly && s.y + s.h > e.y && Math.abs(s.x - x) < (e.w + 10) / 2,
+      ).length;
+      const value =
+        (band(e.family)
+          ? e.family === "sniper"
+            ? 40
+            : 200
+          : e.family === "sprinter"
+            ? 10
+            : 190 - e.y / 2) +
+        Math.abs(x - p) * 0.12;
+      return { x, value, needs: e.hp + e.ward - n, guarded: e.guarded };
+    })
+    .filter((t) => t.needs > 0)
+    .sort((a, b) => a.value - b.value);
+  const target = candidates[0];
+  let aim = target?.x ?? w.plans[0]?.units[0].x ?? 675,
+    shoot = !!target && !target.guarded && Math.abs(p - aim) < 32,
+    goal = aim,
+    burst = false;
+  const time = w.time;
+  if (!target && !b && w.level === 1) goal = 675;
+  if (b) {
+    const dir = b.dir;
+    let lead =
+      b.x +
+      dir *
+        (b.stage === 1
+          ? 0
+          : b.stage === 4
+            ? ((490 - b.y - 171) / 15) * 2.5
+            : 70 * w.rules.speed);
+    if (dismantle && b.fort) {
+      const engine = b.fort.fixed.find((m) => m.name === "engine" && m.hp > 0);
+      if (engine) lead += engine.offset;
+    }
+    if (!target) goal = lead;
+    shoot ||= Math.abs(p - lead) < (b.fort ? 43 : 64);
+    burst = Math.abs(p - lead) < 44;
+    if (b.stage === 1) {
+      if (!target) goal = b.x;
+      if (b.fireAt - b.age === 8)
+        dodges.set(w, { sign: p >= 675 ? -1 : 1, until: b.fireAt + 16 });
+      const dodge = dodges.get(w);
+      if (dodge && b.age < dodge.until) goal = p + dodge.sign * 140;
+    }
+    if (b.action === "pull") goal = b.x < 675 ? 1310 : 40;
+    if (b.action === "field") goal = b.x + (b.x < 675 ? 360 : -330);
+    if (b.action === "seek" || b.action === "return")
+      goal = clamp(goal, 310, 1040);
+    if (b.action === "sweep") {
+      const side = (b.x - b.gap) * b.dir < 0 ? dir : -dir;
+      const safety = side === dir ? 93 : 159;
+      if (!target || side * (goal - b.x) < safety) goal = b.x + side * safety;
+      if (side === dir)
+        shoot ||= Math.abs(p - b.x - dir * 20 * b.scanSpeed) < 79;
+    }
+  }
+  const danger = w.shots.filter(
+    (s) =>
+      !s.friendly &&
+      s.y + s.h > 363 &&
+      s.y < 600 &&
+      Math.abs(s.x - p) < (s.w + 80) / 2 + 38,
+  );
+  if (
+    danger.length &&
+    b?.stage !== 1 &&
+    b?.action !== "pull" &&
+    b?.action !== "field" &&
+    b?.action !== "sweep"
+  ) {
+    const s = danger.sort((a, b) => b.y - a.y)[0];
+    goal = p + (p >= s.x ? 1 : -1) * 148;
+  }
+  for (const r of w.rockets)
+    if (r.due - w.tick < 24 && Math.abs(r.x - p) < r.radius)
+      goal = r.x + (p >= r.x ? 1 : -1) * (r.radius + 55);
+  for (const a of w.arcs)
+    if (w.tick >= a.land - 40 && w.tick < a.end)
+      goal = arcCenter(a, Math.max(a.land, w.tick));
+  return {
+    move: Math.abs(goal - p) < 4 ? 0 : Math.sign(goal - p),
+    boost: Math.abs(goal - p) > 105 && w.player.fuel > 4,
+    fire: shoot,
+    heavy:
+      burst ||
+      (!b &&
+        shoot &&
+        w.enemies.length >= 3 &&
+        time + 1300 < stageDuration[w.level]),
+  };
+}
+export function run(mode, seed, dismantle = false) {
+  const w = start(config(mode, seed));
+  let was = "",
+    trace = [];
+  for (let tick = 0; tick < 60 * 1100; tick++) {
+    const now = w.level + w.phase;
+    if (was !== now) {
+      trace.push([
+        w.level,
+        w.phase,
+        Number((w.tick / 60).toFixed(1)),
+        Math.ceil(w.player.hp),
+        Math.ceil(w.player.shield),
+        w.stats.score,
+        w.boss?.hp,
+      ]);
+      was = now;
+    }
+    if (w.phase === "over" || w.phase === "lost") break;
+    if (w.phase === "clear") continueRun(w);
+    step(w, pilot(w, dismantle));
+  }
+  return {
+    mode,
+    seed,
+    dismantle,
+    trace,
+    clear: w.cleared,
+    duration: w.endlessTicks,
+  };
+}
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [mode = "Normal", total = "5", path] = process.argv.slice(2);
+  for (let seed = 1; seed <= Number(total); seed++) {
+    const r = run(mode, seed, path === "parts");
+    console.log(seed, JSON.stringify(r.trace));
+    if (r.clear) break;
+  }
+}
