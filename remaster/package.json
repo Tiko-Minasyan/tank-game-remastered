@@ -9,6 +9,7 @@
     "build": "npm run check && node build.mjs"
   },
   "devDependencies": {
+    "@fontsource/barlow-condensed": "5.2.5",
     "esbuild": "0.25.12",
     "typescript": "5.9.3"
   }

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091619">
+<title>Tank Game Remastered</title>
+</head>
+<body>
+<main id="home">
+ <div class="scene"></div>
+ <section id="menu">
+  <div class="brand"><i></i> ARMORED DIVISION &nbsp; / &nbsp; 01</div>
+  <h1>TANK GAME</h1>
+  <div class="sub">REMASTERED</div>
+  <p class="intro">Hold the line. Destroy four bosses.<br>Survive the counterattack.</p>
+  <div class="fields">
+   <label>Difficulty<select id="mode" aria-label="Difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Classic</option></select></label>
+   <label>On death<select id="retry" aria-label="On death"><option value="respawn">Respawn</option><option value="level" selected>Retry level</option><option value="limited">2 retries</option><option value="global">Run ends</option></select></label>
+  </div>
+  <button class="primary" id="start">Start campaign <span>→</span></button>
+  <div class="secondary"><button id="practice">Practice</button><button id="brief">Field manual</button></div>
+  <div id="record"></div>
+ </section>
+ <div id="build">ALPHA &nbsp; 0.1</div>
+</main>
+<nav>
+<button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button>
+<button id="sound" aria-label="Mute sound" title="Toggle sound">
+<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path id="waves" d="M15 8Q19 12 15 16 M18 5Q25 12 18 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<button id="full" aria-label="Toggle fullscreen" title="Fullscreen">
+<svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</nav>
+<main id="arena" hidden>
+ <section id="rig">
+ <header>
+  <div id="stage"></div>
+  <div id="target"><div class="row"><b id="name"></b><span id="call"></span></div><div class="bar"><i id="targetBar"></i></div></div>
+  <div id="score"></div>
+ </header>
+ <canvas width="1350" height="600" aria-label="Defend the bottom line. Move left and right and fire upward."></canvas>
+ <footer>
+  <div class="resource" id="hull"><div class="row">Hull <b></b></div><div class="bar"><i></i></div></div>
+  <div class="resource" id="shield"><div class="row">Shield <b></b></div><div class="bar"><i></i></div></div>
+  <div class="resource" id="fuel"><div class="row">Boost <b></b></div><div class="bar"><i></i></div></div>
+  <div class="resource" id="ammo"><div class="row">Shells <b></b></div><div class="bar"><i></i></div></div>
+  <div class="resource" id="heavy"><div class="row">Heavy <b></b></div><div class="bar"><i></i></div></div>
+ </footer>
+ </section>
+ <div id="buttons"><button data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3L5 12l13 9Z"/></svg></button><button data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3l13 9-13 9Z"/></svg></button><div></div><button data-key="ShiftLeft">Boost</button><button data-key="KeyE">Heavy</button><button data-key="Space">Fire</button></div>
+ <div id="hints">← → &nbsp; MOVE　 SPACE &nbsp; FIRE　 SHIFT &nbsp; BOOST　 E &nbsp; HEAVY　 P &nbsp; PAUSE</div>
+ <div id="rotate">Turn your phone sideways for a larger battlefield.</div>
+</main>
+<dialog id="modal" aria-labelledby="title">
+ <div class="dialogHead"><span id="context"></span><button id="close" aria-label="Close">×</button></div>
+ <h2 id="title"></h2>
+ <section id="message"></section>
+ <section id="actions"></section>
+</dialog>
+<template id="manual">
+ <p>Protect the entire rail. Each breach costs <strong>50</strong> hull or shield, wherever you stand. Your cannon fires straight up. Line up more than one target before you commit your shells.</p>
+ <dl><dt>← → or A / D</dt><dd>Move along the rail.</dd><dt>Space</dt><dd>Fire. Hold to resume as each shell loads. Stop early to refill after a short delay.</dd><dt>Shift</dt><dd>Boost after Level I. Release to save fuel.</dd><dt>E</dt><dd>Fire an explosive shell after Level III. Recharges in 22 seconds.</dd><dt>P or Esc</dt><dd>Pause and resume. Tap the controls on a phone.</dd></dl>
+ <h3>Read the field</h3>
+ <p>Yellow rounds and cyan heavy shells are yours. Orange markers show incoming squads. Gold pips indicate extra hits. Cyan rings block a shot or indicate a raised guard. Gunners patrol across the field. Chevron tanks sprint after a wind-up.</p>
+ <p>Prioritize a sniper while its sight follows you. Escape the marked rocket zone or move toward its edge to reduce damage. Break a purple beam by moving out of range. Purple strips on the rail slow you.</p>
+ <h3>Boss tactics</h3>
+ <p><strong>I · Pursuer</strong> follows your gun. Anticipate the flash and keep moving through each shot. It can outrun you in a surge.</p>
+ <p><strong>II · Electromagnet</strong> pulls you in before discharge. Pick the side with room to escape. The striped field hurts, but each shock restores fuel.</p>
+ <p><strong>III · Sweeper</strong> cuts off the rail. Stay ahead of the red beam and switch sides on the green crossing cue. Fit your whole tank inside the opening in each curved wave.</p>
+ <p><strong>IV · Juggernaut</strong> advances until it reaches its final stand. Shoot the core directly or disable the outer engines to buy time. Amber bays are about to power up. Cyan bays are active. Destroyed parts cannot return, but reserves can replace them.</p>
+ <dl><dt>ENG / BAY</dt><dd>Engine / deployment door</dd><dt>MSL / AIM</dt><dd>Rockets / guidance</dd><dt>AUX / EMP</dt><dd>Extra cannon / interference</dd><dt>WARD / DEF</dt><dd>Escort / module protection</dd><dt>SLOW / HST</dt><dd>Slow field / escort speed</dd></dl>
+ <h3>Keep the streak</h3>
+ <p>Accurate shots restore health and later shield. Normal hits earn 3 points, boss hits earn 1, misses cost 1. Boss kills add 50. Clear all four without dying for a 500-point bonus.</p>
+ <p>Respawning costs 20% of your score. Retrying a level restores its starting score less 50 per attempt. Limited retries allow two across the run. Survival always ends on death. Practice runs are unranked.</p>
+</template>
+<script>/*GAME*/</script>
+</body>
+</html>

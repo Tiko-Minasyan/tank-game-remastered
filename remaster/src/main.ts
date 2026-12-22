@@ -1,0 +1,539 @@
+import {
+  config,
+  numerals,
+  presets,
+  reload,
+  RULES,
+  shieldCap,
+  specialCooldown,
+  stageDuration,
+  stages,
+  clamp,
+} from "./model.ts";
+import type { Config, Mode, Retry, World, Effect, Input } from "./model.ts";
+import { start, step, continueRun } from "./game.ts";
+import { Clock } from "./clock.ts";
+import { renderer, callout } from "./render.ts";
+import { Mixer } from "./audio.ts";
+
+const el = (id: string) => document.getElementById(id)!;
+const home = el("home"),
+  arena = el("arena"),
+  rig = el("rig"),
+  mode = el("mode") as HTMLSelectElement,
+  retry = el("retry") as HTMLSelectElement;
+const dialog = el("modal") as HTMLDialogElement;
+const canvas = document.querySelector("canvas")!,
+  ctx = canvas.getContext("2d", { alpha: false })!;
+const paint = renderer(ctx),
+  clock = new Clock(),
+  audio = new Mixer();
+const keys = new Set<string>(),
+  touches = new Map<number, string>();
+const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-key]")];
+const hint = [
+  "",
+  "Slip past the cannon beat. Intercept incoming triangles.",
+  "Avoid the pull. Getting shocked replenishes boost.",
+  "Cross the laser during the break at the rail.",
+  "Hit the core or disable the engines to buy time.",
+  "Endless waves. One life. No boss.",
+];
+let world: World | null = null,
+  paused = false,
+  screen = "",
+  back: () => void = () => {},
+  effects: { at: number; event: Effect }[] = [];
+const two = (n: number) => String(n).padStart(2, "0");
+function time(t: number) {
+  return Math.floor(t / 3600) + ":" + two(Math.floor(t / 60) % 60);
+}
+function pct(n: number) {
+  return clamp(n, 0, 1) * 100 + "%";
+}
+function bestKey(c: Config) {
+  return ["tank", RULES, c.mode, c.retry, c.limit].join("-");
+}
+type RecordData = {
+  score: number;
+  clear: number;
+  survival: number;
+  deathless: boolean;
+};
+function record(c: Config) {
+  try {
+    return JSON.parse(
+      localStorage.getItem(bestKey(c)) ?? "null",
+    ) as RecordData | null;
+  } catch {
+    return null;
+  }
+}
+function save(w: World) {
+  if (w.config.practice) return;
+  const prev = record(w.config);
+  const best: RecordData = {
+    score: Math.max(prev?.score ?? 0, w.stats.score),
+    clear: Math.max(w.clearScore, prev?.clear ?? 0),
+    survival: Math.max(w.endlessTicks, prev?.survival ?? 0),
+    deathless: !!prev?.deathless || (w.cleared && !w.deaths),
+  };
+  try {
+    localStorage.setItem(bestKey(w.config), JSON.stringify(best));
+  } catch {
+    /* Private browsing can disable storage. */
+  }
+}
+function settings(seed = 1): Config {
+  return { ...config(mode.value as Mode, seed), retry: retry.value as Retry };
+}
+function readBest() {
+  const d = record(settings());
+  el("record").textContent = d
+    ? "BEST   " +
+      d.score +
+      (d.clear ? "    /    V  " + time(d.survival) : "") +
+      (d.deathless ? "  ★" : "")
+    : "";
+}
+mode.onchange = () => {
+  retry.value = presets[mode.value as Mode].retry;
+  readBest();
+};
+retry.onchange = readBest;
+const taps = new Set<string>();
+function resetInput() {
+  taps.clear();
+  keys.clear();
+  touches.clear();
+  buttons.forEach((b) => b.classList.remove("down"));
+}
+function layout() {
+  if (!world) return;
+  const w = canvas.clientWidth,
+    ratio = clamp((w * devicePixelRatio) / 1350, 1, 2);
+  canvas.width = Math.round(1350 * ratio);
+  canvas.height = Math.round(600 * ratio);
+  ctx.setTransform(canvas.width / 1350, 0, 0, canvas.height / 600, 0, 0);
+  paint(world, 1, effects);
+  const r = rig.getBoundingClientRect(),
+    size = r.width * 0.035;
+  document.body.style.setProperty("--ntop", r.top + size * 0.12 + "px");
+  document.body.style.setProperty(
+    "--nright",
+    innerWidth - r.right + size * 0.2 + "px",
+  );
+  document.body.style.setProperty("--nsize", size + "px");
+}
+new ResizeObserver(layout).observe(rig);
+window.addEventListener("resize", layout);
+function close() {
+  if (dialog.open) dialog.close();
+  screen = "";
+  clock.reset();
+  resetInput();
+}
+function show(
+  id: string,
+  heading: string,
+  context: string,
+  summary: string,
+  onBack?: () => void,
+) {
+  close();
+  screen = id;
+  el("title").textContent = heading;
+  el("context").textContent = context;
+  el("message").textContent = summary;
+  el("actions").replaceChildren();
+  el("close").hidden = !onBack;
+  back = onBack ?? (() => {});
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+function action(name: string, fn: () => void, primary = false) {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.onclick = fn;
+  if (primary) {
+    button.className = "primary";
+    button.append(
+      Object.assign(document.createElement("span"), { textContent: "→" }),
+    );
+  }
+  el("actions").append(button);
+  return button;
+}
+function mainMenu() {
+  close();
+  world = null;
+  paused = false;
+  audio.pause();
+  home.hidden = false;
+  arena.hidden = true;
+  el("pause").hidden = true;
+  document.body.classList.remove("play");
+  readBest();
+}
+function manual() {
+  const leave = world ? pause : close;
+  show("manual", "Field manual", "Controls and combat", "", leave);
+  el("message").append(
+    (el("manual") as HTMLTemplateElement).content.cloneNode(true),
+  );
+  action("Back", leave);
+}
+function practice() {
+  show(
+    "practice",
+    "Practice",
+    mode.value + " / unranked",
+    "Start with the upgrades available at that encounter. Practice runs never affect your records.",
+    close,
+  );
+  for (let i = 1; i <= 5; i++) {
+    const btn = action("", () => launch(i));
+    btn.className = "pick";
+    const n = document.createElement("b");
+    n.textContent = numerals[i];
+    const title = document.createElement("div");
+    title.textContent = stages[i];
+    title.append(
+      Object.assign(document.createElement("small"), { textContent: hint[i] }),
+    );
+    btn.append(n, title);
+  }
+}
+function launch(practice?: number) {
+  const param = new URLSearchParams(location.search).get("seed");
+  const seed =
+    param === null
+      ? Math.floor(Math.random() * 4294967296)
+      : Number(param) >>> 0;
+  close();
+  audio.unlock();
+  world = start({ ...settings(seed), practice });
+  paused = false;
+  effects = [];
+  home.hidden = true;
+  arena.hidden = false;
+  el("pause").hidden = false;
+  document.body.classList.add("play");
+  layout();
+  hud(world);
+  paint(world, 1, effects);
+}
+function resume() {
+  close();
+  paused = false;
+  audio.unlock();
+}
+function pause() {
+  if (!world) return;
+  const w = world;
+  paused = true;
+  audio.pause();
+  show(
+    "pause",
+    "Paused",
+    w.config.mode +
+      " / " +
+      retry.selectedOptions[0].text +
+      " / " +
+      numerals[w.level],
+    hint[w.level],
+    resume,
+  );
+  const detail = document.createElement("p");
+  detail.textContent =
+    "Seed " +
+    w.config.seed +
+    "  ·  " +
+    w.stats.score +
+    " points  ·  " +
+    time(w.tick) +
+    (w.config.retry === "limited" ? "  ·  " + w.retries + " retries left" : "");
+  el("message").append(detail);
+  action("Resume", resume, true);
+  action("Field manual", manual);
+  action(w.config.practice ? "Restart practice" : "Restart campaign", () =>
+    launch(w.config.practice),
+  );
+  action("Main menu", mainMenu);
+}
+function results(w: World) {
+  const clear = w.phase === "clear",
+    lost = w.phase === "lost",
+    practiceMode = !!w.config.practice;
+  const win = w.cleared;
+  save(w);
+  const title = clear
+    ? "Campaign clear"
+    : win || w.level === 5
+      ? "Survival ended"
+      : lost
+        ? "Hull destroyed"
+        : "Run over";
+  const note = clear
+    ? "Juggernaut destroyed. Maximum shield increased to 240. Your campaign clear is secure. Level V has one life and no final boss."
+    : lost
+      ? w.config.retry === "respawn"
+        ? "Resume here with a brief shield and a 20% score penalty."
+        : "Retry this level with its starting supplies and a 50-point penalty per attempt."
+      : win
+        ? "Campaign complete. Your survival record is separate."
+        : w.level === 5
+          ? "Survival practice complete."
+          : "The line fell at Level " + numerals[w.level] + ".";
+  show(
+    "result",
+    title,
+    (practiceMode ? "Practice / " : w.config.mode + " / ") + stages[w.level],
+    note,
+  );
+  const stats = document.createElement("dl");
+  function row(name: string, v: number | string) {
+    const k = document.createElement("dt"),
+      a = document.createElement("dd");
+    k.textContent = name;
+    a.textContent = String(v);
+    stats.append(k, a);
+  }
+  if (win)
+    row(
+      "Clear",
+      w.clearScore + (!w.deaths && !practiceMode ? " • Deathless +500" : ""),
+    );
+  if (w.endlessTicks) row("Survival", time(w.endlessTicks));
+  row("Score", w.stats.score);
+  row(
+    "Accuracy",
+    Math.round((w.stats.hits / Math.max(1, w.stats.fired)) * 100) + "%",
+  );
+  row("Breaches", w.stats.breaches);
+  row("Deaths", w.deaths);
+  row("Time", time(w.tick));
+  row("Seed", w.config.seed);
+  el("message").append(stats);
+  const again = () => {
+    if (clear || lost) {
+      close();
+      effects = [];
+      continueRun(w);
+      audio.unlock();
+      hud(w);
+    } else launch(w.config.practice);
+  };
+  action(
+    clear
+      ? "Enter Level V"
+      : lost
+        ? w.config.retry === "respawn"
+          ? "Respawn"
+          : w.config.retry === "limited"
+            ? "Retry level (" + w.retries + " left)"
+            : "Retry level"
+        : "Play again",
+    again,
+    true,
+  );
+  action("Main menu", mainMenu);
+}
+function sound() {
+  audio.enabled = !audio.enabled;
+  if (audio.enabled) audio.unlock();
+  else audio.pause();
+  el("waves").setAttribute(
+    "d",
+    audio.enabled
+      ? "M15 8Q19 12 15 16 M18 5Q25 12 18 19"
+      : "M15 8L22 16 M22 8L15 16",
+  );
+  el("sound").setAttribute(
+    "aria-label",
+    audio.enabled ? "Mute sound" : "Enable sound",
+  );
+}
+el("sound").onclick = sound;
+el("pause").onclick = pause;
+el("start").onclick = () => launch();
+el("brief").onclick = manual;
+el("practice").onclick = practice;
+el("close").onclick = () => back();
+dialog.oncancel = (e) => {
+  e.preventDefault();
+  back();
+};
+el("full").hidden = !document.fullscreenEnabled;
+el("full").onclick = () => {
+  void (
+    document.fullscreenElement
+      ? document.exitFullscreen()
+      : document.documentElement.requestFullscreen()
+  ).catch(() => {});
+};
+function freeze() {
+  if (world && !screen) pause();
+  resetInput();
+}
+window.addEventListener("blur", freeze);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) freeze();
+});
+const playKeys = [
+  "KeyA",
+  "KeyD",
+  "ArrowLeft",
+  "ArrowRight",
+  "Space",
+  "KeyE",
+  "ShiftRight",
+  "ShiftLeft",
+];
+window.addEventListener("keydown", (e) => {
+  if (screen) {
+    if (e.code === "KeyP" && screen === "pause" && !e.repeat) resume();
+    else if (e.code === "Enter" && screen === "result" && e.target === dialog) {
+      e.preventDefault();
+      el("actions").querySelector("button")?.click();
+    }
+    return;
+  }
+  if (!world) {
+    if (e.code === "Enter" && !e.repeat && e.target === document.body) launch();
+    return;
+  }
+  if (e.code === "KeyP" || e.code === "Escape") {
+    e.preventDefault();
+    if (!e.repeat) pause();
+  } else if (playKeys.includes(e.code)) {
+    e.preventDefault();
+    if (!e.repeat) {
+      keys.add(e.code);
+      taps.add(e.code);
+    }
+  }
+});
+window.addEventListener("keyup", (e) => keys.delete(e.code));
+for (const b of buttons) {
+  b.onpointerdown = (e) => {
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    touches.set(e.pointerId, b.dataset.key!);
+    taps.add(b.dataset.key!);
+    b.classList.add("down");
+  };
+  b.onlostpointercapture =
+    b.onpointercancel =
+    b.onpointerup =
+      (e) => {
+        touches.delete(e.pointerId);
+        if (![...touches.values()].includes(b.dataset.key!))
+          b.classList.remove("down");
+      };
+}
+function input(): Input {
+  const down = (k: string) =>
+    keys.has(k) ||
+    taps.has(k) ||
+    (touches.size > 0 && [...touches.values()].includes(k));
+  return {
+    move:
+      Number(down("ArrowRight") || down("KeyD")) -
+      Number(down("ArrowLeft") || down("KeyA")),
+    fire: down("Space"),
+    heavy: down("KeyE"),
+    boost: down("ShiftLeft") || down("ShiftRight"),
+  };
+}
+function text(id: string, s: string) {
+  if (el(id).textContent !== s) el(id).textContent = s;
+}
+function resource(id: string, val: string, percentage: number, locked = false) {
+  const div = el(id),
+    n = div.querySelector("b")!,
+    bar = div.querySelector("i")!;
+  const s = locked ? "—" : val;
+  if (n.textContent !== s) n.textContent = s;
+  bar.style.width = pct(locked ? 0 : percentage);
+  div.style.opacity = locked ? ".45" : "1";
+}
+function hud(w: World) {
+  const b = w.boss,
+    p = w.player,
+    l = w.level;
+  text(
+    "stage",
+    (w.config.practice ? "Drill " : "Level ") +
+      numerals[l] +
+      "  /  " +
+      (l === 5 ? time(w.endlessTicks) : time(w.tick)),
+  );
+  text(
+    "name",
+    b
+      ? stages[l] + "  " + b.hp + " / " + b.max
+      : l === 5
+        ? "Survival"
+        : w.phase === "alarm"
+          ? "Incoming"
+          : w.phase === "reward"
+            ? "Sector clear"
+            : "Defend the line",
+  );
+  text(
+    "call",
+    b || l === 5
+      ? callout(w)
+      : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
+  );
+  text("score", w.stats.score.toString().padStart(6, "0") + " PTS");
+  el("targetBar").style.width = pct(
+    b ? b.hp / b.max : l === 5 ? 1 : w.time / stageDuration[l],
+  );
+  resource("hull", String(Math.ceil(p.hp)), p.hp / 200);
+  resource(
+    "shield",
+    String(Math.floor(p.shield)),
+    p.shield / shieldCap(l),
+    l < 3,
+  );
+  resource("fuel", Math.ceil(p.fuel / 1.55) + "%", p.fuel / 155, l < 2);
+  resource(
+    "ammo",
+    p.ammo + " / 10",
+    (p.ammo + (p.load ? clamp(1 - p.load / reload(l), 0, 1) : 0)) / 10,
+  );
+  resource(
+    "heavy",
+    p.heavy ? Math.ceil(p.heavy / 60) + "s" : "Ready",
+    1 - p.heavy / specialCooldown,
+    l < 4,
+  );
+  for (const b of buttons)
+    b.disabled =
+      b.dataset.key === "KeyE" ? l < 4 : b.dataset.key === "ShiftLeft" && l < 2;
+}
+function frame(ms: number) {
+  const w = world;
+  if (w && !paused && !screen) {
+    const alpha = clock.frame(ms, () => {
+      if (screen) return;
+      step(w, input());
+      taps.clear();
+      for (const event of w.events) {
+        effects.push({ at: w.tick, event });
+        audio.play(event.kind);
+      }
+      effects = effects.filter(
+        (e) => w.tick - e.at < (e.event.kind === "phase" ? 85 : 30),
+      );
+      if (["over", "lost", "clear"].includes(w.phase)) results(w);
+    });
+    paint(w, alpha, effects);
+    hud(w);
+  }
+  requestAnimationFrame(frame);
+}
+readBest();
+requestAnimationFrame(frame);
