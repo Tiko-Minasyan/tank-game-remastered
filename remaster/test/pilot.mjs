@@ -6,9 +6,9 @@ import { arcCenter } from "../src/hazards.ts";
 import { pathToFileURL } from "node:url";
 const dodges = new WeakMap();
 const escapes = new WeakMap();
-export function pilot(w, dismantle = false, alternate = false) {
-  const p = w.player.x,
-    b = w.boss;
+// Common aim selection for comparisons. Reads no boss timers.
+export function selectTarget(w) {
+  const p = w.player.x;
   const candidates = w.enemies
     .map((e) => {
       const move =
@@ -35,7 +35,12 @@ export function pilot(w, dismantle = false, alternate = false) {
     })
     .filter((t) => t.needs > 0)
     .sort((a, b) => a.value - b.value);
-  const target = candidates[0];
+  return candidates[0];
+}
+export function pilot(w, dismantle = false, alternate = false) {
+  const p = w.player.x,
+    b = w.boss;
+  const target = selectTarget(w);
   let aim = target?.x ?? w.plans[0]?.units[0].x ?? 675,
     shoot = !!target && !target.guarded && Math.abs(p - aim) < 32,
     goal = aim,
