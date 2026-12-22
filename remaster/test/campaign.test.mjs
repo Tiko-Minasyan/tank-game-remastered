@@ -26,6 +26,9 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
     w.player.hp = 1;
     projectile(w, "slug", w.player.x, 505, 35, 50, 30, 30);
     w.rockets.push({
+      launched: true,
+      source: -1,
+      originX: w.boss.x,
       x: w.player.x,
       due: w.tick + 1,
       start: 1,

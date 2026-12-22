@@ -31,7 +31,21 @@ export function selectTarget(w) {
             ? 10
             : 190 - e.y / 2) +
         Math.abs(x - p) * 0.12;
-      return { x, value, needs: e.hp + e.ward - n, guarded: e.guarded };
+      // In the crowded late approach, chase threats to the rail first.
+      // Ignore raised guards until they come down and cluster nearby kills.
+      const near = Math.abs(p - x);
+      const priority = band(e.family)
+        ? e.family === "sniper"
+          ? 75
+          : 160
+        : 160 - e.y * 0.36 - (e.family === "sprinter" ? 65 : 0);
+      const late = w.level === 4 && !w.boss && w.phase === "approach";
+      return {
+        x,
+        value: late ? priority + near * 0.3 + (e.guarded ? 250 : 0) : value,
+        needs: e.hp + e.ward - n,
+        guarded: e.guarded,
+      };
     })
     .filter((t) => t.needs > 0)
     .sort((a, b) => a.value - b.value);
@@ -94,10 +108,23 @@ export function pilot(w, dismantle = false, alternate = false) {
       goal = clamp(goal, 310, 1040);
     if (b.action === "sweep") {
       const side = (b.x - b.gap) * b.dir < 0 ? dir : -dir;
-      const safety = side === dir ? 93 : 159;
+      // The back of the moving beam lags behind its projector.
+      const safety = side === dir ? 100 : 110 + Math.ceil(23 * b.scanSpeed);
       if (!target || side * (goal - b.x) < safety) goal = b.x + side * safety;
-      if (side === dir)
-        shoot ||= Math.abs(p - b.x - dir * 20 * b.scanSpeed) < 79;
+      // Stay ahead of the beam through slow terrain. Reserve boost for
+      // the trap crossing instead of spending it on distant escorts.
+      if (side === dir) {
+        const slow = w.traps.find(
+          (a) =>
+            a.start <= w.tick &&
+            (a.x - b.x) * dir > -a.r &&
+            (a.x - b.x) * dir < a.r + 220 &&
+            (b.gap - a.x) * dir > 0,
+        );
+        if (slow && (p - slow.x) * dir < slow.r)
+          goal = slow.x + dir * (slow.r + 110);
+      }
+      shoot ||= Math.abs(p - b.x - dir * 20 * b.scanSpeed) < 79;
     }
   }
   const lateDodge = alternate && b?.stage === 4;
@@ -122,11 +149,21 @@ export function pilot(w, dismantle = false, alternate = false) {
     if (r.due - w.tick < 24 && Math.abs(r.x - p) < r.radius)
       goal = r.x + (p >= r.x ? 1 : -1) * (r.radius + 55);
   for (const a of w.arcs)
-    if (w.tick >= a.land - 40 && w.tick < a.end)
-      goal = arcCenter(a, Math.max(a.land, w.tick));
+    if (w.tick >= a.land - 60 && w.tick < a.end)
+      goal = arcCenter(a, Math.max(a.land, w.tick + 5));
+  // Avoid driving back into the tail while the hull turns at the wall.
+  if (b?.stage === 3 && b.action !== "sweep" && w.beam.length) {
+    const dir = b.x < 675 ? 1 : -1;
+    for (const s of w.beam) {
+      if ((goal - s.x) * dir < 100) goal = s.x + 100 * dir;
+    }
+  }
   return {
     move: Math.abs(goal - p) < 4 ? 0 : Math.sign(goal - p),
-    boost: Math.abs(goal - p) > 105 && w.player.fuel > 4,
+    boost:
+      Math.abs(goal - p) >
+        (w.level === 4 && w.phase === "approach" ? 60 : 105) &&
+      w.player.fuel > 4,
     fire: shoot,
     heavy:
       burst ||

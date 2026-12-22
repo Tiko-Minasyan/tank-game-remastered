@@ -9,7 +9,7 @@ import {
   queue,
   dueWaves,
 } from "../src/enemies.ts";
-import { rocket, hazards, status } from "../src/hazards.ts";
+import { rocket, hazards, status, trap } from "../src/hazards.ts";
 import { contacts } from "../src/contacts.ts";
 import { projectile, playerStep } from "../src/player.ts";
 const setup = () => {
@@ -56,7 +56,7 @@ test("range and strongest-only interference reset on removal", () => {
 test("rocket locks impact coordinate, falls off and has a strict outer edge", () => {
   for (const offset of [0, 60, 120, 160]) {
     const w = setup();
-    rocket(w, w.player.x, 48, 120, 40);
+    rocket(w, add(w, "launcher", 200), w.player.x, 48, 120, 40);
     w.player.x += offset;
     w.tick = 48;
     hazards(w);
@@ -137,4 +137,50 @@ test("Easy bolts compensate for their longer flight, Classic steering is preserv
     contacts(w);
     assert.equal(s.x, x);
   }
+});
+test("a drone transfers one charge, which outlives its source and shatters once", () => {
+  const w = setup();
+  const d = add(w, "drone", 375);
+  const e = add(w, "runner", 510);
+  enemyStep(w);
+  assert.equal(e.transfer.x, d.x);
+  assert.equal(e.ward, 1);
+  e.y = e.py = 190;
+  w.enemies = [e];
+  enemyStep(w);
+  assert.equal(e.ward, 1);
+  projectile(w, "shell", e.x, e.y + e.h + 2, 15, 32, -15, 1);
+  contacts(w);
+  assert.equal(e.hp, 1);
+  assert.equal(e.ward, 0);
+  assert.equal(w.events.filter((v) => v.kind === "shatter").length, 1);
+  d.hp = 1;
+  w.enemies.push(d);
+  enemyStep(w);
+  assert.equal(e.ward, 0);
+});
+test("thrown slow anchors use the indicated bounds, arming tick and lifetime", () => {
+  const w = setup();
+  trap(w, w.player.x, 1, 300, 145);
+  const a = w.traps[0];
+  assert.deepEqual([a.fromX, a.fromY, a.fired], [300, 145, w.tick]);
+  w.tick = a.start - 1;
+  status(w);
+  assert.equal(w.player.speed, 1);
+  w.tick++;
+  status(w);
+  assert.equal(w.player.speed, 0.32);
+  for (const side of [-1, 1]) {
+    w.player.x = a.x + side * a.r;
+    status(w);
+    assert.equal(w.player.speed, 1);
+    w.player.x -= side;
+    status(w);
+    assert.equal(w.player.speed, 0.32);
+  }
+  w.tick = a.end;
+  hazards(w);
+  status(w);
+  assert.equal(w.player.speed, 1);
+  assert.equal(w.traps.length, 0);
 });

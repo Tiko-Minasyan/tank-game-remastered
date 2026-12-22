@@ -1,3 +1,6 @@
+import { crossing, wave, beam } from "./laser.ts";
+import { field, pulse, defense, shatter } from "./field.ts";
+import { aim, missile, round } from "./ordnance.ts";
 import {
   disk,
   glow,
@@ -13,7 +16,7 @@ import {
 import type { C } from "./art.ts";
 import { clamp, stages, WIDTH } from "./model.ts";
 import type { World, Boss, Fortress, Box, Effect, Enemy } from "./model.ts";
-import { arcCenter, draining, fieldLeft, fieldRight } from "./hazards.ts";
+import { draining, fieldLeft, fieldRight } from "./hazards.ts";
 
 function tag(c: C, s: string, x: number, y: number, color = "#ffd372", n = 15) {
   const width = n * 0.62 * s.length + 16;
@@ -108,7 +111,7 @@ function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
     for (let i = 0; i < e.hp; i++)
       rect(c, start + i * 12, y - 9, 10, 6, i ? "#ffbd53" : "#ff5b41");
   }
-  if (e.ward || e.guarded) disk(c, x, y + 32, 44, "#6bdeff24", "#7ffaff", 3);
+  defense(c, e, x, y + e.h / 2);
   if (e.family === "sprinter" && e.age >= 108 && e.age < 150)
     tag(c, "RUSH", x, y + 88);
   if (e.family === "drainer" && e.age % 270 >= 95)
@@ -275,6 +278,13 @@ export function callout(w: World) {
       );
     return "RESERVES  " + f.reserve.length;
   }
+  const arc = w.arcs.find((a) => a.start <= w.tick && a.end > w.tick);
+  if (arc)
+    return w.tick < arc.land
+      ? "ARC   " + ((arc.land - w.tick) / 60).toFixed(1) + "s"
+      : arc.drift > 0
+        ? "FOLLOW  →"
+        : "←  FOLLOW";
   if (b.action === "pull")
     return "PULL  /  " + ((b.end - b.age) / 60).toFixed(1) + "s";
   if (b.action === "field") return "SHOCK   + FUEL";
@@ -306,22 +316,7 @@ function renderBoss(c: C, w: World, b: Boss) {
         }
     }
   }
-  if (b.stage === 3 && b.action === "sweep") {
-    const crossing =
-      !w.beam.some((s) => s.age >= 14 && s.age <= 23) &&
-      (b.x - b.gap) * b.dir >= -60 &&
-      (b.x - b.gap) * b.dir <= 110;
-    const zone = crossing ? "#72ffc6" : "#ffd072";
-    line(c, b.gap, 444, b.gap, 600, zone, 3);
-    tag(
-      c,
-      crossing ? (b.dir === 1 ? "← CROSS" : "CROSS →") : "BREAK",
-      b.gap,
-      443,
-      zone,
-      17,
-    );
-  }
+  if (b.stage === 3 && b.action === "sweep") crossing(c, w, b);
   if (b.fort) {
     drawFort(c, w, b, b.fort);
     return;
@@ -341,76 +336,39 @@ function renderBoss(c: C, w: World, b: Boss) {
   c.restore();
 }
 function marks(c: C, w: World) {
-  for (const a of w.traps) {
-    const on = w.tick >= a.start;
-    stripe(c, a.x - a.r, 519, a.r * 2, 81, on ? "#b774fd" : "#a69bbc");
-    tag(c, on ? "SLOW" : "TRAP", a.x, 508, "#e8caff", 13);
-  }
-  for (const r of w.rockets) {
-    const left = r.due - w.tick;
-    stripe(c, r.x - r.radius, 520, 2 * r.radius, 79, "#ff573e");
-    rect(c, r.x - r.radius / 2, 520, r.radius, 80, "#ff50375c");
-    disk(c, r.x, 557, 26, "#7d080c44", "#ffead0", 2);
-    line(c, r.x - 40, 557, r.x + 40, 557, "#ffead0", 2);
-    line(c, r.x, 516, r.x, 599, "#ffead0", 2);
-    tag(c, "IMPACT " + (left / 60).toFixed(1), r.x, 474, "#ffa588");
-    if (left <= 12) {
-      const y = 558 - left * 44;
-      line(c, r.x, y - 80, r.x, y, "#ff865f", 7);
-      glow(c, r.x, y, 35, "#ff5423");
-      disk(c, r.x, y, 9, "#fff");
-    }
-  }
-  for (const a of w.arcs)
-    if (w.tick >= a.start) {
-      const q = clamp((w.tick - a.start) / (a.land - a.start), 0, 1),
-        x = arcCenter(a, w.tick),
-        y = 110 + q * 419;
-      const bend = (1 - q) * 170;
-      for (const side of [-1, 1]) {
-        const X = x + side * a.half;
-        c.beginPath();
-        c.moveTo(X, y);
-        c.quadraticCurveTo(
-          X + side * 220,
-          y + bend,
-          side > 0 ? 1350 : 0,
-          y - bend,
-        );
-        c.strokeStyle = "#f5376f";
-        c.lineWidth = 15;
-        c.stroke();
-        c.strokeStyle = "#ffecf8";
-        c.lineWidth = 5;
-        c.stroke();
-        if (w.tick >= a.land) rect(c, X, 520, side * 1350, 80, "#ff307965");
-      }
-      boxOutline(c, x - a.half, 520, 2 * a.half, 78, "#71ffb7");
-    }
+  for (const a of w.traps) field(c, a, w.tick);
+  for (const r of w.rockets) aim(c, r, w.tick);
+  for (const a of w.arcs) wave(c, a, w.tick);
   for (const p of w.plans) {
-    const y = p.name === "Deployment" ? p.units[0].y : 0;
+    // One pointer per entry column. Same-column reinforcements share it.
+    const columns = new Set<number>();
     for (const s of p.units) {
-      const size = s.family === "armed" ? 80 : s.family === "drone" ? 54 : 70;
-      rect(c, s.x - size / 2, s.y, size, Math.min(size, 70), "#ff9b2f44");
-      boxOutline(c, s.x - size / 2, s.y, size, Math.min(size, 70), "#ffd685");
+      if (columns.has(s.x)) continue;
+      columns.add(s.x);
+      const width = s.family === "armed" ? 80 : s.family === "drone" ? 54 : 70;
+      const x = s.x,
+        y = Math.max(4, s.y);
+      const q = 1 - clamp((p.due - w.time) / (60 * w.rules.lead), 0, 1);
+      line(c, x - width / 2, y, x + width / 2, y, "#682507", 8);
+      line(c, x - width * 0.5 * q, y, x + width * 0.5 * q, y, "#ffbc50", 6);
+      const tip = y + 14 + 12 * q;
       polygon(
         c,
-        [s.x - 10, s.y + 17, s.x + 10, s.y + 17, s.x, s.y + 29],
-        "#ffdd79",
+        [x - 13, tip - 7, x, tip, x + 13, tip - 7, x, tip + 9],
+        "#ffba45",
+        "#512205",
+        2,
       );
     }
-    tag(
-      c,
-      p.name.toUpperCase() + "  " + ((p.due - w.time) / 60).toFixed(1),
-      p.units[0].x,
-      y + 47,
-    );
   }
 }
 function fx(c: C, e: Effect, t: number) {
   const { x, y, kind } = e;
+  if (kind === "shatter") return shatter(c, x, y, t);
   if (kind === "phase") {
-    tag(c, "ENRAGED", 675, 243, "#ff9161", 24);
+    const a = 1 - t / 85;
+    line(c, 675 - 675 * a, 2, 675 + 675 * a, 2, "#ff7245", 5);
+    if (t < 45) tag(c, "ENRAGED", 675, 22, "#ffad7e", 16);
     return;
   }
   if (
@@ -462,6 +420,7 @@ export function renderer(c: C) {
     c.drawImage(bg, 0, 0);
     if (w.boss) renderBoss(c, w, w.boss);
     marks(c, w);
+    for (const e of w.enemies) pulse(c, e, w.tick, X(e), Y(e) + e.h / 2);
     for (const e of w.enemies) drawEnemy(c, w, e, X(e), Y(e));
     const p = w.player,
       x = X(p);
@@ -473,53 +432,23 @@ export function renderer(c: C) {
     c.scale(1.12, -1.12);
     vehicle(c, "player", p.x, 0, p.recoil * 0.8);
     c.restore();
-    for (const s of w.beam) {
-      const y = 155 + (s.age - 1) * 15;
-      rect(c, s.x - 50, y, 100, 180, "#fc0a4666");
-      rect(c, s.x - 7, y, 14, 180, "#ffede4");
-      if (s.age >= 14) rect(c, s.x - 50, 520, 100, 80, "#ff105655");
-    }
-    for (const s of w.shots) {
-      const col = s.friendly
-        ? s.type === "heavy"
-          ? "#53f3ff"
-          : "#ffe086"
-        : s.type === "bolt"
-          ? "#28d9ff"
-          : s.type === "pulse"
-            ? "#ff3b80"
-            : "#ff5e31";
-      const x = X(s),
-        y = Y(s) + s.h / 2;
-      glow(c, x, y, s.w * 1.35, col + "aa");
-      if (s.type === "sniper") line(c, s.px, s.py, s.x, s.y, "#ffc7aa", 6);
-      plate(
-        c,
-        x - s.w * 0.44,
-        y - s.h * 0.43,
-        s.w * 0.88,
-        s.h * 0.86,
-        col,
-        4,
-        s.friendly ? "#fffacc" : "#39121a",
-      );
-      rect(c, x - 2, y - s.h * 0.3, 4, s.h * 0.6, "#fffceb");
-    }
+    for (const r of w.rockets) missile(c, r, w.tick);
+    beam(c, w);
+    for (const s of w.shots) round(c, s, X(s), Y(s) + s.h / 2, w.tick);
     if (p.drain) tag(c, "EM  /  BOOST JAM", p.x, 469, "#e7b2ff");
     if (p.hurt > 0) boxOutline(c, 2, 2, 1346, 596, "#ff5440");
     for (const e of effects) fx(c, e.event, w.tick - e.at);
-    if (w.phase === "alarm")
-      tag(
-        c,
-        "WARNING   /   " +
-          stages[w.level].toUpperCase() +
-          "   " +
-          Math.ceil(w.timer / 60),
-        675,
-        194,
-        "#ff9a5b",
-        27,
-      );
+    if (w.phase === "alarm") {
+      const half = w.level === 4 ? 404 : 75;
+      const q = 1 - w.timer / 234;
+      for (const sign of [-1, 1]) {
+        const X = 675 + sign * half;
+        glow(c, X, 6, 34, "#ff5c26");
+        line(c, 675, 4, X, 4, "#ff661e66", 6);
+        line(c, X, 4, X - sign * half * q, 4, "#ffb764", 6);
+        polygon(c, [X - 11, 8, X, 24, X + 11, 8], "#ffb764", "#3b1609", 2);
+      }
+    }
     if (w.phase === "reward") {
       rect(c, 0, 0, 1350, 600, "#061418bb");
       label(

@@ -476,16 +476,23 @@ function hud(w: World) {
       : l === 5
         ? "Survival"
         : w.phase === "alarm"
-          ? "Incoming"
+          ? stages[l] + "   INCOMING"
           : w.phase === "reward"
             ? "Sector clear"
             : "Defend the line",
   );
   text(
     "call",
-    b || l === 5
-      ? callout(w)
-      : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
+    w.phase === "alarm"
+      ? (w.timer / 60).toFixed(1) + "s"
+      : w.plans.length && !b
+        ? w.plans[0].name +
+          "   " +
+          ((w.plans[0].due - w.time) / 60).toFixed(1) +
+          "s"
+        : b || l === 5
+          ? callout(w)
+          : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
   );
   text("score", w.stats.score.toString().padStart(6, "0") + " PTS");
   el("targetBar").style.width = pct(

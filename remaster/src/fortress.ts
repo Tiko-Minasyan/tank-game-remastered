@@ -180,8 +180,8 @@ export function fortStep(w: World, b: Boss, f: Fortress) {
     )
       continue;
     if (m.name === "rocket" && age % 112 === 0)
-      rocket(w, w.player.x, 78, 132, 36);
-    if (m.name === "trap" && age === 0) trap(w, w.player.x, 1);
+      rocket(w, m, w.player.x, 78, 132, 36);
+    if (m.name === "trap" && age === 0) trap(w, w.player.x, 1, m.x, m.y + 49);
     if (m.name === "auxiliary" && age % 46 === 0)
       projectile(
         w,

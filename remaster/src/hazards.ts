@@ -1,5 +1,5 @@
 import { clamp, emit, WIDTH } from "./model.ts";
-import type { World, Arc, Enemy, Module } from "./model.ts";
+import type { World, Arc, Enemy, Module, Part } from "./model.ts";
 import { hurt } from "./player.ts";
 
 export function powered(w: World, name: Module) {
@@ -11,20 +11,29 @@ export function powered(w: World, name: Module) {
     f.bays.some((m) => m.name === name && m.hp > 0 && f.routing.includes(m.id))
   );
 }
+export const flightTicks = 12;
 export function rocket(
   w: World,
+  source: Enemy | Part,
   x: number,
   delay: number,
   radius = 130,
   power = 38,
 ) {
   if (w.level < 5 && w.rockets.length >= 3) return;
+  const due = w.tick + Math.round(delay * w.rules.lead);
+  // Avoid promising a launch that cannot fit inside this power window.
+  if ("name" in source && due - flightTicks >= (w.boss?.fort?.powerEnd ?? 0))
+    return;
   w.rockets.push({
+    source: source.id,
+    originX: source.x,
+    y: source.y + source.h / 2,
+    launched: false,
     x: clamp(x, 0, WIDTH),
-    y: w.boss?.y ?? 100,
     radius,
     start: w.tick,
-    due: w.tick + Math.round(delay * w.rules.lead),
+    due,
     power,
   });
   emit(w, "lock", x);
@@ -32,11 +41,25 @@ export function rocket(
 export function falloff(distance: number, radius: number) {
   return clamp(1 - Math.abs(distance) / radius, 0, 1);
 }
-export function trap(w: World, x: number, count: number) {
+export function trap(
+  w: World,
+  x: number,
+  count: number,
+  fromX: number,
+  fromY: number,
+) {
   if (w.traps.length >= count) return;
   const start = w.tick + Math.round(84 * w.rules.lead);
-  w.traps.push({ x: clamp(x, 100, 1250), r: 95, start, end: start + 660 });
-  emit(w, "charge", x);
+  w.traps.push({
+    x: clamp(x, 100, 1250),
+    r: 95,
+    start,
+    end: start + 660,
+    fromX,
+    fromY,
+    fired: w.tick,
+  });
+  emit(w, "charge", fromX, fromY);
 }
 export function draining(w: World, e: Enemy) {
   return (
@@ -59,19 +82,43 @@ export function status(w: World) {
   w.player.speed = slowed ? 0.32 : strength ? 0.82 : 1;
 }
 export const arcCenter = (a: Arc, t: number) =>
-  a.gap + a.drift * clamp((t - a.land) / 24, -1, 1);
+  a.gap + a.drift * clamp((t - a.land) / (a.end - a.land - 1), 0, 1);
+// Allow the tail at the rail to clear before the player crosses. Keeping
+// this interval in ticks avoids tightening it as a side effect of speed.
+export const blankRadius = (speed: number) => Math.max(50, speed * 27);
 export const fieldLeft = (x: number) => x - 250;
 export const fieldRight = (x: number) => x + 285;
 export function hazards(w: World) {
   const p = w.player;
-  for (const r of w.rockets) {
-    if (w.tick === r.due - 12) emit(w, "charge", r.x);
+  // Resolve contacts first. Until release the specific launcher owns the
+  // warning. Once in flight, both ends of the path are fixed in world space.
+  w.rockets = w.rockets.filter((r) => {
+    if (!r.launched) {
+      const f = w.boss?.fort;
+      const source =
+        w.enemies.find((e) => e.id === r.source && e.family === "launcher") ??
+        f?.bays.find(
+          (m) =>
+            m.id === r.source &&
+            m.name === "rocket" &&
+            f.routing.includes(m.id) &&
+            w.tick >= f.powerAt &&
+            w.tick < f.powerEnd,
+        );
+      if (!source || source.hp <= 0) return false;
+      r.originX = source.x;
+      r.y = source.y + source.h / 2;
+      if (w.tick >= r.due - flightTicks) {
+        r.launched = true;
+        emit(w, "charge", r.originX, r.y);
+      }
+    }
     if (w.tick === r.due) {
       hurt(w, r.power * falloff(p.x - r.x, r.radius));
       emit(w, "blast", r.x, 553);
     }
-  }
-  w.rockets = w.rockets.filter((r) => r.due > w.tick);
+    return r.due > w.tick;
+  });
   w.traps = w.traps.filter((r) => r.end > w.tick);
   for (const a of w.arcs)
     if (
@@ -91,7 +138,11 @@ export function hazards(w: World) {
   }
   w.beam = w.beam.filter((s) => s.age <= 23);
   if (w.boss) {
-    if (touch && !w.boss.contact) hurt(w, 50);
-    w.boss.contact = touch;
+    // A one-tick flicker at the moving rear edge is still the same contact.
+    // Re-arm after a quarter second completely clear of the beam.
+    const b = w.boss;
+    if (touch && b.clearTicks >= 15) hurt(w, 50);
+    b.clearTicks = touch ? 0 : Math.min(15, b.clearTicks + 1);
+    b.contact = touch;
   }
 }

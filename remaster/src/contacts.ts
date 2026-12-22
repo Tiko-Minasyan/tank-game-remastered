@@ -32,7 +32,7 @@ function damage(w: World, target: Target, power: number) {
   if ("ward" in target && target.ward > 0) {
     target.ward--;
     power--;
-    emit(w, "break", target.x, target.y);
+    emit(w, "shatter", target.x, target.y + target.h / 2);
     if (power <= 0) return;
   }
   if ("family" in target) {

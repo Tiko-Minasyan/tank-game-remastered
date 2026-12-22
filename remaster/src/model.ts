@@ -1,7 +1,7 @@
 export const WIDTH = 1350,
   HEIGHT = 600,
   RAIL = 520,
-  RULES = "alpha-1";
+  RULES = "alpha-1-review";
 export const stages = [
   "",
   "Pursuer",
@@ -106,6 +106,7 @@ export type Cue =
   | "shock"
   | "blast"
   | "break"
+  | "shatter"
   | "breach";
 export type Effect = { kind: Cue; x: number; y: number };
 export type Player = Box & {
@@ -155,6 +156,7 @@ export type Enemy = Box & {
   ward: number;
   guarded: boolean;
   protected: boolean;
+  transfer?: { at: number; x: number; y: number };
   small: boolean;
   formation: boolean;
   flash: number;
@@ -163,7 +165,13 @@ export type Enemy = Box & {
 };
 export type Formation = { name: string; units: Spawn[]; due: number };
 export type Round =
-  "shell" | "heavy" | "slug" | "bolt" | "pulse" | "sniper" | "ball";
+  | "shell"
+  | "heavy"
+  | "slug"
+  | "bolt"
+  | "pulse"
+  | "sniper"
+  | "ball";
 export type Shot = Box & {
   id: number;
   type: Round;
@@ -173,6 +181,9 @@ export type Shot = Box & {
   friendly: boolean;
 };
 export type Rocket = {
+  source: number;
+  originX: number;
+  launched: boolean;
   x: number;
   y: number;
   radius: number;
@@ -180,8 +191,18 @@ export type Rocket = {
   due: number;
   power: number;
 };
-export type Trap = { x: number; r: number; start: number; end: number };
+export type Trap = {
+  x: number;
+  r: number;
+  start: number;
+  end: number;
+  fromX: number;
+  fromY: number;
+  fired: number;
+};
 export type Arc = {
+  fromX: number;
+  fromY: number;
   start: number;
   land: number;
   end: number;
@@ -246,6 +267,7 @@ export type Boss = Box & {
   gap: number;
   scanSpeed: number;
   contact: boolean;
+  clearTicks: number;
   scans: number;
   arcAt: number;
   trapAt: number;

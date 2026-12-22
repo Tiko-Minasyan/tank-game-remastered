@@ -11,7 +11,7 @@ import type { World, Boss } from "./model.ts";
 import { queue } from "./enemies.ts";
 import { fortress, fortStep } from "./fortress.ts";
 import { projectile, shock } from "./player.ts";
-import { fieldLeft, fieldRight, trap } from "./hazards.ts";
+import { blankRadius, fieldLeft, fieldRight, trap } from "./hazards.ts";
 
 const gates = [[], [0.3], [0.3], [0.7, 0.3], [0.75, 0.5, 0.25]];
 export function enterBoss(w: World) {
@@ -37,6 +37,7 @@ export function enterBoss(w: World) {
     gap: 0,
     scanSpeed: 1,
     contact: false,
+    clearTicks: 15,
     scans: 0,
     arcAt: 0,
     trapAt: 0,
@@ -154,41 +155,87 @@ function beginScan(w: World, b: Boss) {
   b.action = "sweep";
   b.scans++;
   b.dir = b.x < 675 ? 1 : -1;
-  b.scanSpeed = [1, 1.5, 2][b.phase] * w.rules.speed;
-  b.gap = 290 + random(w, "combat", 771);
+  b.scanSpeed = [3, 3.6, 4.2][b.phase] * w.rules.speed;
+  // Prefer the sampled crossing, then the closest unobstructed position.
+  const desired = 290 + random(w, "combat", 771);
+  b.gap = desired;
+  let best = Infinity;
+  for (let x = 250; x <= 1100; x += 5) {
+    if (w.traps.some((a) => Math.abs(a.x - x) < a.r + 106)) continue;
+    if (Math.abs(x - desired) < best) {
+      best = Math.abs(x - desired);
+      b.gap = x;
+    }
+  }
   emit(w, "charge", b.x);
 }
 function laser(w: World, b: Boss) {
-  if (b.phase && b.age >= b.trapAt) {
-    const near = b.action === "sweep" && Math.abs(w.player.x - b.gap) < 165;
-    if (!near) trap(w, w.player.x, b.phase);
+  if (b.phase && b.age >= b.trapAt && !w.arcs.length) {
+    const near = b.action === "sweep" && Math.abs(w.player.x - b.gap) < 205;
+    if (!near) trap(w, w.player.x, b.phase, b.x, b.y + 155);
     b.trapAt = b.age + (b.phase === 1 ? 500 : 370);
   }
   if (b.action === "patrol") {
     if (b.phase && b.age >= b.arcAt && b.specialAt - b.age > 154) {
-      const center = clamp(
-        w.player.x + random(w, "combat", 421) - 210,
-        200,
-        1150,
-      );
+      // A 264 px crossing over 54 steps. The 80 px tank has 92 px
+      // tolerance on either side. Standing still can never clear both ends.
+      // Telegraph the entry before sliding, then retrace it on a double.
+      const travel = 264,
+        half = 132,
+        active = 55;
+      const lead = Math.round(81 * w.rules.lead);
+      let cost = Infinity,
+        entry = 0,
+        drift = 0;
+      const desired = w.player.x + random(w, "combat", 161) - 80;
+      for (const sign of [-1, 1]) {
+        for (let left = 140; left <= WIDTH - 140 - travel; left += 8) {
+          const x = sign === 1 ? left : left + travel;
+          const distance = Math.abs(x - w.player.x);
+          if (distance > 250) continue;
+          const blocked = w.traps.some(
+            (a) =>
+              a.end > w.tick + lead &&
+              a.x + a.r > left &&
+              a.x - a.r < left + travel,
+          );
+          const penalty = Math.abs(x - desired) + (blocked ? 300 : 0);
+          if (penalty < cost) {
+            cost = penalty;
+            entry = x;
+            drift = sign * travel;
+          }
+        }
+      }
       for (let i = 0; i < b.phase; i++) {
-        const start = w.tick + i * 80,
-          land = start + Math.round(81 * w.rules.lead);
+        const start = w.tick + i * (active + lead),
+          land = start + lead;
         w.arcs.push({
           start,
           land,
-          end: land + 24,
-          gap: center,
-          drift: i ? -66 : 66,
-          half: 145,
+          end: land + active,
+          gap: i ? entry + drift : entry,
+          drift: i ? -drift : drift,
+          half,
+          fromX: b.x,
+          fromY: b.y + 150,
           hit: false,
         });
       }
       b.arcAt = b.age + 380;
-      emit(w, "alarm", center);
+      emit(w, "alarm", entry);
+    }
+    // Capture the real emitter position on the second launch as well.
+    for (const a of w.arcs) {
+      if (a.start === w.tick) a.fromX = b.x;
     }
     patrol(b, 4 * w.rules.speed);
-    burst(w, b);
+    // The slot can force the player to travel at the same speed and in
+    // the same direction as a six-shot volley. Give the arc its own beat.
+    if (w.arcs.length) {
+      b.burst = 0;
+      b.fireAt = b.age + 24;
+    } else burst(w, b);
     if (b.age >= b.specialAt && w.arcs.length === 0) {
       b.action = "seek";
       b.burst = 0;
@@ -204,9 +251,10 @@ function laser(w: World, b: Boss) {
     if (b.age >= b.end) beginScan(w, b);
   } else if (b.action === "sweep") {
     b.x = clamp(b.x + b.dir * b.scanSpeed, 90, 1260);
-    const width = b.phase === 2 ? 60 : 50;
+    const width = blankRadius(b.scanSpeed);
     if (Math.abs(b.x - b.gap) > width) w.beam.push({ x: b.x, age: 0 });
-    if (Math.abs(b.x - b.gap) < b.scanSpeed / 2) emit(w, "break", b.gap);
+    if ((b.x - b.gap) * b.dir >= 0 && (b.px - b.gap) * b.dir < 0)
+      emit(w, "break", b.gap);
     if (b.x <= 90 || b.x >= 1260) {
       b.dir *= -1;
       if (b.phase === 2 && b.scans % 2 === 1) {

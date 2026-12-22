@@ -111,7 +111,13 @@ function ordinary(w: World) {
   return f;
 }
 export type Shape =
-  "Triangle" | "Wall" | "Column" | "Pincer" | "Guard" | "Assault" | "Swarm";
+  | "Triangle"
+  | "Wall"
+  | "Column"
+  | "Pincer"
+  | "Guard"
+  | "Assault"
+  | "Swarm";
 const formations: Shape[] = [
   "Triangle",
   "Wall",
@@ -254,7 +260,9 @@ function snipe(w: World, e: Enemy) {
 }
 export function enemyStep(w: World) {
   const haste = powered(w, "accelerator") ? 1.25 : 1;
-  const escortWard = powered(w, "escort");
+  const escortWard = powered(w, "escort")
+    ? w.boss?.fort?.bays.find((m) => m.name === "escort" && m.hp > 0)
+    : undefined;
   const crowd = w.level === 5 ? 1 + w.time / 45000 : 1;
   const speed = w.rules.speed * haste * crowd;
   const drones = w.enemies.filter((e) => e.family === "drone");
@@ -263,14 +271,15 @@ export function enemyStep(w: World) {
     e.age++;
     e.flash = Math.max(0, e.flash - 1);
     const f = e.family;
-    if (
-      !e.protected &&
-      f !== "drone" &&
-      (escortWard ||
-        drones.some((d) => d.hp > 0 && Math.hypot(e.x - d.x, e.y - d.y) < 160))
-    ) {
-      e.protected = true;
-      e.ward = 1;
+    if (!e.protected && f !== "drone") {
+      const giver =
+        escortWard ??
+        drones.find((d) => d.hp > 0 && Math.hypot(e.x - d.x, e.y - d.y) < 160);
+      if (giver) {
+        e.protected = true;
+        e.ward = 1;
+        e.transfer = { at: w.tick, x: giver.x, y: giver.y + giver.h / 2 };
+      }
     }
     if (e.delay > 0) e.delay--;
     if (band(f)) {
@@ -285,7 +294,7 @@ export function enemyStep(w: World) {
       if (e.y >= stop && !e.delay) {
         if (f === "sniper") snipe(w, e);
         if (f === "launcher") {
-          rocket(w, w.player.x, 78);
+          rocket(w, e, w.player.x, 78);
           e.delay = Math.round(216 * w.rules.interval);
         }
         if (f === "gunner") {

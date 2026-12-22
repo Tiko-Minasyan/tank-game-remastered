@@ -15,6 +15,7 @@ const tones: Record<Cue, [number, number, number, OscillatorType]> = {
   ready: [730, 1160, 0.22, "sine"],
   shock: [290, 66, 0.14, "sawtooth"],
   blast: [86, 20, 0.43, "square"],
+  shatter: [1720, 320, 0.16, "triangle"],
   break: [520, 1540, 0.12, "triangle"],
   breach: [185, 70, 0.48, "square"],
 };
