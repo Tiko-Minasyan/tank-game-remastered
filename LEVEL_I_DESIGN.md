@@ -6,7 +6,7 @@ Updated 2026-12-23, Yerevan. Living design notes from the owner's gameplay discu
 
 ### Pacing and spawns
 
-- Keep the approach's general difficulty, spawn frequency and enemy mix consistent throughout Level I. No progressive difficulty ramp within the approach. The separately approved 30% boss enrage remains.
+- Keep the 60-second approach and the existing 15-second base wave interval, subject to the existing difficulty modifiers. Keep the approach's general difficulty, spawn frequency and enemy mix consistent throughout Level I. No progressive difficulty ramp within the approach. The separately approved 30% boss enrage remains.
 - Keep the simple random ordinary-spawn system. Reduce the existing 800 logical-pixel maximum jump from the previous ordinary spawn to a distance that makes regular interception reasonable without boost. Sample a random position within the permitted range rather than piling up positions at the limit.
 - Occasional difficult distant enemy or wave combinations are acceptable. Taking a hit is part of the game. Avoid ordinary spawns that frequently make interceptions literally impossible. No extra warning duration for distant enemies, special streak limits, complex reachability scheduler or adaptive spawn rules based on player health/performance. Keep the general wave schedule simple.
 - Initial tuning suggestion: try a 450–500 logical-pixel cap and adjust through play. The exact numerical cap is not yet settled.
@@ -22,9 +22,12 @@ Updated 2026-12-23, Yerevan. Living design notes from the owner's gameplay discu
 
 - Make formations physically enter the battlefield from beyond its top edge, maintaining their geometry as they descend. Do not materialize them in complete rows inside the battlefield.
 - Use a single clear, localized top-edge indicator for the approximate incoming formation width and an audible wave cue. Remove the per-unit placeholder boxes and floating formation labels. Start with about 1–1.5 s of warning. Exact timing and art are provisional.
-- Triangles remain a core formation. Wall and mixed bomber/rusher groups are candidates for the Level I roster. Final geometry, cadence and size remain open.
+- The owner delegated formation composition. Use the three-runner triangle as the dominant formation. Occasionally use a small wall of runners or a mixed runner/rusher group to vary interception choices. Keep formation groups small at this stage. Preserve the triangle's shared firing-column opportunity; test spacing and silhouette readability. Defer more demanding pincers and larger mixed formations to later level reviews. Keep the existing wave cadence, including the existing boss-phase rules.
 
-### Boss telegraphs
+### Pursuer movement, combat and telegraphs
+
+- The owner approves the existing Pursuer mechanics and recommends keeping their timing baseline. Preserve tracking, fast vertical shells, periodic acceleration that can outrun the player, formation escorts, and the one-time 30% enrage that increases fire/special cadence and strengthens escorts. Retune only with evidence from the revised Level I ammo, recovery and spawn rules.
+- Correct the sideways tank appearance. Recommended design is a tracked chassis with its travel direction aligned horizontally, a separate turret aimed downfield, and visible track motion and acceleration effects. Keep mechanics and collision dimensions consistent while refining the art. Final silhouette and animation belong to the art pass.
 
 - Lead with physical cues on the boss. For normal fire, the barrel warms/glows red immediately before the shot and the shot has a muzzle flash and visible recoil. A brief ~150–200 ms initial lead is a tuning suggestion.
 - Communicate the Pursuer's surge through engines/exhaust and movement; make its 30% enrage visible through the machine's behavior and effects.
@@ -50,8 +53,15 @@ Updated 2026-12-23, Yerevan. Living design notes from the owner's gameplay discu
 - Keep recovery on successful hits as a primary skill reward. Reduce passive recovery substantially. Initial Level I baseline trials: 200 maximum HP, 0.5 HP per successful hit and 0.1–0.2 HP per second passively. These are provisional reference values; preserve difficulty modifiers until their review.
 - Make fractional hull recovery visible through a thin auxiliary fill just above the main health bar, representing progress toward the next whole HP. Keep the shield meter visually distinct.
 
-## Next decisions
+### Level completion and progression into Level II
 
-Finalize Level I regular enemy behavior, formation geometry, approach duration/cadence, tune the agreed ammunition and recovery experiments, the Pursuer's precise attack timings and escort behavior, and the upgrade transition. Test Level I in isolation, then refine it through human play before expanding the rework to Level II. Do not add later-level systems to compensate for issues in Level I.
+- Owner feedback: the current text-only victory message and immediate change of arena feel outdated. Replace the abrupt transition with a visible victory, upgrade and departure sequence. This principle applies to subsequent levels when reviewed.
+- Proposed first sequence for Level I: the Pursuer suffers a convincing destruction with smoke, mechanical failure and explosions; the battlefield quiets as combat resolves; a short visible upgrade animation shows the player receiving boost hardware/reload improvement; the camera transitions along the railway into the next environment while the player vehicle remains visible. A restrained sector title/upgrade notification and a music transition are sufficient. The exact staging and artwork are delegated to the implementation/art pass.
+- Aim for a short transition (approximately 4–6 seconds for the first test), with no repeated long cutscene, no arbitrary gameplay teleport, and a way to shorten repeated sequences. Do not allow leftover enemies or attacks to hit the player during the transition, and start Level II's combat clock only when controls are restored. Apply earned upgrades and existing reward/health/score rules exactly once. Do not reset the run or erase performance.
+- Reward I remains boost and faster reloading. The specific Level II reload interval is deferred until its review, since Level I now trials continuous 800 ms reload.
+
+## Implementation readiness
+
+Level I design is ready for a focused implementation and playtest. The approved concepts and baseline values above guide the first pass. Remaining tuning includes ordinary spawn distance, formation spacing, actual rush timings, continuous reload and recovery, the balance of the Pursuer and escorts, on-screen and sound-off cue recognition, and transition staging. Test Level I in isolation, refine it through human play, and then review Level II. Do not add later-level systems to compensate for issues in Level I. The owner agreed to the current difficulty structure as a starting point; balance Normal first and retune the other presets after Level I is working.
 
 This is a living record of owner-approved direction and tentative values for the development chat.
