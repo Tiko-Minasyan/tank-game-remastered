@@ -1,0 +1,156 @@
+import type { Config, World, Input } from "./model.ts";
+import { createWorld, checkpoint, emit, idle, stageDuration } from "./model.ts";
+import { playerStep } from "./player.ts";
+import { enterBoss, enrage, bossStep } from "./boss.ts";
+import { dueWaves, schedule, enemyStep } from "./enemies.ts";
+import { status, hazards } from "./hazards.ts";
+import { contacts } from "./contacts.ts";
+
+export function start(c: Config) {
+  const w = createWorld(c);
+  if (c.practice && c.practice < 5) enterBoss(w);
+  return w;
+}
+function disarm(w: World) {
+  w.boss = null;
+  w.shots = [];
+  w.traps = [];
+  w.arcs = [];
+  w.rockets = [];
+  w.plans = [];
+  w.enemies = [];
+  w.beam = [];
+  w.player.drain = 0;
+  w.player.speed = 1;
+  w.player.boosting = false;
+}
+function win(w: World) {
+  const b = w.boss!;
+  emit(w, "blast", b.x, b.y + 80);
+  disarm(w);
+  w.player.hp = Math.min(200, Math.max(1, w.player.hp) + 30);
+  w.stats.score += 50;
+  w.phase = "reward";
+  w.timer = 180;
+  if (w.level === 4) {
+    w.phase = "clear";
+    if (!w.deaths && !w.config.practice) w.stats.score += 500;
+    w.cleared = true;
+    w.clearScore = w.stats.score;
+    w.clearTick = w.tick;
+  }
+  emit(w, "reward");
+}
+function next(w: World) {
+  w.level++;
+  w.phase = w.level === 5 ? "survival" : "approach";
+  w.time = 0;
+  w.timer = 0;
+  w.nextEnemy = 1;
+  w.nextWave = 900;
+  w.waves = 0;
+  w.nextSniper = 0;
+  w.lastX = -1;
+  w.attempts = 0;
+  Object.assign(w.player, {
+    x: 675,
+    px: 675,
+    ammo: 10,
+    load: 0,
+    recoil: 0,
+    hurt: 0,
+    fuel: 155,
+    exhausted: false,
+    heavy: 0,
+    grace: 0,
+  });
+  if (w.level === 5) w.player.shield = Math.min(240, w.player.shield + 40);
+  w.checkpoint = checkpoint(w);
+}
+export function continueRun(w: World) {
+  if (w.phase === "clear") {
+    next(w);
+    return;
+  }
+  if (w.phase !== "lost") return;
+  w.attempts++;
+  if (w.config.retry === "respawn") {
+    w.phase = w.beforeLoss;
+    w.stats.score = Math.floor(w.stats.score * 0.8);
+    Object.assign(w.player, {
+      hp: 200,
+      shield: 0,
+      grace: 165,
+      fuel: 155,
+      ammo: 10,
+      recoil: 0,
+      load: 0,
+      exhausted: false,
+    });
+    w.shots = [];
+    w.rockets = [];
+  } else {
+    if (w.config.retry === "limited") w.retries--;
+    const cp = w.checkpoint;
+    disarm(w);
+    w.stats = {
+      ...cp.stats,
+      score: Math.max(0, cp.stats.score - w.attempts * 50),
+    };
+    w.spawn = cp.spawn;
+    w.combat = cp.combat;
+    w.player = { ...cp.player };
+    w.time = 0;
+    w.nextEnemy = 1;
+    w.nextWave = 900;
+    w.waves = 0;
+    w.nextSniper = 0;
+    w.lastX = -1;
+    w.timer = 0;
+    w.phase = "approach";
+    if (w.config.practice === w.level) enterBoss(w);
+  }
+  w.events = [];
+}
+export function step(w: World, input: Input = idle) {
+  w.events.length = 0;
+  if (w.phase === "over" || w.phase === "lost" || w.phase === "clear") return;
+  w.tick++;
+  if (w.phase === "reward") {
+    if (--w.timer === 0) next(w);
+    return;
+  }
+  w.time++;
+  if (w.phase === "survival") w.endlessTicks++;
+  if (w.phase === "approach" && w.time >= stageDuration[w.level]) {
+    w.phase = "alarm";
+    w.timer = 234;
+    emit(w, "alarm");
+  } else if (w.phase === "alarm" && !--w.timer) enterBoss(w);
+  dueWaves(w);
+  schedule(w);
+  status(w);
+  playerStep(w, input);
+  enemyStep(w);
+  if (w.boss) bossStep(w, w.boss);
+  contacts(w);
+  // A lethal hull/core hit resolves first, even on the player's last HP.
+  if (w.boss && w.boss.hp <= 0) {
+    win(w);
+    return;
+  }
+  hazards(w);
+  status(w);
+  if (w.boss) enrage(w, w.boss);
+  if (w.player.hp <= 0) {
+    if (w.level !== 5) w.deaths++;
+    w.beforeLoss = w.phase;
+    w.phase =
+      w.level === 5 ||
+      w.config.retry === "global" ||
+      (w.config.retry === "limited" && !w.retries)
+        ? "over"
+        : "lost";
+    emit(w, "destroy", w.player.x, 555);
+  }
+}
