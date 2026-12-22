@@ -1,0 +1,386 @@
+export const WIDTH = 1350,
+  HEIGHT = 600,
+  RAIL = 520,
+  RULES = "alpha-1";
+export const stages = [
+  "",
+  "Pursuer",
+  "Electromagnet",
+  "Sweeper",
+  "Juggernaut",
+  "Survival",
+];
+export const numerals = ["", "I", "II", "III", "IV", "V"];
+export type Retry = "respawn" | "level" | "limited" | "global";
+type Preset = {
+  retry: Retry;
+  interval: number;
+  lead: number;
+  speed: number;
+  recovery: number;
+  density: number;
+};
+export const presets = {
+  Easy: {
+    retry: "respawn",
+    interval: 1.36,
+    lead: 1.55,
+    speed: 0.77,
+    recovery: 1.45,
+    density: 1.55,
+  },
+  Normal: {
+    retry: "level",
+    interval: 1.16,
+    lead: 1.25,
+    speed: 0.9,
+    recovery: 1.15,
+    density: 1.21,
+  },
+  Hard: {
+    retry: "limited",
+    interval: 1.06,
+    lead: 1.1,
+    speed: 0.97,
+    recovery: 1.05,
+    density: 1.08,
+  },
+  Classic: {
+    retry: "global",
+    interval: 1,
+    lead: 1,
+    speed: 1,
+    recovery: 1,
+    density: 1,
+  },
+} satisfies Record<string, Preset>;
+export type Mode = keyof typeof presets;
+export type Config = {
+  mode: Mode;
+  retry: Retry;
+  seed: number;
+  limit: number;
+  practice?: number;
+};
+export function config(mode: Mode = "Normal", seed = 1): Config {
+  return { mode, seed: seed >>> 0, limit: 2, retry: presets[mode].retry };
+}
+export type Position = { x: number; y: number; px: number; py: number };
+export type Box = Position & { w: number; h: number };
+export function box(x: number, y: number, w: number, h: number): Box {
+  return { x, y, px: x, py: y, w, h };
+}
+export function savePosition(b: Position) {
+  b.px = b.x;
+  b.py = b.y;
+}
+export type Input = {
+  move: number;
+  fire?: boolean;
+  boost?: boolean;
+  heavy?: boolean;
+};
+export const idle: Input = { move: 0 };
+export const clamp = (x: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, x));
+export const approach = (x: number, target: number, amount: number) =>
+  x + clamp(target - x, -amount, amount);
+export type Cue =
+  | "shot"
+  | "load"
+  | "hit"
+  | "destroy"
+  | "hurt"
+  | "alarm"
+  | "charge"
+  | "lock"
+  | "boom"
+  | "reward"
+  | "phase"
+  | "ready"
+  | "shock"
+  | "blast"
+  | "break"
+  | "breach";
+export type Effect = { kind: Cue; x: number; y: number };
+export type Player = Box & {
+  hp: number;
+  shield: number;
+  fuel: number;
+  ammo: number;
+  recoil: number;
+  load: number;
+  heavy: number;
+  boosting: boolean;
+  exhausted: boolean;
+  grace: number;
+  hurt: number;
+  speed: number;
+  drain: number;
+};
+export const debut = {
+  runner: 1,
+  sprinter: 1,
+  gunner: 2,
+  sniper: 2,
+  armed: 3,
+  guard: 3,
+  launcher: 3,
+  drainer: 3,
+  splitter: 4,
+  drone: 4,
+};
+export type Family = keyof typeof debut;
+export type Spawn = {
+  family: Family;
+  x: number;
+  y: number;
+  tier: number;
+  small?: boolean;
+  formation?: boolean;
+};
+export type Enemy = Box & {
+  id: number;
+  family: Family;
+  hp: number;
+  tier: number;
+  age: number;
+  dir: number;
+  delay: number;
+  ward: number;
+  guarded: boolean;
+  protected: boolean;
+  small: boolean;
+  formation: boolean;
+  flash: number;
+  mark: number;
+  wind: number;
+};
+export type Formation = { name: string; units: Spawn[]; due: number };
+export type Round =
+  "shell" | "heavy" | "slug" | "bolt" | "pulse" | "sniper" | "ball";
+export type Shot = Box & {
+  id: number;
+  type: Round;
+  vx: number;
+  vy: number;
+  damage: number;
+  friendly: boolean;
+};
+export type Rocket = {
+  x: number;
+  y: number;
+  radius: number;
+  start: number;
+  due: number;
+  power: number;
+};
+export type Trap = { x: number; r: number; start: number; end: number };
+export type Arc = {
+  start: number;
+  land: number;
+  end: number;
+  gap: number;
+  drift: number;
+  half: number;
+  hit: boolean;
+};
+export type Segment = { x: number; age: number };
+export const modules = [
+  "rocket",
+  "radar",
+  "auxiliary",
+  "escort",
+  "trap",
+  "accelerator",
+  "defense",
+  "em",
+] as const;
+export type Module = (typeof modules)[number];
+export type PartName = Module | "engine" | "core" | "door";
+export type Part = Box & {
+  id: number;
+  name: PartName;
+  hp: number;
+  max: number;
+  offset: number;
+  slot: number;
+  flash: number;
+  ward: number;
+  returnAt: number;
+};
+export type Fortress = {
+  fixed: Part[];
+  bays: Part[];
+  reserve: Part[];
+  routing: number[];
+  powerAt: number;
+  powerEnd: number;
+  nextPower: number;
+  swapAt: number;
+  swapSlot: number;
+  deployAt: number;
+  door: number;
+  openUntil: number;
+};
+export type Boss = Box & {
+  stage: number;
+  hp: number;
+  max: number;
+  phase: number;
+  age: number;
+  dir: number;
+  flash: number;
+  fireAt: number;
+  specialAt: number;
+  action: "patrol" | "surge" | "pull" | "field" | "seek" | "sweep" | "return";
+  end: number;
+  burst: number;
+  nextShot: number;
+  shotIndex: number;
+  gap: number;
+  scanSpeed: number;
+  contact: boolean;
+  scans: number;
+  arcAt: number;
+  trapAt: number;
+  fort: Fortress | null;
+};
+export type Phase =
+  | "approach"
+  | "alarm"
+  | "fight"
+  | "reward"
+  | "clear"
+  | "lost"
+  | "over"
+  | "survival";
+export type Stats = {
+  score: number;
+  fired: number;
+  hits: number;
+  breaches: number;
+  kills: number;
+};
+export type Checkpoint = {
+  player: Player;
+  stats: Stats;
+  spawn: number;
+  combat: number;
+};
+export type World = {
+  config: Config;
+  rules: Preset;
+  phase: Phase;
+  beforeLoss: Phase;
+  tick: number;
+  level: number;
+  time: number;
+  timer: number;
+  uid: number;
+  player: Player;
+  stats: Stats;
+  checkpoint: Checkpoint;
+  deaths: number;
+  attempts: number;
+  retries: number;
+  cleared: boolean;
+  clearScore: number;
+  clearTick: number;
+  endlessTicks: number;
+  spawn: number;
+  combat: number;
+  nextEnemy: number;
+  lastX: number;
+  nextWave: number;
+  waves: number;
+  nextSniper: number;
+  enemies: Enemy[];
+  shots: Shot[];
+  plans: Formation[];
+  rockets: Rocket[];
+  arcs: Arc[];
+  traps: Trap[];
+  beam: Segment[];
+  boss: Boss | null;
+  events: Effect[];
+};
+export function random(w: World, stream: "spawn" | "combat", n: number) {
+  w[stream] = (Math.imul(w[stream], 1664525) + 1013904223) >>> 0;
+  return Math.floor((w[stream] * n) / 4294967296);
+}
+export function emit(w: World, kind: Cue, x = w.player.x, y = 540) {
+  w.events.push({ kind, x, y });
+}
+export const shieldCap = (level: number) =>
+  level < 3 ? 0 : level < 5 ? 200 : 240;
+export const reload = (level: number) => (level < 2 ? 36 : level < 4 ? 27 : 18);
+export const specialCooldown = 1320;
+export const stageDuration = [0, 3600, 5400, 5400, 5400, Infinity];
+export function checkpoint(w: World): Checkpoint {
+  return {
+    player: { ...w.player },
+    stats: { ...w.stats },
+    spawn: w.spawn,
+    combat: w.combat,
+  };
+}
+export function createWorld(c: Config = config()): World {
+  const level = c.practice ?? 1;
+  const player: Player = {
+    ...box(670, RAIL, 80, 80),
+    hp: 200,
+    shield: c.practice ? shieldCap(level) : 0,
+    fuel: 155,
+    ammo: 10,
+    recoil: 0,
+    load: 0,
+    heavy: 0,
+    boosting: false,
+    exhausted: false,
+    grace: 0,
+    hurt: 0,
+    speed: 1,
+    drain: 0,
+  };
+  const stats = { score: 0, fired: 0, hits: 0, kills: 0, breaches: 0 };
+  const spawn = (c.seed ^ 0x49bd637a) >>> 0,
+    combat = (c.seed ^ 0xdc16fc99) >>> 0;
+  return {
+    config: { ...c },
+    rules: presets[c.mode],
+    phase: level === 5 ? "survival" : "approach",
+    beforeLoss: "approach",
+    tick: 0,
+    level,
+    time: 0,
+    timer: 0,
+    uid: 0,
+    player,
+    stats,
+    checkpoint: { player: { ...player }, stats: { ...stats }, spawn, combat },
+    deaths: 0,
+    attempts: 0,
+    retries: c.limit,
+    cleared: false,
+    clearScore: 0,
+    clearTick: 0,
+    endlessTicks: 0,
+    spawn,
+    combat,
+    nextEnemy: 1,
+    lastX: -1,
+    nextWave: 900,
+    waves: 0,
+    nextSniper: 0,
+    enemies: [],
+    shots: [],
+    plans: [],
+    rockets: [],
+    traps: [],
+    arcs: [],
+    beam: [],
+    boss: null,
+    events: [],
+  };
+}
