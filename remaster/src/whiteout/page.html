@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Whiteout • Tank Game Remastered</title>
+    <style>
+      @font-face {
+        font-family: Barlow;
+        font-weight: 800;
+        src: url(data:font/woff2;base64,FONT) format("woff2");
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        color: #f3f6f5;
+        background: #071019;
+        font-family: Barlow, Impact, sans-serif;
+        font-weight: 800;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        user-select: none;
+        overscroll-behavior: none;
+        touch-action: none;
+      }
+      button {
+        font:
+          800 1.6cqw Barlow,
+          sans-serif;
+        letter-spacing: 0.055em;
+        color: #ecf5fc;
+        text-transform: uppercase;
+        cursor: pointer;
+        border: 1px solid #9fb2b891;
+        background: #142836eb;
+        min-height: 4.5cqw;
+        padding: 0 2cqw;
+        touch-action: none;
+        border-radius: 2px;
+      }
+      button:hover,
+      button:focus-visible,
+      button.down {
+        background: #315068;
+      }
+      button:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      .primary {
+        background: #ffb143;
+        color: #14181b;
+        border-color: #ffb143;
+      }
+      .primary:hover,
+      .primary.down {
+        background: #ffcd78;
+        color: #081016;
+      }
+      main {
+        position: relative;
+        width: min(100vw, 177.63dvh);
+        aspect-ratio: 1350/760;
+        overflow: hidden;
+        container-type: inline-size;
+      }
+      #pass,
+      .veil,
+      #battle,
+      #modal {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #pass {
+        object-fit: cover;
+        filter: saturate(0.74) brightness(0.78);
+      }
+      #siege {
+        position: absolute;
+        width: 102%;
+        top: 4%;
+        left: 28%;
+        transform: rotate(33deg);
+        filter: drop-shadow(2cqw 3cqw 2cqw #091423cd);
+      }
+      .veil {
+        background:
+          linear-gradient(0deg, #04111dfa, transparent 40%),
+          linear-gradient(
+            90deg,
+            #07121dfc 2%,
+            #081723e8 27%,
+            #05152088 46%,
+            transparent 75%
+          );
+      }
+      #home section {
+        position: absolute;
+        left: 5.3%;
+        top: 9%;
+        width: 53%;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 1.1em;
+        letter-spacing: 0.18em;
+        font-size: 1.44cqw;
+      }
+      .brand i {
+        display: inline-block;
+        transform: skew(-16deg);
+        width: 2.8cqw;
+        height: 1.9cqw;
+        background: repeating-linear-gradient(
+          90deg,
+          #ffb142 0 0.62cqw,
+          transparent 0.62cqw 0.94cqw
+        );
+      }
+      #hint {
+        margin: 6cqw 0 0.6cqw;
+        font-size: 1.39cqw;
+        letter-spacing: 0.24em;
+        color: #ffc16a;
+      }
+      h1 {
+        margin: 0;
+        font-size: 11.2cqw;
+        line-height: 0.92;
+        letter-spacing: -0.019em;
+      }
+      p {
+        font:
+          500 1.65cqw/1.46 system-ui,
+          sans-serif;
+        color: #dfebef;
+        margin: 1.8cqw 0 2.6cqw;
+        letter-spacing: -0.02em;
+      }
+      nav {
+        display: flex;
+        gap: 1cqw;
+      }
+      nav button {
+        min-width: 14.2cqw;
+      }
+      b {
+        margin-left: 2cqw;
+      }
+      #home footer {
+        position: absolute;
+        left: 5.3%;
+        bottom: 5.5%;
+        display: flex;
+        align-items: center;
+        gap: 2.65cqw;
+        color: #c2d1dc;
+        font-size: 1.22cqw;
+        letter-spacing: 0.07em;
+      }
+      kbd {
+        font:
+          800 1.18cqw Barlow,
+          sans-serif;
+        letter-spacing: 0.07em;
+        border: 1px solid #86929d7a;
+        padding: 0.32cqw 0.8cqw;
+        margin-right: 0.52cqw;
+        border-radius: 3px;
+        color: white;
+        background: #23374788;
+      }
+      #home .phone {
+        display: none;
+      }
+      #pause,
+      #mute,
+      #take {
+        position: absolute;
+        top: 0;
+        height: 8.5%;
+        width: 5.5%;
+        padding: 0;
+        background: transparent;
+        border: none;
+      }
+      #pause {
+        right: 0.55%;
+      }
+      #mute {
+        right: 6%;
+      }
+      #take {
+        right: 11.5%;
+        width: 8%;
+      }
+      #modal {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: #031019d9;
+        backdrop-filter: blur(5px);
+      }
+      #modal.over {
+        justify-content: flex-end;
+        padding-bottom: 12cqw;
+        background: transparent;
+        backdrop-filter: none;
+      }
+      #modal.over section {
+        display: none;
+      }
+      #modal section {
+        text-align: center;
+      }
+      #modal p {
+        font-size: 1.62cqw;
+        line-height: 1.65;
+      }
+      h2 {
+        font-size: 5.3cqw;
+        margin: 0;
+      }
+      #shell:has(#game[hidden]),
+      #touch,
+      #turn {
+        display: none;
+      }
+      @media (pointer: coarse), (max-width: 840px) {
+        #home footer {
+          display: none;
+        }
+        #home .phone {
+          display: block;
+          font-size: 1.8cqw;
+        }
+        #game {
+          width: min(
+            100vw,
+            calc((100dvh - 53px - env(safe-area-inset-bottom)) * 1.7763)
+          );
+        }
+        #shell {
+          display: flex;
+          align-items: center;
+          flex-direction: column;
+        }
+        #touch {
+          display: flex;
+          width: min(100vw, 181dvh);
+          gap: 6px;
+          padding: 3px max(5px, env(safe-area-inset-left))
+            max(3px, env(safe-area-inset-bottom));
+        }
+        #touch button {
+          flex: 1;
+          min-height: 44px;
+          font-size: 16px;
+          padding: 2px;
+        }
+        #touch button:last-child {
+          flex: 1.6;
+        }
+        #touch em {
+          flex: 0.5;
+        }
+        #game[hidden] + #touch {
+          display: none;
+        }
+        nav button {
+          font-size: 2.1cqw;
+          min-height: 5.4cqw;
+        }
+      }
+      @media (orientation: portrait) and (max-width: 900px) {
+        #turn {
+          display: block;
+          position: absolute;
+          top: 10%;
+          font-size: 17px;
+          letter-spacing: 0.06em;
+          color: #ffc06c;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="turn">Turn sideways for a larger view</div>
+    <img id="units" src="UNITS" hidden alt="" />
+    <main id="home">
+      <img id="pass" src="PASS_IMG" alt="" />
+      <img id="siege" src="SIEGE_IMG" alt="" />
+      <div class="veil"></div>
+      <section>
+        <div class="brand"><i></i>TANK GAME &nbsp; / &nbsp; REMASTERED</div>
+        <div id="hint">LOADING THE PASS</div>
+        <h1>WHITEOUT</h1>
+        <p>
+          Defend the rail. Destroy the glowing core.<br />Hit an open bay to
+          stop its reinforcements.
+        </p>
+        <nav>
+          <button id="start" class="primary" disabled>Play <b>➜</b></button
+          ><button id="watch" disabled>Watch run</button>
+        </nav>
+      </section>
+      <footer>
+        <span><kbd>A D</kbd> MOVE</span><span><kbd>SPACE</kbd> FIRE</span
+        ><span><kbd>SHIFT</kbd> BOOST</span><span><kbd>E</kbd> HEAVY</span
+        ><span><kbd>P</kbd> PAUSE</span><span><kbd>M</kbd> SOUND</span>
+      </footer>
+      <footer class="phone">
+        Hold to move or fire. Use two thumbs to do both.
+      </footer>
+    </main>
+    <div id="shell">
+      <main id="game" hidden>
+        <canvas
+          id="battle"
+          width="1350"
+          height="760"
+          aria-label="Whiteout, defend the rail and destroy the Juggernaut"
+        ></canvas>
+        <button id="pause" aria-label="Pause"></button
+        ><button id="mute" aria-label="Mute"></button
+        ><button id="take" aria-label="Take over"></button>
+        <div id="modal" hidden>
+          <section>
+            <h2>PAUSED</h2>
+            <p>
+              Move with A / D or arrows. Hold Space to fire and Shift to
+              boost.<br />Use E for the heavy shell. Let go of fire to refill
+              the magazine.<br /><br />Destroy orange launchers before release.
+              Each blue ring absorbs one hit.<br />Break the outer drives to
+              slow the fortress. Its core is always exposed.
+            </p>
+          </section>
+          <nav>
+            <button id="resume" class="primary">Resume</button
+            ><button id="restart">Restart</button
+            ><button id="again">Watch run</button
+            ><button id="return">Menu</button>
+          </nav>
+        </div>
+      </main>
+      <div id="touch">
+        <button data-key="ArrowLeft" aria-label="Left">◀</button
+        ><button data-key="ArrowRight" aria-label="Right">▶</button><em></em
+        ><button data-key="ShiftLeft">Boost</button
+        ><button data-key="KeyE">Heavy</button
+        ><button data-key="Space" class="primary">Fire</button>
+      </div>
+    </div>
+    <script>
+      /*RUN*/
+    </script>
+  </body>
+</html>

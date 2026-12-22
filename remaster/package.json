@@ -6,7 +6,8 @@
   "scripts": {
     "check": "tsc --noEmit",
     "test": "npm run check && node --test test/*.test.mjs",
-    "build": "npm run check && node build.mjs"
+    "build": "npm run check && node build.mjs",
+    "whiteout": "npm run check && node whiteout.mjs"
   },
   "devDependencies": {
     "@fontsource/barlow-condensed": "5.2.5",

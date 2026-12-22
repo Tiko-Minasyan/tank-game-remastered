@@ -1,4 +1,4 @@
-import type { Config, World, Input } from "./model.ts";
+import type { Config, World, Input, Boss } from "./model.ts";
 import { createWorld, checkpoint, emit, idle, stageDuration } from "./model.ts";
 import { playerStep } from "./player.ts";
 import { enterBoss, enrage, bossStep } from "./boss.ts";
@@ -112,7 +112,11 @@ export function continueRun(w: World) {
   }
   w.events = [];
 }
-export function step(w: World, input: Input = idle) {
+export function step(
+  w: World,
+  input: Input = idle,
+  encounter: (world: World, boss: Boss) => void = bossStep,
+) {
   w.events.length = 0;
   if (w.phase === "over" || w.phase === "lost" || w.phase === "clear") return;
   w.tick++;
@@ -134,7 +138,7 @@ export function step(w: World, input: Input = idle) {
   const lastShot = w.uid;
   playerStep(w, input);
   enemyStep(w);
-  if (w.boss) bossStep(w, w.boss);
+  if (w.boss) encounter(w, w.boss);
   contacts(w, lastShot);
   // A lethal hull/core hit resolves first, even on the player's last HP.
   if (w.boss && w.boss.hp <= 0) {

@@ -2,6 +2,10 @@
 
 Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. In a repository download the root page is the 2022 game. This page is the remaster. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. Numerical values here are first-pass tuning for rules `alpha-1`.
 
+## Whiteout
+
+Open [whiteout.html](whiteout.html) with its adjacent art directory for the unranked 45-second encounter. **Watch run** plays through the same engine. Use any movement or fire control to take over. [Review the signals, route measurements, build and recording instructions](WHITEOUT.md). Keep the compressed encounter rules separate from campaign tuning.
+
 ## Combat review branch
 
 This branch uses a separate record key, `alpha-1-review`. The original figures below describe `alpha-1`. On this branch, a rocket lock belongs to a particular mobile launcher or powered bay. Destroy it before release to disarm the mark. After release, the missile travels for 12 ticks from the actual launch point to the original target. The center and outer edges of damage stay fixed. A rack cannot start a lock that would outlast its powered launch window.
@@ -61,7 +65,7 @@ node test/balance.mjs 100
 node test/movement.mjs 101 100
 ```
 
-The 26 automated tests type-check first and then run TypeScript directly via Node. The build bundles the game with esbuild and embeds the font, its license and the UI. Commit the regenerated `index.html` with source changes. It loads `art/bastion.webp` locally. The ignored `dist/Tank-Game-Remastered.html` embeds the illustration as well and can be copied alone. A fresh install and build from the playable commit reproduced both files byte for byte.
+The automated tests type-check first and then run TypeScript directly via Node. The build bundles the game with esbuild and embeds the font, its license and the UI. Commit the regenerated `index.html` with source changes. It loads `art/bastion.webp` locally. The ignored `dist/Tank-Game-Remastered.html` embeds the illustration as well and can be copied alone. A fresh install and build from the playable commit reproduced both files byte for byte.
 
 For optional browser tests install Python Playwright and Chromium. Both scripts accept a browser executable path as the first argument. The second accepts a screenshot directory after the executable.
 
