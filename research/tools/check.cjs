@@ -8,6 +8,7 @@ for (const name of [
   "probes",
   "pressure",
   "fixtures",
+  "sweep",
   "clock",
   "gap",
   "pilot",
@@ -37,6 +38,7 @@ console.log("Input replay regenerated and compared to recorded browser report");
 const docs = [
   ...readdirSync(root).filter((name) => name.endsWith(".md")),
   "research/README.md",
+  "research/SWEEP.md",
 ];
 let count = 0;
 for (const doc of docs) {

@@ -10,6 +10,7 @@ Node 24.24 was used. The simulation has no dependencies. The following commands 
 node research/tools/probes.cjs | diff - research/results/probes.json
 node research/tools/pressure.cjs | diff - research/results/pressure.json
 node research/tools/fixtures.cjs | diff - research/results/fixtures.json
+node research/tools/sweep.cjs | diff - research/results/sweep.json
 node research/tools/pilot.cjs | diff - research/results/pilot.json
 node -e 'console.log(JSON.stringify(require("./research/tools/pilot.cjs").play(1,60,1,400,true)))' | diff - research/results/replay.json
 ```
@@ -51,4 +52,6 @@ Tested with Python 3.12, Playwright 1.62 and headless Chromium 158.0.8127.0. The
 
 ## Additional proposal checks
 
-Run `node research/tools/check.cjs` for an offline comparison of the six numerical studies, replay regeneration and local Markdown links. This checks saved browser data without launching Chromium. Use the separate browser command above to generate a new report. [Fixed clock](tools/clock.cjs) compares the same trace across display rates. [Opening solver](tools/gap.cjs) enumerates legal horizontal paths through a proposed beam and escort overlap. Their results are [clock.json](results/clock.json) and [gap.json](results/gap.json).
+[Moving laser study](SWEEP.md) tests the designer’s intended break in the sweep against the original escorts and the electric fight. It adds a proposed collision layer and varies movement in isolated fixtures. The 2022 runtime remains unchanged.
+
+Run `node research/tools/check.cjs` for an offline comparison of the seven numerical studies, replay regeneration and local Markdown links. This checks saved browser data without launching Chromium. Use the separate browser command above to generate a new report. [Fixed clock](tools/clock.cjs) compares the same trace across display rates. [Opening solver](tools/gap.cjs) enumerates legal horizontal paths through a proposed beam and escort overlap. Their results are [clock.json](results/clock.json) and [gap.json](results/gap.json).

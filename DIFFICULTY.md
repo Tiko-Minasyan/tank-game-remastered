@@ -27,7 +27,11 @@ Keep hull size, player speed, recoil, boss HP and hit values constant. This keep
 
 Use per-event tracking cutoffs. No hidden adaptive easing on score runs. Practice access, reduced flash, screen shake, UI scale, color cues and remapping are independent of difficulty. Start with no mandatory persistent upgrades. Reducing reload time may remove all reason to conserve rounds. If that happens, restore Classic reload and give beginners a longer warning instead.
 
-## A concrete test for the third boss
+## Moving laser and an alternative opening
+
+Start with the [timed crossing study](research/SWEEP.md). The designer intended a break in laser fire so the player can cross. The opening widths in the table above and the experiment below refer to an earlier stationary refuge concept. Keep those values separate from the duration of the moving laser’s interruption.
+
+### Earlier stationary opening test
 
 The [gap solver](research/tools/gap.cjs) tests a proposed rail crossing, independent of legacy bugs. Run `node research/tools/gap.cjs` and compare [results](research/results/gap.json). Enumerate all legal moves each 60 Hz tick. Keep the best fuel reserve at every reachable horizontal center. Higher fuel always permits the same action here, so pruning inferior reserves is safe. The 80 px hull must fit fully in the opening for 31 ticks. One optional 25 px escort projectile occupies a lane for 17 ticks overlapping the opening. A second can be mirrored. Assume a neutral first 12 ticks (200 ms) then precise input, clamped fuel and no unrelated hazards.
 

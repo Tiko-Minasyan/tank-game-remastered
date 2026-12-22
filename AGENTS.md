@@ -6,7 +6,7 @@ The owner developed the original game while learning JavaScript. Its high skill 
 
 1. Confirm the working repository is Tiko-Minasyan/tank-game-remastered. The original Tiko-Minasyan/tank-game is read-only for this project. Never push there. Keep the legacy-2022 branch at 69b1adf35ce6969272bd10e119ecc8286c032762.
 2. Read README.md, OPEN_DECISIONS.md and ROADMAP.md. Use GAME_DESIGN.md for existing rules, TECHNICAL_AUDIT.md for defects and BALANCING_ANALYSIS.md for measured results. BOSSES.md, DIFFICULTY.md and ARCHITECTURE.md contain proposals.
-3. Pre-production is complete up to the documented limitations. The next task is selecting a visual slice with the owner. Major gameplay changes, a full port, a permanent art direction and public release are pending review. Small experiments belong outside the original runtime.
+3. Pre-production is complete up to the documented limitations. Read research/SWEEP.md before discussing encounter order or difficulty. Preserve the deliberate shock-to-fuel effect and test the timed laser crossing. Only stages one and two were completed. Late rewards remain open and the art can change. Major gameplay changes, a full port, a permanent art direction and public release are pending review. Small experiments belong outside the original runtime.
 4. Check git status and current commits before editing. Preserve other contributors' work. Keep code changes in narrow, reviewable commits. Update affected findings, tests and decision records as the project evolves.
 
 ## Useful commands

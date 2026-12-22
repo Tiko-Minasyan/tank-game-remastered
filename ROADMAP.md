@@ -2,15 +2,15 @@
 
 ## Current position
 
-Pre-production evidence is committed. The original code still runs at the root. The gallery and a short playable duel are isolated studies. No production port, balancing patch, new level, published build or final creative decision exists. Start with the first two choices in [open decisions](OPEN_DECISIONS.md).
+Pre-production evidence is committed. The original code still runs at the root. The gallery and a short playable duel are isolated studies. No production port, balancing patch, new level, published build or final creative decision exists. The owner confirmed the intentional shock recovery, the laser escape and the unfinished state of the last two stages. Test combat before selecting final art. See [open decisions](OPEN_DECISIONS.md).
 
 ## Priority order
 
 | Gate | Work in dependency order | Evidence needed to exit |
 |---|---|---|
 | 0 · Preserve and observe | Completed import, branch verification, 45 baseline files, media inventory, input replay, 600 starts, captured screens, two clock models, design studies | [Original](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022), [research](research/README.md) and [comparisons](ART_DIRECTION.md) |
-| 1 · Select visual rules | Compare five concepts, choose two finalists, render the same wave and charge with original hitboxes, settle scale and HUD placement | Identify player, armored runner, gunner, wave footprint, next shell and charged region on a still and a moving clip. Document artist, sources and rights |
-| 2 · Produce a narrow asset set | One player, runner, plow, gunner, twin-coil boss, friendly and hostile shots, one field, warning, HP/armor, fuel, reload and first six cues | Inspect at 1350 × 600 and small widths. Compare outline, marked damage and actual collision. Conduct a sound-off pass |
+| 1 · Compare encounters | Render the wave, charge and laser with temporary graphics at original collision sizes. Compare boss order and equipment | Identify player, armored runner, gunner, wave footprint, next shell and charged region on a still and a moving clip. Document artist, sources and rights |
+| 2 · Prepare test graphics | Use placeholders as needed. One player, runner, plow, gunner, twin-coil boss, friendly and hostile shots, one field, warning, HP/armor, fuel, reload and first six cues | Inspect at 1350 × 600 and small widths. Compare outline, marked damage and actual collision. Conduct a sound-off pass |
 | 3 · Clean foundation | Approve clock and coordinate contract. Separate world, key state, draw and timers. Extract shell loading, movement, hit rewards and formations | A headless first approach and the corresponding browser playback. Log differences against seed 1 and synthetic probes. Render-only calls cannot alter the simulation |
 | 4 · Repair early campaign | Preserve first two boss identities. Fix projectile storage, collision order, fuel, death cleanup, input focus, startup and transition defects individually | Repeatable B1 and B2 clears followed by natural entry to B3. Restart during each phase. Check exact agreed carryover |
 | 5 · Finish original scope | Implement the actual rail hazard, validate safe lanes with escorts, author stage four, finish the descending gun, add victory and retry | [Four-boss acceptance](BOSSES.md). A continuous clear on unchanged settings, repeatable restart, no hidden death-state updates |
@@ -21,10 +21,10 @@ One branch per significant milestone is a reasonable workflow. Record intentiona
 
 ## The next working session
 
-1. Ask the owner to compare Red Winter, Cinder Run and the synchronized motion study. Record what to retain from the original sprites and HUD.
-2. Use the chosen style for a full-size recoil, spawn and warning comparison. Hold dimensions and trajectories constant. The existing motion study is deliberately condensed.
-3. Try the first boss from the alarm using the exact beat. Show a 200 ms muzzle pre-cue on one run and omit it on the next. Keep projectile speed untouched. Count shots avoided by anticipation versus reaction.
-4. If the slice communicates the fight, agree on the input and timing baseline before coding the port. Keep the first engineering change small enough to replay in isolation.
+1. Review the [moving laser test](research/SWEEP.md) and agree on a playable comparison. Hold HP, ammo and starting position constant. Try electricity and the laser with boost, then add armor to each. Leave the reward order open.
+2. Use the same 1350 × 600 field and 60 Hz simulation in each trial. Show shock recovery, the last beam segment leaving the player line and the next sweep direction. Use placeholder or replacement art.
+3. Compare the original scan with a faster return. Record first and learned attempts, contacts, wins, surviving resources and time without an opportunity to attack. Prefer the original order if improved pacing resolves the difference. A swap also needs an approach and equipment check.
+4. Prototype the finale separately. Test continuous descent and the opportunity to stall it through accuracy before authoring rewards. Keep the first two levels as the reference for the production port.
 
 ## What might justify a full game?
 

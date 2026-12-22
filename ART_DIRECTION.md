@@ -1,6 +1,8 @@
 # Art direction review
 
-**First choice for a vertical slice — Red Winter.** A blue hull on pale ground is easy to locate while looking at the boss. The two-tone printing technique can carry warning shapes, readable tread counts and clear shot ownership across all four stages. It gives a small team an achievable visual identity. The runner-up is **Cinder Run** for a more traditional arcade feel. No style has been adopted.
+**Owner review.** None of these studies has been selected. Explore a slightly realistic treatment, a horizontally mounted gun and changing stage environments or enemy art with stable silhouettes. Original assets are optional. Temporary graphics can support the boss comparison. Keep identical hitboxes and a common visual language for hazards across environments.
+
+**Initial art recommendation — Red Winter.** A blue hull on pale ground is easy to locate while looking at the boss. The two-tone printing technique can carry warning shapes, readable tread counts and clear shot ownership across all four stages. It gives a small team an achievable visual identity. The runner-up is **Cinder Run** for a more traditional arcade feel. No style has been adopted.
 
 [Open the local gallery source](concepts/index.html) · [Duel prototype source](concepts/lab.html) · [Original screenshots](research/README.md). Download the repository and open the gallery locally to switch between full-resolution concepts, or scroll here. These are five original AI-generated art studies, all 1881 × 836. They share the second boss encounter brief. They are not captures of a working remaster. Counts, weapon paths, angled turrets, shield labels, relative sizes, the silhouette of the danger area and HUD values are illustrative. Use the [rules](GAME_DESIGN.md) when implementing.
 
