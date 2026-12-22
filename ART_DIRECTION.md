@@ -1,6 +1,8 @@
 # Art direction review
 
-**Approved design context:** [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) allows different designs/environments per stage and requires clear common hazard cues, armor tiers, visible sniper lock/rocket radius/drainer beam, enrage changes and Juggernaut component/power states. Illustrative stages: frozen outpost, power complex, weapons lab, fortress; these and the player silhouette are not finalized. Temporary graphics must not block implementation.
+**Temporary alpha assets.** The [playable game](remaster/README.md) uses a rail-mounted vehicle, stage-specific field treatments and shared hazard colors. The [title illustration](remaster/art/bastion.webp) was generated for this project and converted to WebP. It appears only in the menu. [Canvas artwork](remaster/src/art.ts), [drawing and effects](remaster/src/render.ts) and [synthesized audio cues](remaster/src/audio.ts) were authored for this alpha. The Latin 800 face of Barlow Condensed comes from `@fontsource/barlow-condensed` 5.2.5. The build embeds its OFL text. No legacy images, sounds or gallery illustrations ship in the portable build. Revisit art, visual accessibility, listening levels and release rights before distribution.
+
+The [approved design](CAMPAIGN_SPEC.md) calls for visible armor tiers, sniper locks, rocket radii, drainer beams, phase changes and fortress power states. Review those indicators during motion with sound off before refining individual sprites.
 
 **Owner review.** None of these studies has been selected. Explore a slightly realistic treatment, a horizontally mounted gun and changing stage environments or enemy art with stable silhouettes. Original assets are optional. Temporary graphics can support the boss comparison. Keep identical hitboxes and a common visual language for hazards across environments.
 

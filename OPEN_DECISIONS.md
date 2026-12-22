@@ -1,6 +1,6 @@
 # Owner review and decision log
 
-**Updated 2026-12-22, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. No production runtime change was made by this documentation handoff.
+**Updated 2026-12-22, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
 ## Approved / delegated choices
 
@@ -17,14 +17,22 @@
 | Beyond IV | Mark campaign complete, enter Level V bossless endless mobs, pressure escalates until unsustainable. All further authored content deferred until playtested. | Lifecycle, level 5 |
 | Presentation | Clear timed visual/audio cues, actual boundaries, recognizable states. Environments may change per level, assets optional; semi-realistic direction candidate and vehicle need not be a tank. | Art / UI |
 
-## Resolve through implementation and playtesting (not prerequisites to starting)
+## Alpha 0.1 defaults for playtesting
 
-- **Tuning.** First use legacy-style resources/pressure as reference; exact enemy intro distribution, armor weights, spawn patterns, threat budgets, timings, damage, shield capacity/recovery, explosive cooldown/radius/damage, laser geometry, trap duration, enrage modifier rates, all IV modules/HP/slots/reserve/deployment timing, descent cap and endless curve remain provisional. Use human clears and replay tests, compare variants with matched resources; a bot result is not a human difficulty ranking.
-- **Input.** Held fire resumes on refill recommended; define held boost after depletion, independent special binding; test controls and touch access. 
-- **Checkpoints.** Select restart snapshot, safe respawn grace, retry count, seed and score penalty/floor details. Separate records by config, track deaths and deathless. Level V terminal-on-death first test; prevent score farming and campaign-clear revocation.
-- **Damage.** Explicitly resolve same-tick lethal events, armor bypass where applicable (original shock behavior), and cleanup of previously fired boss shots/escorts upon kill. Recommended boss lethal disarm and favorable same-tick tie, verify with owner/playtests. Preserve shock-to-fuel gain under bounded capacity. Don't stack drain/slow sources into forced lethal combinations.
-- **Art and platform.** No fixed final art style, level environment list, character/vehicle design, asset clearance, touch release requirement or release platform. Start with temporary graphics, clear cues and stable dimensions. Strict TypeScript/Canvas 2D/60 Hz architecture is the prior recommendation; validate technical choice in foundational implementation.
-- **Beyond Level V.** Defer actual fifth boss, full campaign expansion, meta progression, new vehicles, ghosts/other modes, networking and score services.
+These are implementation decisions. Keep them distinct from approved design. See [parameters and measured runs](remaster/README.md).
+
+- **Inputs.** Held fire resumes on refill. Hold Shift while moving. Holding through depletion waits for 12 units before re-engaging. E fires the independent heavy shell. Keyboard and multitouch controls share one intent per tick.
+- **Damage.** A killing shot wins a same-tick trade. Disarm queued attacks and clear escorts at victory. Shock bypasses shield, restores 3 fuel for 1 HP per contact tick and respects the fuel cap. Coil gunners carry a one-hit ward so their permanent tier stays within Level II rules.
+- **Checkpoints.** Two limited retries across the campaign. Level retry restores entry supplies, stats and random streams with a cumulative 50-point penalty per attempt, floored at zero. Respawn clears rounds and rockets, restores hull, ammunition and fuel, grants 165 grace ticks and retains 80% of score rounded down. Survival death always ends the run. A deathless campaign adds 500. Local records are grouped by rule version and settings. Practice is excluded.
+- **Encounters.** First-pass laser damage and gaps, phase timing, escort caps, module costs, heavy shell values, survival armor and the pressure curve are adjustable. Easy bolt steering is 2.3 px per tick after a matched-seed comparison showed that slower homing rounds could make evasion harder. Check actual players before tuning further.
+- **Engineering and presentation.** Strict TypeScript, Canvas, fixed 60 Hz and an offline HTML build. Temporary rail vehicle, generated title illustration, procedural arena art and synthesized cues. Final art, cross-device support and publication remain open.
+
+## Questions to resolve with play
+
+- Is the steep drop at the Electromagnet an enjoyable skill check? Can players see the safe interval on the rail and plan the late Sweeper reversal around traps?
+- How often do players dismantle engines or utility bays instead of rushing the core? Are reserve swaps, attack states and weak spots obvious without reading the manual?
+- Do the retry penalties, survival pressure and shield upgrade feel right once people reach them? Can a new player read the field on a phone?
+- Keep expansion beyond bossless Survival deferred.
 
 ## Decision history
 

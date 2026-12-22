@@ -2,7 +2,7 @@
 
 ## Current position
 
-The original game remains playable at the root; original repository and legacy-2022 are unchanged. Pre-production evidence and the owner-approved campaign design are committed; the production remaster has not yet been implemented. **The owner explicitly requested starting implementation.** Read [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) before coding. Creative concepts are settled; exact balance, art and engineering details need iterative playtests, not another broad design review.
+[Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 root game and legacy branch are intact. The gate table lists the evidence still needed for sign-off. Automated complete runs exist on every preset, including survival entry and terminal loss. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
 
 ## Dependency order
 
@@ -18,14 +18,13 @@ The original game remains playable at the root; original repository and legacy-2
 | 7 · Difficulty, retries, scoring and presentation | Build combat config + independent respawn/level/limited/global restart, presets, baseline/death penalty/deathless records, cues, UI and audio, suitable stage environments; practice as appropriate, responsive controls, access options. | Score rollback/penalties, no retry farming, separate records, hardware/sound-off usability; complete and repeat the game |
 | 8 · Release review | Cleared/replaced assets, visual consistency, human playtest and tuning, device/performance matrix, packaged release decision. | Actual four-boss clears and Level V entry, reliable restart/pause/resume, no hidden forced lethal campaign pattern from scheduler, task-specific playability and rights checks |
 
-Stage 1 foundation need not implement future systems all at once. Extend typed data definitions and add targeted tests as content arrives. Establish configuration, retry/score state, phase events, and render contract early enough to avoid rewriting. One reviewable commit per coherent change or milestone. Don't touch the preserved original repository. Keep research scripts and legacy fixtures usable separately.
-
 ## Next working session
 
-1. Read the current specification, open tuning decisions and [engineering proposal](ARCHITECTURE.md). Check latest git status. Establish the fixed-step production prototype and test core movement, shooting, reload and deterministic state before expanding content.
-2. Port the first approach/Pursuer and then Electromagnet in small increments; make the already-finished levels playable in the new runtime, with known defects corrected, using placeholders if needed. Preserve original reference data.
-3. Add shared mechanics and the later stages in dependency order. Compare real gameplay at each slice. Don't return to the unresolved-order debate: the owner approved the existing boss order with a substantially improved third boss.
-4. Record actual playtest values/decisions in [OPEN_DECISIONS.md](OPEN_DECISIONS.md). Keep score and safety distinctions between a difficult winnable campaign and intentionally unsustainable endless survival.
+1. **Play the campaign on Normal.** Record the seed shown in Pause or Results, preset, retry policy, device, first death and resources on entering II and III. Compare against the same seed on Classic. Watch whether players understand the pull, how to commit to a side and how to use the fuel return. Keep the original timing challenge. Check the contrast between the second and third fights before changing either.
+2. **Isolate the new fights in Practice.** Test III with sound off in both directions. Check green rail cues while old segments are in flight, arc openings, trapped crossing routes and the last reversal. Test IV twice with the same seed, once targeting the core and once disabling engines and doors. Track ignored power warnings, missed swaps, remaining shield and time at maximum descent. Compare these runs with real stage-entry supplies.
+3. **Reproduce difficulty reports.** Use the [alpha tools](remaster/README.md) for matched-seed comparisons. Examine lethal overlaps of breaches, sniper locks, slows and rockets. Add regression cases for individual reports. Keep the early-game baseline and separate human outcomes from the privileged pilot. Review local records and restart behavior across browser storage policies.
+4. **Test delivery and readability.** Profile dense survival and simultaneous warnings on real 60 Hz and high-refresh hardware, low-end phones and Safari. Check held inputs, multitouch, focus changes, sound levels and legibility. Choose the player silhouette and stage treatment from actual play. Confirm replacement rights before shipping.
+5. **Retune and package.** Update the rules ID, playtest notes and [decision log](OPEN_DECISIONS.md) for material changes. Rebuild the offline page, repeat browser and simulation checks, then decide where to publish.
 
 ## Out of scope for now
 

@@ -1,8 +1,8 @@
 # Architecture decision proposal
 
-**Current implementation target:** [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md). The owner approved gameplay and beginning implementation. The fixed-step engineering proposal below remains a starting architecture; add typed per-family armor tiers, aggregate nonstacking range-limited drain statuses, reusable marked rocket impact/distance falloff, delayed sniper target locking, boss phase thresholds, persistent component IDs/HP and finite module reserves/power routing, checkpoint/score policies and explicit campaign-clear → endless lifecycle. Avoid hardcoded one-off mechanics where shared data/state suffice.
+**Alpha 0.1 implementation.** The [campaign specification](CAMPAIGN_SPEC.md) drives the separate [remaster](remaster/README.md). Strict TypeScript runs headlessly in Node 24 and as an esbuild bundle in the browser. Canvas 2D draws the 1350 × 600 field with a DOM HUD. The runtime needs no framework or server. `src/game.ts` owns the tick and explicit lifecycle. `src/clock.ts` spends integer time credits with a 100 ms cap. The two seed streams belong to the world. Rendering and Web Audio consume its state and event list. The [test notes](remaster/README.md) describe the results and differences from the proposal below.
 
-**Recommendation for review** — TypeScript in strict mode, Canvas 2D, a small build tool such as Vite and a headless simulation. Keep plain DOM controls for menus and accessibility. Spend the first engineering milestone on locking down behavior. No production dependency or engine decision was made in this session.
+**Original engineering proposal.** The following design notes and 2022 adapter measurements explain the tradeoffs. The alpha groups responsibilities in flat modules and uses esbuild directly for a reproducible offline file. Features such as an in-game replay recorder, reduced-motion toggle and gamepad support remain future work.
 
 ## Alternatives tested against this game's requirements
 

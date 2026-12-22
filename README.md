@@ -2,7 +2,17 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Status — design approved, implementation next.** The original game remains playable at the root. Research, art gallery and short playable study are separate. The owner has approved four boss concepts, player progression, expanded enemies/formations, retries and bossless Level V survival. No production remaster has been implemented yet. **Start with [the approved campaign specification](CAMPAIGN_SPEC.md)** and [developer handoff](AGENTS.md).
+**Playable alpha 0.1** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **remaster/index.html** in a browser. It runs offline. The root page still runs the 2022 original.
+
+Play four stages through the modular Juggernaut and keep your victory when you enter bossless Level V. **Practice** jumps straight to any boss or Survival with the appropriate upgrades. Try the Sweeper’s moving opening or disable the Juggernaut’s engines before going for the core. Combat difficulty and retry rules are independent.
+
+Move with ← → or A/D, fire with Space, boost with Shift after I and launch a heavy shell with E after III. P or Esc pauses. For touch, turn the device sideways. The field manual explains each warning.
+
+[Build, test and playtest notes](remaster/README.md) · [Campaign specification](CAMPAIGN_SPEC.md) · [Developer handoff](AGENTS.md)
+
+![Temporary title illustration for the playable alpha](remaster/art/bastion.webp)
+
+## 2022 game and earlier studies
 
 [Five art directions](ART_DIRECTION.md) · [Original screenshots](research/README.md) · [Decision log and remaining tuning](OPEN_DECISIONS.md) · [Roadmap](ROADMAP.md)
 
@@ -10,20 +20,20 @@ A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right 
 
 *Double Arc motion study. Red Winter above, Ghost Signal below. Both use identical inputs in the same experimental fight.*
 
-## Play and compare
+### Play and compare the studies
 
 [Download the project ZIP](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **concepts/index.html** for the five full-size illustrations and the original capture. Open **concepts/lab.html** to play a short duel. The gallery and duel work offline. Switch styles during an attack, use ← →, Space and Shift, or the on-screen touch controls. P pauses and R restarts. The duel is a simplified, silent visual experiment.
 
 To run the 2022 game, serve the project root with `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. The legacy page requires internet access for jQuery. It starts blank. Press Enter, move with the arrows, fire with Space, and boost with Shift from stage two. After death, Enter reloads and a second press starts the next run. Use a 60 Hz display mode for a closer match to the research baseline.
 
-## Executive findings
+### Findings about the original
 
 - **Two verified kills in sequence.** A recorded keyboard-only control trace reached stage three at 296.27 s with 871 points and 98.99 HP. Headless Chromium matched the simulation under a controlled clock. [Screens and reproduction](research/README.md)
 - **The third boss cannot arrive normally.** The second death path leaves the arrival flag set, HP zero and a counter past its termination condition. The later laser is visual only, the last stage has no defined roster, and defeating boss four leads to an undefined stage five. [Defect register](TECHNICAL_AUDIT.md)
 - **Difficulty is real, and some of it depends on the display.** At 60 Hz the first boss shell makes contact in 167 ms. At 240 Hz it takes 42 ms. At 60 Hz the centered dodge needs almost the entire flight. A 600-run controller comparison is evidence of timing sensitivity. It cannot estimate how many people will win. [Math and run table](BALANCING_ANALYSIS.md)
 - **The original mechanics are worth preserving.** Keep the battle for firing position, the one-shell reload decision and recovery on successful hits. A six-unit triangular formation can be hit from a shared firing column about 15 px wide. [Rules and enemy table](GAME_DESIGN.md)
 - **Only stages one and two were finished.** The designer confirmed that shock restores boost fuel deliberately and that the third boss should briefly stop lasering so the player can cross. The fourth boss’s descent was an early idea. Those studies are historical; the owner now approves the original order, an expanded Sweeper, and a modular descending Juggernaut. [1,040 isolated encounter trials](research/SWEEP.md) compare laser speed, timing, escorts and armor. [Boss plans](BOSSES.md) · [Difficulty experiments](DIFFICULTY.md)
-- **Next implementation slice.** Follow [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) and [ROADMAP.md](ROADMAP.md). Establish a strict TypeScript/Canvas fixed-step playable foundation, preserve and refine the two finished bosses, then implement later encounters and bossless endless Level V. Exact tuning and final art remain open, not the approved boss concepts.
+- **What changed in the remaster.** The [playable alpha](remaster/README.md) runs the campaign on a 60 Hz clock independent of display size and frame scheduling. Automated runs now clear all four bosses and enter Survival. Human balance, device testing and final art remain open.
 
 ## Five looks at the twin-cannon fight
 
@@ -39,7 +49,9 @@ The paintings contain illustrative HUD values and exaggerated scale. Refer to th
 
 ## Verification and handoff
 
-Run `node research/tools/check.cjs` with Node 24 for offline numerical, replay and internal-link checks. See [the lab](research/README.md) for Chromium, media analysis, assumptions and raw data. [AGENTS.md](AGENTS.md) is the developer handoff. [OPEN_DECISIONS.md](OPEN_DECISIONS.md) distinguishes owner choices from suggested defaults.
+For the remaster use Node 24 and run `cd remaster && npm ci && npm test && npm run build`. Commit the regenerated remaster page with source changes. [Reproduction instructions](remaster/README.md) cover the full campaign and browser checks.
+
+From the repository root, run `node research/tools/check.cjs` for the original numerical, replay and internal-link checks. See [the lab](research/README.md) for Chromium, media analysis, assumptions and raw data. [AGENTS.md](AGENTS.md) is the developer handoff. [OPEN_DECISIONS.md](OPEN_DECISIONS.md) distinguishes owner choices from suggested defaults.
 
 The remaster preserves original commit [69b1adf](https://github.com/Tiko-Minasyan/tank-game-remastered/commit/69b1adf35ce6969272bd10e119ecc8286c032762) on [legacy-2022](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022). A one-time [import job](https://github.com/Tiko-Minasyan/tank-game-remastered/actions/runs/50910592808) merged that history into the new repository and was removed. The resulting baseline tree was `394bf6567244e0f5ce44a891dbe681a462a90a4d`. The [original repository](https://github.com/Tiko-Minasyan/tank-game) remains separate.
 
