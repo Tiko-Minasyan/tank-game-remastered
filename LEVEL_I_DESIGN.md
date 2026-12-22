@@ -37,8 +37,21 @@ Updated 2026-12-23, Yerevan. Living design notes from the owner's gameplay discu
 - Use a distinct, restrained warning sound and mechanical charge/revving cues when appropriate. Keep important threat sounds audible in the mix.
 - Final asset choices, music, mix, sound design and artwork remain for the implementation/art discussion. Use original or appropriately cleared assets and record provenance.
 
+### Viewport and rendering
+
+- Use an approximately 16:9 overall game layout with a compact HUD. Retain the existing 1350 × 600 logical battlefield as the initial balance reference. Scale the scene uniformly to fit available space; keep hitboxes, relative distances, simulation speed and difficulty independent of resolution and refresh rate. Handle unusual aspect ratios and mobile landscape without stretching or cutting off playable space.
+- Keep Canvas 2D and the existing fixed-step simulation for now. Use HTML/CSS for menus and HUD. A different rendering backend may be considered if a concrete graphics or performance need arises.
+- The rail-mounted player cannon should resemble substantial armored machinery, with visible recoil, shell ejection, muzzle smoke and mechanical movement. Show meaningful visual changes when upgrades are earned. Actual art choices are reserved for the art/implementation chat.
+
+### Ammunition and recovery
+
+- Replace the firing-reset reload pause with continuous per-shell reloading. Firing should not reset the partial reload timer. Retain the finite ten-shell magazine and rapid burst fire limited by recoil, so accuracy and ammunition management remain important.
+- Initial Level I reload trial: 800 ms per shell, including while firing. Check burst and sustained fire, wave interception and the Pursuer against the old pause-reload behavior. Tune subsequent upgrade timings when their levels are reviewed.
+- Keep recovery on successful hits as a primary skill reward. Reduce passive recovery substantially. Initial Level I baseline trials: 200 maximum HP, 0.5 HP per successful hit and 0.1–0.2 HP per second passively. These are provisional reference values; preserve difficulty modifiers until their review.
+- Make fractional hull recovery visible through a thin auxiliary fill just above the main health bar, representing progress toward the next whole HP. Keep the shield meter visually distinct.
+
 ## Next decisions
 
-Finalize Level I regular enemy behavior, formation geometry, approach duration/cadence, cannon and ammo economy, damage/recovery, the Pursuer's precise attack timings and escort behavior, and the upgrade transition. Test Level I in isolation, then refine it through human play before expanding the rework to Level II. Do not add later-level systems to compensate for issues in Level I.
+Finalize Level I regular enemy behavior, formation geometry, approach duration/cadence, tune the agreed ammunition and recovery experiments, the Pursuer's precise attack timings and escort behavior, and the upgrade transition. Test Level I in isolation, then refine it through human play before expanding the rework to Level II. Do not add later-level systems to compensate for issues in Level I.
 
-No implementation changes are authorized by this document alone. It is a living record of the owner-approved direction and tentative values for the development chat.
+This is a living record of owner-approved direction and tentative values for the development chat.
