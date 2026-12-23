@@ -2,24 +2,26 @@
 
 **Owner-approved design, 2026-12-22 (Yerevan).** This is the current creative source of truth for the remaster. It consolidates the separate design discussion and supersedes earlier gameplay proposals where they conflict. The original 2022 game remains preserved unchanged; measured legacy behavior is documented in [GAME_DESIGN.md](GAME_DESIGN.md), [BALANCING_ANALYSIS.md](BALANCING_ANALYSIS.md), and [BOSSES.md](BOSSES.md). Only the first two original levels were finished. These are implementation requirements, not claims that the remaster is already implemented.
 
+**Latest review, 2026-12-23:** North Pass is owner-approved in human play. [LEVEL_I_DESIGN.md](LEVEL_I_DESIGN.md) and [LEVEL_II_DESIGN.md](LEVEL_II_DESIGN.md) provide the newer, authoritative level-by-level refinements; the Level II handoff also governs the shared base-defense, recovery, shield and reward rules and the targeted Level I corrections. Implement/review Level II next, not the whole campaign at once.
+
 **Status language:** Requirements below are settled concepts; a "first test" or "provisional" value is a starting point, not a balance commitment. The owner granted discretion over detailed design and vetoes to protect playability. Do not reopen the four boss concepts, order, or basic reward progression based on old research notes. Revisit only with actual playtest evidence and record any changes in [OPEN_DECISIONS.md](OPEN_DECISIONS.md).
 
 ## 1. Core game and progression
 
-- Keep horizontal-only player movement along the bottom defense line, upward shooting, interception of enemies threatening the whole line, finite shell magazine, per-shell reload and tactical choices about when to shoot, reposition, spend boost or absorb damage. This is *not* a generic bullet hell. Enemy breaches and overlaps should matter even when the player is attacking a boss.
+- The player defends a stationary base/defensive position behind the battle line; one shared hull/integrity pool represents the defense. After each boss salvage technology and visibly redeploy to the next position. Keep horizontal-only player movement along the bottom defense line, upward shooting, interception of enemies threatening the whole line, finite shell magazine, per-shell reload and tactical choices about when to shoot, reposition, spend boost or absorb damage. This is *not* a generic bullet hell. Enemy breaches and overlaps should matter even when the player is attacking a boss.
 - Preserve strong challenge, timing anticipation, learned attack patterns, accurate play rewarding recovery, and the intentionally helpful conversion of shock damage into boost fuel in Boss II. Maintain clear, truthful damage boundaries and audiovisual cues. A recoverable unavoidable hit can be an intentional tradeoff; avoid forced death from ordinary campaign random overlaps. Shield becomes a renewable resource to strategically spend.
 - Four complete approaches and boss fights in fixed order. On defeating IV, mark campaign success, award the final survival upgrade, then advance explicitly into bossless Level V endless survival (not the legacy undefined stage-five bug). Further authored bosses, rewards, campaigns and other modes are deferred until the four-boss game is actually playable and enjoyable.
-- Baseline for first migration: original 1350 x 600 logical field at fixed 60 Hz simulation, 200 starting HP, zero shield, ten-shell magazine, 600 ms per-shell reload and original recoil/health/breach rules, subject to tuning. Preserve legacy separately. Fix projectile-slot reuse, fuel under/overflow, clock dependence, boss-transition/death defects, and runtime lifecycle bugs; don't reproduce bugs as Classic mechanics.
+- Baseline for first migration: original 1350 x 600 logical field at fixed 60 Hz simulation, 200 starting HP, zero shield, ten-shell magazine, 800 ms continuous per-shell reload (approved North Pass reference) and original recoil/breach rules, subject to tuning; preserve North Pass slow hull recovery rates throughout the campaign (base 0.5 HP/hit and 0.15 HP/s passive, current difficulty modifiers). On boss defeat restore 30% of maximum hull once, capped. Preserve legacy separately. Fix projectile-slot reuse, fuel under/overflow, clock dependence, boss-transition/death defects, and runtime lifecycle bugs; don't reproduce bugs as Classic mechanics.
 
 | Reached by defeating | Player capability | Starting balance proposal |
 |---|---|---|
-| None | Basic cannon, movement, health recovery | 10 shells, 600 ms reload, 200 HP |
-| I | Boost and faster reloading | 450 ms reload; retain original boost/fuel mechanics, fix clamping |
-| II | Regenerating armor/shield | Original armor-first absorption/recovery baseline; shock exception below |
-| III | Explosive heavy shell special, faster reload, enhanced recovery | 300 ms reload, improve health/shield recovery; tune passive vs on-hit values separately |
-| IV | One-time modest survival armor upgrade | **Delegated decision: yes** to additional shield capacity and modest recovery improvement as a meaningful clear reward. No repeated permanent upgrades during endless survival; tune to prolong, not trivialize, escalating pressure. |
+| None | Basic cannon, movement, health recovery | 10 shells, 800 ms continuous reload, 200 HP |
+| I | Boost and faster reloading | 600 ms continuous reload initial Level II trial; retain boost/fuel mechanics and clamping |
+| II | Regenerating armor/shield | 30% max hull capacity (60 at 200 HP); shield-first overflow to hull, 1.5 HP/s continuous fixed-rate initial trial; shock exception below |
+| III | Explosive heavy shell special, faster reload, expanded shield | 60% max hull shield capacity; tune reload in Level III review. Unchanged hull and absolute shield recovery rates |
+| IV | Final survival armor upgrade | 100% max hull shield capacity; unchanged hull and absolute shield recovery rates. No repeated permanent upgrades during endless survival; tune to prolong, not trivialize, escalating pressure. |
 
-Terminology: shield and armor mean the player's regenerating protective pool, while enemy armor tiers denote extra hits to kill, except temporary shields which form a separate protection layer. Exact capacities and recovery rates remain tunable. Weapon and shield upgrades are in-run, not persistent stat grinding.
+Terminology: shield and armor mean the player's regenerating protective pool, while enemy armor tiers denote extra hits to kill, except temporary shields which form a separate protection layer. Shield regenerates continuously without a no-damage delay, with a fixed absolute rate rather than a percentage of capacity; do not scale either hull or shield recovery with level progression. Give distinct HUD and charge-dependent world effects. Exact trial rates remain tunable by human play. Weapon and shield upgrades are in-run, not persistent stat grinding.
 
 ### Player explosive heavy shell
 
@@ -38,7 +40,7 @@ Preserve the original families; plan the full set of new behaviors, phasing them
 | I | Legacy bomber/runner | Descends toward defense line, intercept before breach; classic base one-hit unit |
 | I | Sprinter | Descends slowly first, clearly winds up then accelerates toward the line |
 | II | Strafing gunner | Descends to firing band, then patrols side to side and fires; armor variants |
-| II | Sniper | Tracks/marks player, telegraphed delayed high-speed shot; generally stationary or patrols in firing band |
+| II | Sniper | Near top edge; long independently rotating cannon, late aim lock and fast visible nonhoming shot. At long distance boost dodge is possible; close range favors killing first |
 | III | Armed runner | Descends while shooting; preserve original armed runner |
 | III | Shield bearer | Periodically front-protected/invulnerable; cue vulnerability windows, not permanent invulnerability |
 | III | Area bomber / rocket launcher | Marks rail impact zone before fast rocket strike; patrol or stop at firing band |
@@ -59,7 +61,7 @@ Enemy movement is delegated: implement data-driven family-specific descent, patr
 
 ### Sniper
 
-Mark the player, then wind up and fire a very fast shot aimed at the marked/locked position. **It may be intentionally unavoidable from close range.** A long-distance sufficiently early boosted dodge can sometimes avoid it; otherwise kill the sniper before the shot, accept the clearly signaled hit, or spend shield. First test: track during the mark/windup, lock just before release with a clear lock cue; do not make the mark a stationary target for the entire delay if that makes every dodge trivial. Tune distances, aim lock, delay, damage and flight speed. Explicitly cap overlapping unavoidable shots so the campaign is still beatable; do not silently turn the sniper into a standard easily dodged projectile.
+Mark the player, then wind up and fire a very fast shot aimed at the marked/locked position. **It may be intentionally unavoidable from close range.** A long-distance sufficiently early boosted dodge can sometimes avoid it; otherwise kill the sniper before the shot, accept the clearly signaled hit, or spend shield. First test: track during the mark/windup, lock just before release with a clear lock cue; do not make the mark a stationary target for the entire delay if that makes every dodge trivial. Tune distances, aim lock, delay, damage and flight speed. Do not impose a per-family active cap or sniper lock overlap cap in Level II; neglecting persistent threats has consequences. Tune rarity and actual aim/flight timing to avoid routine forced death. Do not silently turn the sniper into a standard easily dodged projectile.
 
 ### Drainer
 
@@ -85,7 +87,7 @@ Prior waves contained only original bombers in triangles; evolve into authored, 
 | Assault squad | Shield bearer plus snipers/armed units |
 | Mixed swarm | Splitters, bombers, armed runners |
 
-Use clear pre-spawn marker(s) and warning sound; actual footprint agrees with warning. Weight sets by stage, difficulty, phase and pressure budget; use family-specific squad behavior rather than indiscriminate random mixing. Phase-specific escorts can upgrade in armor/type/count or cadence as bosses enrage. Control maximum active enemies and finite ammo demand; in the campaign a dangerous pattern may cost health/shield, not demand a physically impossible sequence of kills to survive.
+Use clear pre-spawn marker(s) and warning sound; actual footprint agrees with warning. Weight sets by stage, difficulty, phase and pressure budget; use family-specific squad behavior rather than indiscriminate random mixing. Phase-specific escorts can upgrade in armor/type/count or cadence as bosses enrage. Balance finite ammo demand through spawn cadence and composition; do not hard-cap ordinary active gunners or snipers in Level II. Use authored constraints for complex later boss modules and encounters where necessary. A dangerous campaign pattern may cost health/shield, not demand a physically impossible sequence of kills to survive.
 
 ## 3. Four boss fight specifications
 
@@ -96,15 +98,15 @@ Existing attack numbers in [BOSSES.md](BOSSES.md) are historical baselines, not 
 Keep the completed tracking boss: fast, predictable single shell, periodic acceleration faster than normal player motion, ordinary formations still arriving. Original 60 hits, nominal one-second cadence, 30 damage, and surge are first reference values. Preserve the player's timing challenge; add barrel compression/audio click before the shot, obvious charge/surge cue and coherent wave warnings.
 
 - 100–30%: standard rhythm.
-- At 30%: slight increase in firing cadence (test projectile speed only if needed), reduced special/recovery cooldown; upgrade formation escorts, e.g. occasional armored wave units or slightly more pressure.
-- Reward: boost + 450 ms reload from 600 ms initial.
+- At 30%: noticeably faster movement, firing and special recovery (initial trials +25% movement, −25% fire interval and −20% special cooldown relative to the normal phase); upgrade formation escorts, e.g. occasional armored wave units or slightly more pressure.
+- Reward: boost + 600 ms continuous reload from 800 ms initial (Level II trial).
 
 ### II — Electromagnet / Twin Coils (position)
 
 Keep original patrol, partially homing eight-projectile electrical volley, armored strafe-gunner escorts, pull then damaging electrical field. **Shock increases fuel while damaging the player, intentionally**; clamp to tank capacity and allow boost-assisted escape. Telegraph actual field bounds, pull direction, charge/lock/discharge with coherent graphics and cues. Preserve recoverable mistakes and runway choice.
 - 100–30%: established existing pattern.
 - At 30%: modestly faster volleys and special recovery; stronger escorts (e.g. upgraded gunner armor, controlled recruitment). Do not erase the intended fuel-to-escape interaction.
-- Reward: regenerating armor/shield. Field bypassed armor historically; stage-II player doesn't yet have armor; replay/practice behavior and later EM damage should be documented and tested.
+- Reward: regenerating armor/shield at 30% max hull capacity. Field bypassed armor historically; stage-II player doesn't yet have armor; replay/practice behavior and later EM damage should be documented and tested.
 
 ### III — Sweeper (planning, terrain and timing)
 
@@ -117,7 +119,7 @@ Keep third in this order; make it sufficiently challenging through real collisio
 | 30–0% (enrage II) | Up to **two** simultaneous slow traps, multiple waves / faster returning or reversed sweeps, stronger enrage escorts; carefully control combinations and actual crossing route |
 
 Persistent laser/energy zones substantially slow the player's travel while occupying them, making poor positioning sometimes cost unavoidable damage. Boost may partially help, test severity (initial 70–80% slow concept, not a fixed value), duration and boundary. Curved/arced waves should have moving escape openings, potentially multiple successive waves during rage, and meaningful safe windows along the one-dimensional defense line. Show hit geometry rather than imply the player can move vertically. Keep one/multiple trap state deterministic and visible. Prefer clear situational sacrifices over scripted mandatory lethal combinations.
-- Reward: explosive heavy shell special, improved recovery and faster reload (300 ms initial proposal).
+- Reward: explosive heavy shell special, faster reload (interval deferred to Level III review) and expanded shield capacity (60% max hull); no recovery-rate increases.
 
 ### IV — Juggernaut (modular descending fortress)
 
