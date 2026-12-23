@@ -35,6 +35,7 @@ with sync_playwright() as pw:
     """)
     page.goto((root/"dist/Tank-Game-Remastered.html").as_uri()+"?seed="+str(run["seed"]))
     page.wait_for_selector("#start:enabled")
+    page.locator("#mode").select_option(run["mode"])
     page.evaluate("document.fonts.ready")
     page.evaluate("events=>{window.recording=events}",run["events"])
     page.evaluate("document.querySelector('#sound').click();document.querySelector('#start').click();anchor()")
@@ -69,6 +70,7 @@ with sync_playwright() as pw:
     # Repeat the same approach. Skip the departure with the documented key.
     page.reload()
     page.wait_for_selector("#start:enabled")
+    page.locator("#mode").select_option(run["mode"])
     page.evaluate("events=>{window.recording=events}",run["events"])
     page.evaluate("document.querySelector('#sound').click();document.querySelector('#start').click();anchor()")
     tick=run["marks"]["departure"]

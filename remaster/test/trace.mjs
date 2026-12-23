@@ -7,8 +7,9 @@ import assert from "node:assert/strict";
 const coils = process.argv.includes("--coils");
 const recordPass = process.argv.includes("--pass");
 const take = { sounds: [], music: [] };
-const seed = 5,
-  w = start(config("Normal", seed)),
+const mode = "Easy",
+  seed = 2,
+  w = start(config(mode, seed)),
   events = [],
   marks = {};
 let prev = [];
@@ -18,7 +19,7 @@ while (w.phase !== "over" && w.phase !== "lost" && w.tick < 60000) {
     continueRun(w);
     prev = [];
   }
-  const cmd = pilot(w);
+  const cmd = pilot(w, true);
   const input = [cmd.move < 0, cmd.move > 0, cmd.fire, cmd.boost, cmd.heavy];
   for (let i = 0; i < input.length; i++)
     if (!!input[i] !== !!prev[i])
@@ -47,6 +48,7 @@ while (w.phase !== "over" && w.phase !== "lost" && w.tick < 60000) {
     if (w.level === (coils ? 3 : 2) && w.time === (coils ? 60 : 180)) {
       console.log(
         JSON.stringify({
+          mode,
           seed,
           events,
           marks,
@@ -79,6 +81,7 @@ else {
   marks.result = w.tick;
   console.log(
     JSON.stringify({
+      mode,
       seed,
       events,
       marks,

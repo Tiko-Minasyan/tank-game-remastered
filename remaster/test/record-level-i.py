@@ -131,6 +131,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.add_init_script("window.requestAnimationFrame=f=>{window.draw=f;return 1}")
     page.goto((root/"dist/Tank-Game-Remastered.html").as_uri()+"?seed="+str(trace["seed"]))
     page.wait_for_selector("#start:enabled")
+    page.locator("#mode").select_option(trace["mode"])
     page.evaluate("document.fonts.ready")
     render_audio(page,raw)
     capture(page,video)
