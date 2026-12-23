@@ -2,7 +2,7 @@ import type { C } from "../art.ts";
 import { line, rect, disk, glow, plate } from "../art.ts";
 import { fieldLeft, fieldRight } from "../hazards.ts";
 import { arrivalTicks, departureTime, ease } from "../game.ts";
-import { clamp } from "../model.ts";
+import { WIDTH, HEIGHT, RAIL, CENTER, clamp } from "../model.ts";
 import type { Shot, World } from "../model.ts";
 import { noise, tau } from "./effects.ts";
 import { lamp } from "./machines.ts";
@@ -12,13 +12,13 @@ import type { Assets } from "./machines.ts";
 export function deck(c: C) {
   for (const side of [-1, 1]) {
     c.save();
-    c.translate(side === 1 ? 0 : 1350, 0);
+    c.translate(side === 1 ? 0 : WIDTH, 0);
     c.scale(side, 1);
     for (const x of [4, 31, 84]) {
-      rect(c, x, 0, 4, 516, "#090f12aa");
-      rect(c, x + 4, 0, 1, 516, "#b5ccca66");
+      rect(c, x, 0, 4, RAIL - 4, "#090f12aa");
+      rect(c, x + 4, 0, 1, RAIL - 4, "#b5ccca66");
     }
-    for (let y = -45; y < 510; y += 106) {
+    for (let y = -45; y < RAIL - 10; y += 106) {
       plate(c, 7, y, 24, 102, "#343c41", 4);
       rect(c, 11, y + 4, 15, 94, "#0e171d");
       for (let n = 0; n < 16; n++)
@@ -37,7 +37,7 @@ export function deck(c: C) {
       rect(c, 73, y + 28, 3, 46, "#ffad42");
       glow(c, 74, y + 49, 35, "#fa780b65");
     }
-    for (const y of [44, 441]) {
+    for (const y of [44, RAIL - 79]) {
       line(c, 106, y, 310, y, "#ffba5944", 3);
       for (let j = 0; j < 5; j++)
         line(c, 113 + j * 14, y + 6, 106 + j * 14, y + 18, "#ffba5966", 7);
@@ -48,8 +48,9 @@ export function deck(c: C) {
   c.fillStyle = "#b4c0b52b";
   c.font = "800 62px Barlow, sans-serif";
   c.textAlign = "center";
-  c.fillText("02", 675, 316);
-  for (const x of [589, 761]) line(c, x, 270, x, 319, "#ccd4bf29", 4);
+  c.fillText("02", CENTER, HEIGHT / 2 + 16);
+  for (const x of [CENTER - 86, CENTER + 86])
+    line(c, x, HEIGHT / 2 - 30, x, HEIGHT / 2 + 19, "#ccd4bf29", 4);
   c.restore();
 }
 
@@ -120,9 +121,13 @@ function magnetic(c: C, w: World, x: number, active: boolean) {
     // Particles on the rail move in the direction the player is being pulled.
     for (let j = 0; j < 92; j++) {
       const u = (noise(j + 2) + t / (46 + noise(j + 8) * 40)) % 1;
-      const dx = (j % 2 ? 1 : -1) * (90 + noise(j) * 1090);
+      const dx = (j % 2 ? 1 : -1) * (90 + noise(j) * (WIDTH - 260));
       const z = x + dx * (1 - u * u),
-        y = 560 + 30 * (noise(j - 99) - 0.5) - (j % 3 ? 395 * u ** 4 : 0);
+        y =
+          RAIL +
+          40 +
+          30 * (noise(j - 99) - 0.5) -
+          (j % 3 ? (RAIL + 40 - 165) * u ** 4 : 0);
       line(
         c,
         z,
@@ -133,12 +138,12 @@ function magnetic(c: C, w: World, x: number, active: boolean) {
         1 + u,
       );
     }
-    glow(c, player, 552, 80, "#37dfffa6");
+    glow(c, player, RAIL + 32, 80, "#37dfffa6");
     const f = ease(1 - (b.end - b.age) / 200);
     for (const edge of [left, right]) {
-      line(c, edge, 513, edge, 596, "#021525", 8);
-      line(c, edge, 513, edge, 596, "#7fe5ff", 3);
-      line(c, edge, 516, edge + (x - edge) * f, 516, "#6cffffbf", 4);
+      line(c, edge, RAIL - 7, edge, RAIL + 76, "#021525", 8);
+      line(c, edge, RAIL - 7, edge, RAIL + 76, "#7fe5ff", 3);
+      line(c, edge, RAIL - 4, edge + (x - edge) * f, RAIL - 4, "#6cffffbf", 4);
     }
     if (b.end - b.age < 40) arc(c, x - 35, 168, x + 35, 168, seed, 55, 1.8);
     return;
@@ -146,40 +151,40 @@ function magnetic(c: C, w: World, x: number, active: boolean) {
   // The live endpoints stay on the asymmetric collision edges.
   c.save();
   c.beginPath();
-  c.rect(left, 0, right - left, 600);
+  c.rect(left, 0, right - left, HEIGHT);
   c.clip();
-  const corona = c.createLinearGradient(0, 423, 0, 596);
+  const corona = c.createLinearGradient(0, RAIL - 97, 0, RAIL + 76);
   corona.addColorStop(0, "#068afe00");
   corona.addColorStop(0.62, "#3071fb49");
   corona.addColorStop(1, "#87ecffc9");
   c.fillStyle = corona;
-  c.fillRect(left, 423, right - left, 175);
+  c.fillRect(left, RAIL - 97, right - left, 175);
   for (const d of [-1, 1]) {
     const edge = d < 0 ? left : right;
-    arc(c, x + d * 35, 165, edge, 522, seed + d, 62, 2.1);
+    arc(c, x + d * 35, 165, edge, RAIL + 2, seed + d, 62, 2.1);
     arc(
       c,
       x + d * 35,
       165,
       x + (edge - x) * noise(seed + d),
-      541,
+      RAIL + 21,
       seed + d * 13,
       105,
       1.2,
     );
-    line(c, edge - d * 3, 514, edge - d * 3, 600, "#e2ffff", 6);
-    lamp(c, edge, 523, 9, "#7ffdff");
+    line(c, edge - d * 3, RAIL - 6, edge - d * 3, HEIGHT, "#e2ffff", 6);
+    lamp(c, edge, RAIL + 3, 9, "#7ffdff");
   }
   for (let i = 0; i < 10; i++) {
     const X = left + i * 53.5;
-    arc(c, X, 527, X + 53.5, 527, seed + i, 47, 1.5);
-    glow(c, X, 535, 66, "#01bcff87");
+    arc(c, X, RAIL + 7, X + 53.5, RAIL + 7, seed + i, 47, 1.5);
+    glow(c, X, RAIL + 15, 66, "#01bcff87");
   }
-  arc(c, left, 578, right, 578, seed + 84, 25, 2);
+  arc(c, left, RAIL + 58, right, RAIL + 58, seed + 84, 25, 2);
   c.restore();
   if (player + 40 >= left && player - 40 <= right) {
-    glow(c, player, 550, 90, "#b0fbffdb");
-    arc(c, player - 39, 557, player + 39, 557, seed + 821, 110, 2);
+    glow(c, player, RAIL + 30, 90, "#b0fbffdb");
+    arc(c, player - 39, RAIL + 37, player + 39, RAIL + 37, seed + 821, 110, 2);
   }
 }
 export function coils(
@@ -193,7 +198,7 @@ export function coils(
     d = w.departure,
     t = w.tick,
     age = departureTime(w);
-  const x = b ? b.px + (b.x - b.px) * alpha : d ? d.wreck - scroll : 675;
+  const x = b ? b.px + (b.x - b.px) * alpha : d ? d.wreck - scroll : CENTER;
   const y = d
     ? ease(age / 64) * 11
     : b
@@ -257,7 +262,7 @@ export function coils(
     for (const dir of [-1, 1]) {
       const u = ease((age - 76) / (dir < 0 ? 75 : 85)),
         X = x + (w.player.x - x) * u + dir * (35 + 54 * Math.sin(u * Math.PI)),
-        Y = 86 + 478 * u;
+        Y = 86 + (RAIL + 44 - 86) * u;
       glow(c, X, Y, 40, "#23ddffc2");
       const r = 17 - u * 9;
       disk(c, X, Y, r, "#1c3039", "#ed9550", 3);

@@ -1,4 +1,7 @@
 import {
+  CENTER,
+  HEIGHT,
+  RAIL,
   approach,
   box,
   clamp,
@@ -72,7 +75,7 @@ export function spawn(w: World, s: Spawn) {
     hp: tier + 1,
     tier,
     age: 0,
-    dir: x > 675 ? -1 : 1,
+    dir: x > CENTER ? -1 : 1,
     delay: 0,
     ward: 0,
     protected: false,
@@ -280,7 +283,7 @@ export function split(w: World, e: Enemy) {
   for (const dx of [-44, 44])
     spawn(w, {
       family: "runner",
-      x: clamp(e.x, 72, 1278) + dx,
+      x: clamp(e.x, 72, WIDTH - 72) + dx,
       y,
       tier: 0,
       small: true,
@@ -288,7 +291,7 @@ export function split(w: World, e: Enemy) {
 }
 // The same pivot and muzzle are used by the simulation and renderer.
 export function aim(e: Enemy, mark: number, x = e.x, y = e.y) {
-  const dy = 556 - (y + 35),
+  const dy = RAIL + 36 - (y + 35),
     dx = mark - x,
     dist = Math.hypot(dx, dy);
   const ux = dx / dist,
@@ -349,10 +352,14 @@ export function enemyStep(w: World) {
       const stop = f === "gunner" ? 204 : f === "sniper" ? 44 : 168;
       if (e.y < stop) e.y = Math.min(stop, e.y + 4 * speed);
       else if (f === "drainer")
-        e.x = approach(e.x, clamp(w.player.x, 140, 1210), 1.45 * speed);
+        e.x = approach(e.x, clamp(w.player.x, 140, WIDTH - 140), 1.45 * speed);
       else if (f === "gunner" || f === "launcher") {
-        e.x = clamp(e.x + e.dir * speed * (f === "launcher" ? 1 : 2), 35, 1315);
-        if (e.x <= 35 || e.x >= 1315) e.dir *= -1;
+        e.x = clamp(
+          e.x + e.dir * speed * (f === "launcher" ? 1 : 2),
+          35,
+          WIDTH - 35,
+        );
+        if (e.x <= 35 || e.x >= WIDTH - 35) e.dir *= -1;
       }
       if (e.y >= stop && !e.delay) {
         if (f === "gunner" || f === "sniper") aimedFire(w, e);
@@ -388,7 +395,7 @@ export function enemyStep(w: World) {
         e.delay = Math.round(90 * w.rules.interval);
       }
     }
-    if (e.y + e.h > 600) {
+    if (e.y + e.h > HEIGHT) {
       e.hp = 0;
       w.stats.breaches++;
       hurt(w, 50, false, e.x);

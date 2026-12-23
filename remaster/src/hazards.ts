@@ -1,4 +1,4 @@
-import { clamp, emit, WIDTH } from "./model.ts";
+import { RAIL, clamp, emit, WIDTH } from "./model.ts";
 import type { World, Arc, Enemy, Module } from "./model.ts";
 import { hurt } from "./player.ts";
 
@@ -35,7 +35,12 @@ export function falloff(distance: number, radius: number) {
 export function trap(w: World, x: number, count: number) {
   if (w.traps.length >= count) return;
   const start = w.tick + Math.round(84 * w.rules.lead);
-  w.traps.push({ x: clamp(x, 100, 1250), r: 95, start, end: start + 660 });
+  w.traps.push({
+    x: clamp(x, 100, WIDTH - 100),
+    r: 95,
+    start,
+    end: start + 660,
+  });
   emit(w, "charge", x);
 }
 export function draining(w: World, e: Enemy) {
@@ -62,13 +67,17 @@ export const arcCenter = (a: Arc, t: number) =>
   a.gap + a.drift * clamp((t - a.land) / 24, -1, 1);
 export const fieldLeft = (x: number) => x - 250;
 export const fieldRight = (x: number) => x + 285;
+// A segment is 180 px long, emitted at y=155, advancing by 15 each tick.
+// Rendering observes age after the collision step increments it.
+export const beamArrival = Math.ceil((RAIL - 155 - 180) / 15);
+export const beamEnd = beamArrival + 10;
 export function hazards(w: World) {
   const p = w.player;
   for (const r of w.rockets) {
     if (w.tick === r.due - 12) emit(w, "charge", r.x);
     if (w.tick === r.due) {
       hurt(w, r.power * falloff(p.x - r.x, r.radius));
-      emit(w, "blast", r.x, 553);
+      emit(w, "blast", r.x, RAIL + 33);
     }
   }
   w.rockets = w.rockets.filter((r) => r.due > w.tick);
@@ -86,10 +95,11 @@ export function hazards(w: World) {
   w.arcs = w.arcs.filter((a) => a.end > w.tick);
   let touch = false;
   for (const s of w.beam) {
-    if (s.age >= 13 && s.age <= 22 && Math.abs(p.x - s.x) < 90) touch = true;
+    if (s.age >= beamArrival && s.age < beamEnd && Math.abs(p.x - s.x) < 90)
+      touch = true;
     s.age++;
   }
-  w.beam = w.beam.filter((s) => s.age <= 23);
+  w.beam = w.beam.filter((s) => s.age <= beamEnd);
   if (w.boss) {
     if (touch && !w.boss.contact) hurt(w, 50);
     w.boss.contact = touch;

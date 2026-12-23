@@ -1,8 +1,13 @@
-export const WIDTH = 1350,
-  HEIGHT = 600,
-  RAIL = 520,
+// Opt-in field trial. Choose once at load, never from screen size or refresh.
+export const wide =
+  typeof location !== "undefined" &&
+  new URLSearchParams(location.search).get("field") === "wide";
+export const WIDTH = wide ? 1512 : 1350,
+  HEIGHT = (WIDTH * 4) / 9,
+  CENTER = WIDTH / 2,
+  RAIL = HEIGHT - 80,
   maxHull = 200,
-  RULES = "pressure-1";
+  RULES = wide ? "pressure-1-wide" : "pressure-1";
 export const stages = [
   "",
   "Pursuer",
@@ -325,7 +330,7 @@ export function random(w: World, stream: "spawn" | "combat", n: number) {
   w[stream] = (Math.imul(w[stream], 1664525) + 1013904223) >>> 0;
   return Math.floor((w[stream] * n) / 4294967296);
 }
-export function emit(w: World, kind: Cue, x = w.player.x, y = 540) {
+export function emit(w: World, kind: Cue, x = w.player.x, y = RAIL + 20) {
   w.events.push({ kind, x, y });
 }
 export const shieldCap = (level: number) =>
@@ -345,7 +350,7 @@ export function checkpoint(w: World): Checkpoint {
 export function createWorld(c: Config = config()): World {
   const level = c.practice ?? 1;
   const player: Player = {
-    ...box(670, RAIL, 80, 80),
+    ...box(CENTER - 5, RAIL, 80, 80),
     hp: maxHull,
     shield: c.practice ? shieldCap(level) : 0,
     fuel: 155,

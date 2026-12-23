@@ -1,5 +1,5 @@
 import type { Box, Enemy, Part, Shot, World, Boss } from "./model.ts";
-import { emit, savePosition, approach } from "./model.ts";
+import { WIDTH, HEIGHT, emit, savePosition, approach } from "./model.ts";
 import { hurt, rewardHit } from "./player.ts";
 import { split } from "./enemies.ts";
 import { falloff } from "./hazards.ts";
@@ -132,7 +132,7 @@ export function contacts(w: World, lastShot = w.uid) {
         hurt(w, s.damage);
         return false;
       }
-      if (s.y > 600 || s.x < -50 || s.x > 1400) return false;
+      if (s.y > HEIGHT || s.x < -50 || s.x > WIDTH + 50) return false;
     }
     return true;
   });

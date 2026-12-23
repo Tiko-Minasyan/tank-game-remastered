@@ -1,3 +1,4 @@
+import { CENTER, RAIL } from "./model.ts";
 import type { World } from "./model.ts";
 import { departureTime } from "./game.ts";
 
@@ -24,8 +25,8 @@ export type Sound = [Sample, number, number, number];
 // alternate pitch slightly without consuming any simulation randomness.
 export function cues(w: World) {
   const result: Sound[] = [];
-  const add = (id: Sample, gain: number, pitch = 1, x = 675) =>
-    result.push([id, gain, pitch, (x - 675) / 900]);
+  const add = (id: Sample, gain: number, pitch = 1, x = CENTER) =>
+    result.push([id, gain, pitch, (x - CENTER) / 900]);
   const age = departureTime(w);
   if (w.departure) {
     if ([15, 31, 44].includes(age))
@@ -88,7 +89,12 @@ export function cues(w: World) {
         add("explode", 0.66, 1.1, x);
         break;
       case "boom":
-        add("main", y === 540 ? 0.76 : 0.64, y === 540 ? 0.77 : 1.05, x);
+        add(
+          "main",
+          y === RAIL + 20 ? 0.76 : 0.64,
+          y === RAIL + 20 ? 0.77 : 1.05,
+          x,
+        );
         break;
       case "lock":
         add("loader", 0.36, 1.32, x);
@@ -101,7 +107,7 @@ export function cues(w: World) {
         add("warn", 0.44, 0.8, x);
         break;
       case "charge":
-        if (w.level === 2 && y === 540) add("induct", 0.62, 1, x);
+        if (w.level === 2 && y === RAIL + 20) add("induct", 0.62, 1, x);
         else add("motor", 0.34, y < 220 ? 1.38 : 0.79, x);
         break;
       case "shock":

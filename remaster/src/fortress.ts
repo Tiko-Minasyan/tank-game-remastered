@@ -1,4 +1,13 @@
-import { box, clamp, emit, modules, random, savePosition } from "./model.ts";
+import {
+  WIDTH,
+  CENTER,
+  box,
+  clamp,
+  emit,
+  modules,
+  random,
+  savePosition,
+} from "./model.ts";
 import type { Boss, World, PartName, Part, Fortress, Spawn } from "./model.ts";
 import { queue } from "./enemies.ts";
 import { powered, rocket, trap } from "./hazards.ts";
@@ -114,7 +123,7 @@ function deploy(w: World, b: Boss, f: Fortress) {
   if (b.phase >= 1)
     units.push({
       family: b.phase > 1 ? "armed" : "runner",
-      x: clamp(d.x - 90 * Math.sign(d.offset), 40, 1310),
+      x: clamp(d.x - 90 * Math.sign(d.offset), 40, WIDTH - 40),
       y: d.y + 55,
       tier: 0,
     });
@@ -130,7 +139,7 @@ export function fortStep(w: World, b: Boss, f: Fortress) {
     b.y + (0.021 + 0.011 * b.phase) * (0.34 + engines * 0.33),
   );
   b.x += b.dir * (1.1 + engines * 0.72) * w.rules.speed;
-  if (b.x <= 410 || b.x >= 940) b.dir = b.x < 675 ? 1 : -1;
+  if (b.x <= 410 || b.x >= WIDTH - 410) b.dir = b.x < CENTER ? 1 : -1;
   for (const m of [...f.fixed, ...f.bays]) {
     savePosition(m);
     m.x = b.x + m.offset;

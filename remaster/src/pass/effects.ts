@@ -1,6 +1,6 @@
 import { line, glow, disk, polygon } from "../art.ts";
 import type { C } from "../art.ts";
-import { clamp } from "../model.ts";
+import { WIDTH, HEIGHT, RAIL, clamp } from "../model.ts";
 import type { World } from "../model.ts";
 import { departureTime } from "../game.ts";
 import { rush, windup } from "../enemies.ts";
@@ -78,12 +78,12 @@ export class Effects {
   private vapor = puff("ash", 8);
   private flame = [puff("flare", 18), puff("flare", 9)];
   private debris: Particle[] = [];
-  ground = layer(1350, 600);
+  ground = layer(WIDTH, HEIGHT);
   shake = 0;
   reset() {
     this.lastFire = this.lastBoss = this.lastPhase = -500;
     this.debris = [];
-    this.ground.clearRect(0, 0, 1350, 600);
+    this.ground.clearRect(0, 0, WIDTH, HEIGHT);
     this.shake = 0;
   }
   private add(
@@ -200,7 +200,7 @@ export class Effects {
       g.save();
       g.globalCompositeOperation = "destination-out";
       g.fillStyle = "rgba(0,0,0,0.05)";
-      g.fillRect(0, 0, 1350, 600);
+      g.fillRect(0, 0, WIDTH, HEIGHT);
       g.restore();
     }
     this.debris = this.debris.filter((d) => t - d.t < d.life);
@@ -213,11 +213,18 @@ export class Effects {
       if (a < 186 && t % 2 === 0)
         this.add("soot", t, x + noise(t) * 86 - 43, 83, 72, -1, -1.24, 77);
       if (a === 151 || a === 161) {
-        this.sparks(t, p.x + (a === 151 ? -1 : 1) * 44, 562, 20, 9, "ice");
-        this.add("ring", t, p.x, 555, 78, 0, 0, 25);
+        this.sparks(
+          t,
+          p.x + (a === 151 ? -1 : 1) * 44,
+          RAIL + 42,
+          20,
+          9,
+          "ice",
+        );
+        this.add("ring", t, p.x, RAIL + 35, 78, 0, 0, 25);
       }
       if (a > 161 && a < 191 && t % 3 === 0)
-        this.add("mist", t, p.x - 46, 558, 26, -4, 0, 22);
+        this.add("mist", t, p.x - 46, RAIL + 38, 26, -4, 0, 22);
     }
     if (b && b.stage === 1) {
       const speed = b.x - b.px;
@@ -276,14 +283,14 @@ export class Effects {
     }
     for (const e of w.events) {
       const { x, y, kind } = e;
-      if (kind === "absorb" && y > 560) {
+      if (kind === "absorb" && y > RAIL + 40) {
         this.sparks(t, x, y, 15, 7, "ice");
         this.add("shield", t, x, y, 58, 0, 0, 23);
       }
       if (kind === "plate") {
         for (const d of [-1, 1]) this.add("shard", t, x, y, 12, d * 5, -4, 29);
       }
-      if (kind === "plate" || (kind === "break" && y !== 540)) {
+      if (kind === "plate" || (kind === "break" && y !== RAIL + 20)) {
         this.sparks(t, x, y, 18, 8);
         for (const d of [-1, 1]) this.add("metal", t, x, y, 11, d * 6, -3, 32);
       }
@@ -295,7 +302,7 @@ export class Effects {
       }
       if (kind === "discharge") this.shake = 6;
       if (kind === "shot") this.lastFire = t;
-      if (kind === "boom" && y !== 540) {
+      if (kind === "boom" && y !== RAIL + 20) {
         this.lastBoss = t;
         this.add("muzzle", t, x, y, 56, 0, 1, 7);
         this.add("soot", t, x, y, 37, -0.85, 1.1, 31);
@@ -311,18 +318,18 @@ export class Effects {
       }
       if (kind === "hurt") {
         this.shake = 5;
-        this.sparks(t, x, 548, 20, 9);
-        this.add("ring", t, x, 555, 68, 0, 0, 14);
+        this.sparks(t, x, RAIL + 28, 20, 9);
+        this.add("ring", t, x, RAIL + 35, 68, 0, 0, 14);
       }
       if (kind === "destroy" || kind === "breach") this.blast(t, x, y, 50);
       if (kind === "blast") this.blast(t, x, y, 67);
     }
     if (t === this.lastFire) {
       this.shake = Math.max(this.shake, 1.2);
-      this.add("muzzle", t, p.x, 503, 36, 0, -1, 6);
-      this.add("case", t, p.x + 13, 546, 4, 3, -1, 24);
+      this.add("muzzle", t, p.x, RAIL - 17, 36, 0, -1, 6);
+      this.add("case", t, p.x + 13, RAIL + 26, 4, 3, -1, 24);
       for (let j = 0; j < 4; j++)
-        this.add("mist", t + j, p.x, 500, 18, (j - 2) * 0.7 - 1, -2, 25);
+        this.add("mist", t + j, p.x, RAIL - 20, 18, (j - 2) * 0.7 - 1, -2, 25);
     }
   }
   draw(c: C, t: number, smoke: boolean) {

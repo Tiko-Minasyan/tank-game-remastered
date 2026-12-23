@@ -1,7 +1,7 @@
 import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate } from "../art.ts";
 import type { World, Enemy, Shot } from "../model.ts";
-import { clamp, shieldCap } from "../model.ts";
+import { WIDTH, RAIL, CENTER, clamp, shieldCap } from "../model.ts";
 import { arrivalTicks, departureTime, ease } from "../game.ts";
 import { windup, rush } from "../enemies.ts";
 import { noise } from "./effects.ts";
@@ -80,9 +80,9 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
     t = w.tick,
     l = 9 - p.recoil + alpha,
     recoil = l >= 0 ? Math.max(0, 1 - l / 11) ** 2 : 0;
-  shadow(c, x, 553, 93, 60);
+  shadow(c, x, RAIL + 33, 93, 60);
   c.save();
-  c.translate(x, 553);
+  c.translate(x, RAIL + 33);
   for (const s of [-1, 1]) {
     rect(c, -51, s * 22 - 6, 102, 12, "#0d151f");
     for (const d of [-1, 1]) {
@@ -193,45 +193,49 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
   c.restore();
 }
 export function rail(c: C, snow = true) {
-  rect(c, 0, 513, 1350, 87, "#111e28");
-  for (let x = 0; x < 1350; x += 32) {
-    rect(c, x + 2, 518, 26, 82, "#25303a");
-    rect(c, x + 5, 521, 4, 59, "#18202b");
-    line(c, x + 29, 518, x + 29, 598, "#46505a", 2);
+  rect(c, 0, RAIL - 7, WIDTH, 87, "#111e28");
+  for (let x = 0; x < WIDTH; x += 32) {
+    rect(c, x + 2, RAIL - 2, 26, 82, "#25303a");
+    rect(c, x + 5, RAIL + 1, 4, 59, "#18202b");
+    line(c, x + 29, RAIL - 2, x + 29, RAIL + 78, "#46505a", 2);
   }
-  for (const y of [514, 531, 575, 596]) {
-    rect(c, 0, y - 4, 1350, 10, "#0d131c");
-    rect(c, 0, y - 4, 1350, 5, "#727c80");
-    rect(c, 0, y - 5, 1350, 2, "#b2bdc4");
-    for (let x = 0; x < 1350; x += 62) {
+  for (const y of [RAIL - 6, RAIL + 11, RAIL + 55, RAIL + 76]) {
+    rect(c, 0, y - 4, WIDTH, 10, "#0d131c");
+    rect(c, 0, y - 4, WIDTH, 5, "#727c80");
+    rect(c, 0, y - 5, WIDTH, 2, "#b2bdc4");
+    for (let x = 0; x < WIDTH; x += 62) {
       rect(c, x, y - 5, 9, 8, "#2d363a");
       rect(c, x + 2, y - 5, 6, 3, "#7e888e");
     }
   }
-  for (let x = 0; x < 1350; x += 106) {
-    rect(c, x, 541, 104, 27, "#36434c");
-    rect(c, x, 542, 104, 2, "#64717a");
-    rect(c, x + 3, 547, 98, 18, "#1e2d36");
-    rect(c, x + 9, 552, 85, 6, "#2e3b43");
-    rect(c, x + 47, 553, 10, 3, "#efaf55");
+  for (let x = 0; x < WIDTH; x += 106) {
+    rect(c, x, RAIL + 21, 104, 27, "#36434c");
+    rect(c, x, RAIL + 22, 104, 2, "#64717a");
+    rect(c, x + 3, RAIL + 27, 98, 18, "#1e2d36");
+    rect(c, x + 9, RAIL + 32, 85, 6, "#2e3b43");
+    rect(c, x + 47, RAIL + 33, 10, 3, "#efaf55");
     for (let j = 0; j < 6; j++) {
       const X = x + 13 + j * 15;
-      polygon(c, [X, 519, X + 9, 519, X + 4, 526, X - 5, 526], "#d8a54d");
+      polygon(
+        c,
+        [X, RAIL - 1, X + 9, RAIL - 1, X + 4, RAIL + 6, X - 5, RAIL + 6],
+        "#d8a54d",
+      );
     }
   }
   // Embrasures and lit bunker windows just behind the moving carriage.
-  for (let x = 0; x < 1350; x += 90) {
-    plate(c, x + 1, 580, 87, 18, "#424e54", 3);
-    rect(c, x + 8, 584, 67, 9, "#0a151d");
+  for (let x = 0; x < WIDTH; x += 90) {
+    plate(c, x + 1, RAIL + 60, 87, 18, "#424e54", 3);
+    rect(c, x + 8, RAIL + 64, 67, 9, "#0a151d");
     for (let j = 0; j < 7; j++)
-      rect(c, x + 11 + j * 9, 586, 6, 4, j === 3 ? "#ffcd7c" : "#54798c");
-    rect(c, x + 79, 584, 4, 9, "#162634");
+      rect(c, x + 11 + j * 9, RAIL + 66, 6, 4, j === 3 ? "#ffcd7c" : "#54798c");
+    rect(c, x + 79, RAIL + 64, 4, 9, "#162634");
   }
   if (snow)
     for (let n = 0; n < 960; n++) {
-      const x = noise(n) * 1350,
+      const x = noise(n) * WIDTH,
         j = noise(n + 1245);
-      disk(c, x, 509 - j * 3, noise(n + 13) * 3.8, "#d2deeda3");
+      disk(c, x, RAIL - 11 - j * 3, noise(n + 13) * 3.8, "#d2deeda3");
     }
 }
 export function round(c: C, s: Shot, x: number, y: number) {
@@ -369,7 +373,7 @@ export function pursuer(
     ? b.px + (b.x - b.px) * alpha
     : d
       ? d.wreck - scroll
-      : -105 + 780 * ease(enter);
+      : -105 + (CENTER + 105) * ease(enter);
   const motion = b ? b.x - b.px : d ? 0 : 5;
   const surge = b?.action === "surge",
     rage = b?.phase === 1;

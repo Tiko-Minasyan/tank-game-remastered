@@ -3,7 +3,7 @@ import { reviewedUnit } from "./units.ts";
 import { deck, coils, spark } from "./station.ts";
 import { Effects, layer, noise } from "./effects.ts";
 import type { World, Box } from "../model.ts";
-import { clamp } from "../model.ts";
+import { WIDTH, HEIGHT, RAIL, CENTER, clamp } from "../model.ts";
 import { departureTime, ease } from "../game.ts";
 import { waveLead } from "../enemies.ts";
 import { surface, glow, rect, line, polygon } from "../art.ts";
@@ -21,8 +21,8 @@ export class Pass {
     station: get("station"),
   };
   fx = new Effects();
-  bridge = layer(1350, 600);
-  station = layer(1350, 600);
+  bridge = layer(WIDTH, HEIGHT);
+  station = layer(WIDTH, HEIGHT);
   terrain = new Map<number, HTMLCanvasElement>();
   background(level: number) {
     if (level === 1) return this.bridge.canvas;
@@ -50,15 +50,15 @@ export class Pass {
         img.height,
         0,
         0,
-        1350,
-        600,
+        WIDTH,
+        HEIGHT,
       );
-      const shade = c.createLinearGradient(0, 0, 0, 532);
+      const shade = c.createLinearGradient(0, 0, 0, RAIL + 12);
       shade.addColorStop(0, "#07142465");
       shade.addColorStop(0.45, "#243c5311");
       shade.addColorStop(1, "#132b4142");
       c.fillStyle = shade;
-      c.fillRect(0, 0, 1350, 540);
+      c.fillRect(0, 0, WIDTH, RAIL + 20);
       if (key === "station") deck(c);
       rail(c, key === "bridge");
     }
@@ -68,21 +68,21 @@ export class Pass {
       Y = (b: Box) => b.py + (b.y - b.py) * alpha;
     const age = departureTime(w),
       t = w.tick,
-      scroll = 1350 * ease((age - 182 + alpha) / 110),
+      scroll = WIDTH * ease((age - 182 + alpha) / 110),
       s = this.fx.shake;
     c.save();
-    rect(c, 0, 0, 1350, 600, "#152333");
+    rect(c, 0, 0, WIDTH, HEIGHT, "#152333");
     c.translate((noise(t) - 0.5) * s, (noise(t + 100) - 0.5) * s);
     const power = w.level === 2;
     c.drawImage(this.background(w.level), -scroll, 0);
     c.drawImage(this.fx.ground.canvas, -scroll, 0);
     if (scroll) {
-      c.drawImage(this.background(w.level + 1), 1350 - scroll, 0);
+      c.drawImage(this.background(w.level + 1), WIDTH - scroll, 0);
       // A nearby bridge girder crosses faster than the ground during departure.
-      const x = 1480 - scroll * 1.21;
-      rect(c, x - 36, 0, 77, 510, "#01080f55");
-      rect(c, x - 32, 0, 56, 510, "#1c252a");
-      for (let y = 0; y < 514; y += 62) {
+      const x = WIDTH + 130 - scroll * 1.21;
+      rect(c, x - 36, 0, 77, RAIL - 10, "#01080f55");
+      rect(c, x - 32, 0, 56, RAIL - 10, "#1c252a");
+      for (let y = 0; y < RAIL - 6; y += 62) {
         line(c, x - 28, y, x + 22, y + 62, "#596065", 9);
         line(c, x + 22, y, x - 28, y + 62, "#424e56", 8);
         lamp(c, x - 27, y, 3, "#ff9121");
@@ -100,28 +100,39 @@ export class Pass {
     this.fx.draw(c, t, true);
     if (w.departure && age >= 142 && age < 218) {
       const k = Math.sin(((age - 142) / 76) * Math.PI);
-      glow(c, X(w.player), 550, 130 * k, "#58e7ffc9");
+      glow(c, X(w.player), RAIL + 30, 130 * k, "#58e7ffc9");
     }
     railgun(c, this.assets, w, X(w.player), alpha);
     for (const s of w.shots)
       if (s.type === "bolt") spark(c, s, t, X(s), Y(s) + s.h / 2);
       else round(c, s, X(s), Y(s) + s.h / 2);
     this.fx.draw(c, t, false);
-    for (let i = 0; w.level === 1 && i < 230 && scroll < 1350; i++) {
+    for (let i = 0; w.level === 1 && i < 230 && scroll < WIDTH; i++) {
       const r = noise(i + 2),
         x =
-          ((noise(i + 0.4) * 1650 - (0.48 + r) * t + 165000) % 1650) -
+          ((noise(i + 0.4) * (WIDTH + 300) - (0.48 + r) * t + 165000) %
+            (WIDTH + 300)) -
           100 -
           scroll * (1 + r * 0.21),
-        y = ((noise(i + 10) * 710 + (0.6 + r * 1.53) * t) % 710) - 50;
+        y =
+          ((noise(i + 10) * (HEIGHT + 110) + (0.6 + r * 1.53) * t) %
+            (HEIGHT + 110)) -
+          50;
       line(c, x, y, x - 3 * r, y + 4 * r, "#f5fdff8c", r * 1.75 + 0.35);
     }
     if (w.player.hurt > 0 && !w.departure) {
-      const v = c.createRadialGradient(675, 300, 242, 675, 300, 750);
+      const v = c.createRadialGradient(
+        CENTER,
+        HEIGHT / 2,
+        HEIGHT * 0.4,
+        CENTER,
+        HEIGHT / 2,
+        (WIDTH * 5) / 9,
+      );
       v.addColorStop(0, "#ff552000");
       v.addColorStop(1, "#ff271578");
       c.fillStyle = v;
-      c.fillRect(0, 0, 1350, 600);
+      c.fillRect(0, 0, WIDTH, HEIGHT);
     }
     if (w.level > 2) stageOverlay(c, w, t - this.fx.lastPhase);
     // One marker per wing so a Pincer never signals the empty center.

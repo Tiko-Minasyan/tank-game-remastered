@@ -1,5 +1,8 @@
 import { Pass } from "./pass/pass.ts";
 import {
+  WIDTH,
+  HEIGHT,
+  wide,
   config,
   numerals,
   presets,
@@ -117,10 +120,10 @@ function resetInput() {
 function layout() {
   if (!world) return;
   const w = canvas.clientWidth,
-    ratio = clamp((w * devicePixelRatio) / 1350, 1, 2);
-  canvas.width = Math.round(1350 * ratio);
-  canvas.height = Math.round(600 * ratio);
-  ctx.setTransform(canvas.width / 1350, 0, 0, canvas.height / 600, 0, 0);
+    ratio = clamp((w * devicePixelRatio) / WIDTH, 1, 2);
+  canvas.width = Math.round(WIDTH * ratio);
+  canvas.height = Math.round(HEIGHT * ratio);
+  ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
   pass.draw(ctx, world, 1);
   const r = rig.getBoundingClientRect(),
     size = r.width * 0.035;
@@ -260,7 +263,7 @@ function pause() {
   );
   const detail = document.createElement("p");
   detail.textContent =
-    "Seed " +
+    (wide ? "Wide · Seed " : "Seed ") +
     w.config.seed +
     "  ·  " +
     w.stats.score +
@@ -674,6 +677,7 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
+if (wide) el("build").textContent = "PRESSURE / WIDE +12%";
 readBest();
 pass
   .ready()

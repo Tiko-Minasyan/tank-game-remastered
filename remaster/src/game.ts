@@ -1,5 +1,7 @@
 import type { Config, World, Input } from "./model.ts";
 import {
+  CENTER,
+  RAIL,
   createWorld,
   checkpoint,
   emit,
@@ -71,8 +73,8 @@ function next(w: World) {
   w.lastX = -1;
   w.attempts = 0;
   Object.assign(w.player, {
-    x: 675,
-    px: 675,
+    x: CENTER,
+    px: CENTER,
     ammo: 10,
     load: 0,
     recoil: 0,
@@ -152,7 +154,7 @@ export function step(w: World, input: Input = idle) {
       p.px = p.x;
       p.x =
         w.departure.start +
-        (675 - w.departure.start) * ease((departureTime(w) + 1 - 95) / 90);
+        (CENTER - w.departure.start) * ease((departureTime(w) + 1 - 95) / 90);
     }
     if (--w.timer === 0) next(w);
     return;
@@ -190,6 +192,6 @@ export function step(w: World, input: Input = idle) {
       (w.config.retry === "limited" && !w.retries)
         ? "over"
         : "lost";
-    emit(w, "destroy", w.player.x, 555);
+    emit(w, "destroy", w.player.x, RAIL + 35);
   }
 }

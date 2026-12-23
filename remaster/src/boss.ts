@@ -1,4 +1,5 @@
 import {
+  CENTER,
   approach,
   box,
   clamp,
@@ -19,7 +20,7 @@ export function enterBoss(w: World) {
   if (stage > 4) throw Error("No boss in survival");
   const max = [0, 60, 100, 100, 150][stage];
   const b: Boss = {
-    ...box(675, -5, stage === 4 ? 808 : 150, stage === 4 ? 171 : 200),
+    ...box(CENTER, -5, stage === 4 ? 808 : 150, stage === 4 ? 171 : 200),
     stage,
     hp: max,
     max,
@@ -67,8 +68,8 @@ export function enrage(w: World, b: Boss) {
   }
 }
 function patrol(b: Boss, v: number) {
-  b.x = clamp(b.x + b.dir * v, 90, 1260);
-  if (b.x === 90 || b.x === 1260) b.dir = b.x === 90 ? 1 : -1;
+  b.x = clamp(b.x + b.dir * v, 90, WIDTH - 90);
+  if (b.x === 90 || b.x === WIDTH - 90) b.dir = b.x === 90 ? 1 : -1;
 }
 function pursuit(w: World, b: Boss) {
   if (b.action === "surge" && b.age >= b.end) {
@@ -145,7 +146,7 @@ function electric(w: World, b: Boss) {
     patrol(b, 4 * w.rules.speed);
     burst(w, b);
   } else if (b.action === "pull") {
-    b.x = approach(b.x, clamp(p.x, 75, 1275), 2.5 * w.rules.speed);
+    b.x = approach(b.x, clamp(p.x, 75, WIDTH - 75), 2.5 * w.rules.speed);
     p.x = approach(p.x, b.x, 2 * w.rules.speed);
     p.fuel = Math.max(0, p.fuel - 1.5);
   } else if (p.x + 40 >= fieldLeft(b.x) && p.x - 40 <= fieldRight(b.x))
@@ -154,9 +155,9 @@ function electric(w: World, b: Boss) {
 function beginScan(w: World, b: Boss) {
   b.action = "sweep";
   b.scans++;
-  b.dir = b.x < 675 ? 1 : -1;
+  b.dir = b.x < CENTER ? 1 : -1;
   b.scanSpeed = [1, 1.5, 2][b.phase] * w.rules.speed;
-  b.gap = 290 + random(w, "combat", 771);
+  b.gap = 290 + random(w, "combat", WIDTH - 579);
   emit(w, "charge", b.x);
 }
 function laser(w: World, b: Boss) {
@@ -170,7 +171,7 @@ function laser(w: World, b: Boss) {
       const center = clamp(
         w.player.x + random(w, "combat", 421) - 210,
         200,
-        1150,
+        WIDTH - 200,
       );
       for (let i = 0; i < b.phase; i++) {
         const start = w.tick + i * 80,
@@ -196,19 +197,19 @@ function laser(w: World, b: Boss) {
       emit(w, "charge", b.x);
     }
   } else if (b.action === "seek") {
-    b.x = approach(b.x, b.dir > 0 ? 1260 : 90, 4);
-    if (b.x === 90 || b.x === 1260) {
+    b.x = approach(b.x, b.dir > 0 ? WIDTH - 90 : 90, 4);
+    if (b.x === 90 || b.x === WIDTH - 90) {
       b.action = "return";
       b.end = b.age + 70;
     }
   } else if (b.action === "return") {
     if (b.age >= b.end) beginScan(w, b);
   } else if (b.action === "sweep") {
-    b.x = clamp(b.x + b.dir * b.scanSpeed, 90, 1260);
+    b.x = clamp(b.x + b.dir * b.scanSpeed, 90, WIDTH - 90);
     const width = b.phase === 2 ? 60 : 50;
     if (Math.abs(b.x - b.gap) > width) w.beam.push({ x: b.x, age: 0 });
     if (Math.abs(b.x - b.gap) < b.scanSpeed / 2) emit(w, "break", b.gap);
-    if (b.x <= 90 || b.x >= 1260) {
+    if (b.x <= 90 || b.x >= WIDTH - 90) {
       b.dir *= -1;
       if (b.phase === 2 && b.scans % 2 === 1) {
         b.action = "return";
@@ -230,7 +231,7 @@ function escort(w: World, b: Boss) {
     const e = spawn(w, {
       family: "gunner",
       tier: 0,
-      x: 80 + random(w, "spawn", 1191),
+      x: 80 + random(w, "spawn", WIDTH - 159),
       y: -70,
     });
     e.ward = 1;
@@ -244,7 +245,7 @@ function escort(w: World, b: Boss) {
   }
   const limit = 2 + b.phase;
   if (w.enemies.length < limit) {
-    const x = 80 + random(w, "spawn", 1191);
+    const x = 80 + random(w, "spawn", WIDTH - 159);
     const n = b.phase && w.config.mode !== "Easy" ? 2 : 1;
     queue(
       w,
@@ -252,7 +253,7 @@ function escort(w: World, b: Boss) {
       Array.from({ length: n }, (_, i) => ({
         family: "gunner",
         tier: b.phase ? 1 : 0,
-        x: clamp(x + i * (x > 675 ? -160 : 160), 50, 1300),
+        x: clamp(x + i * (x > CENTER ? -160 : 160), 50, WIDTH - 50),
         y: -70,
       })),
       52,

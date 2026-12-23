@@ -2,7 +2,7 @@ import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate } from "../art.ts";
 import { aim } from "../enemies.ts";
 import { ease } from "../game.ts";
-import { clamp } from "../model.ts";
+import { RAIL, clamp } from "../model.ts";
 import type { Enemy, World } from "../model.ts";
 import { lamp, raider, sprite, slats } from "./machines.ts";
 import type { Assets } from "./machines.ts";
@@ -134,13 +134,13 @@ export function reviewedUnit(
     ? clamp(1 - e.wind / (rifle ? 85 * w.rules.lead : 24), 0, 1)
     : 0;
   if (rifle && e.wind) {
-    line(c, shot.x, shot.y, e.mark, 556, "#ff3b291b", 6);
+    line(c, shot.x, shot.y, e.mark, RAIL + 36, "#ff3b291b", 6);
     line(
       c,
       shot.x,
       shot.y,
       e.mark,
-      556,
+      RAIL + 36,
       e.wind <= 10 ? "#ffd1a6" : "#ff593fba",
       1 + heat,
     );

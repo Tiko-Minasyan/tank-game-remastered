@@ -1,4 +1,5 @@
 import {
+  RAIL,
   box,
   clamp,
   emit,
@@ -45,13 +46,18 @@ export function hurt(
   const taken = bypass ? 0 : Math.min(p.shield, amount);
   p.shield -= taken;
   if (taken > 0) {
-    emit(w, "absorb", breachX ?? p.x, breachX === undefined ? 540 : 583);
+    emit(
+      w,
+      "absorb",
+      breachX ?? p.x,
+      breachX === undefined ? RAIL + 20 : RAIL + 63,
+    );
     if (breachX === undefined) p.shieldPulse = 10;
   }
   const overflow = amount - taken;
   if (overflow <= 0) return;
   p.hp = Math.max(0, p.hp - overflow);
-  if (breachX !== undefined) emit(w, "breach", breachX, 582);
+  if (breachX !== undefined) emit(w, "breach", breachX, RAIL + 62);
   else {
     if (!p.hurt) emit(w, "hurt");
     p.hurt = 9;
@@ -105,7 +111,7 @@ export function playerStep(w: World, input: Input) {
     WIDTH - 40,
   );
   if (input.fire && p.recoil === 0 && p.ammo > 0) {
-    projectile(w, "shell", p.x, 490, 15, 32, -15, 1);
+    projectile(w, "shell", p.x, RAIL - 30, 15, 32, -15, 1);
     p.recoil = 9;
     p.ammo--;
     // The loader only starts on an empty feed cycle. Preserve partial progress.
@@ -114,7 +120,7 @@ export function playerStep(w: World, input: Input) {
     emit(w, "shot");
   }
   if (input.heavy && w.level >= 4 && !p.heavy) {
-    projectile(w, "heavy", p.x, 480, 28, 42, -9, 7);
+    projectile(w, "heavy", p.x, RAIL - 40, 28, 42, -9, 7);
     w.stats.fired++;
     p.heavy = specialCooldown;
     emit(w, "boom");

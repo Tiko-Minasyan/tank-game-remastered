@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT } from "./model.ts";
+import { CENTER, RAIL, WIDTH, HEIGHT } from "./model.ts";
 import type { Family } from "./model.ts";
 
 export type C = CanvasRenderingContext2D;
@@ -342,16 +342,16 @@ export function surface(level: number) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return (seed * n) / 4294967296;
   };
-  rect(c, 0, 0, WIDTH, 600, land);
+  rect(c, 0, 0, WIDTH, HEIGHT, land);
   for (let i = 0; i < 290; i++)
     glow(
       c,
       rand(WIDTH),
-      rand(530),
+      rand(RAIL + 10),
       15 + rand(110),
       rand() > 0.5 ? "#15191522" : "#cab78524",
     );
-  for (let y = 0; y <= 525; y += 106)
+  for (let y = 0; y <= RAIL + 5; y += 106)
     for (let x = -10; x < WIDTH; x += 170) {
       rect(c, x, y, 168, 104, "#101c201b");
       rect(c, x + 2, y + 2, 165, 102, road + "45");
@@ -359,20 +359,20 @@ export function surface(level: number) {
       if (rand() < 0.35)
         line(c, x + rand(100), y, x + rand(140), y + 104, "#17181822", 1.6);
     }
-  for (const x of [195, 675, 1155]) {
-    rect(c, x - 78, 0, 156, 520, "#11161d19");
+  for (const x of [195, CENTER, WIDTH - 195]) {
+    rect(c, x - 78, 0, 156, RAIL, "#11161d19");
     for (const s of [-1, 1]) {
       const a = x + 54 * s;
-      rect(c, a - 10, 0, 20, 520, "#24201d20");
-      for (let i = 0; i < 520; i += 8)
+      rect(c, a - 10, 0, 20, RAIL, "#24201d20");
+      for (let i = 0; i < RAIL; i += 8)
         line(c, a - 10, i, a + 10, i + 2, "#1a171522", 4);
-      rect(c, x + 83 * s, 0, 3, 520, trim + "80");
+      rect(c, x + 83 * s, 0, 3, RAIL, trim + "80");
     }
-    for (let y = -10; y < 520; y += 63) rect(c, x - 2, y, 4, 24, trim + "60");
+    for (let y = -10; y < RAIL; y += 63) rect(c, x - 2, y, 4, 24, trim + "60");
   }
   for (let i = 0; i < 17; i++) {
-    const x = rand(1350),
-      y = rand(530),
+    const x = rand(WIDTH),
+      y = rand(RAIL + 10),
       r = rand(18) + 6;
     glow(c, x, y, r * 1.9, "#0b0b0a80");
     disk(c, x, y, r, "#302b2625", "#110f0c18", 2);
@@ -388,26 +388,26 @@ export function surface(level: number) {
   for (let i = 0; i < 45000; i++)
     rect(
       c,
-      rand(1350),
-      rand(600),
+      rand(WIDTH),
+      rand(HEIGHT),
       1 + rand(3),
       rand(2),
       rand() > 0.5 ? "#fad9a91b" : "#17192026",
     );
-  for (const x of [0, 1324]) {
-    rect(c, x, 0, 26, 530, "#0e1e2590");
-    for (let y = -2; y < 516; y += 83) {
+  for (const x of [0, WIDTH - 26]) {
+    rect(c, x, 0, 26, RAIL + 10, "#0e1e2590");
+    for (let y = -2; y < RAIL - 4; y += 83) {
       plate(c, x, y, 26, 82, "#303c3f", 3);
       rect(c, x + 8, y + 12, 10, 30, "#121f22");
       rect(c, x + 10, y + 54, 6, 11, trim);
     }
   }
-  const v = c.createLinearGradient(0, 0, 0, 550);
+  const v = c.createLinearGradient(0, 0, 0, RAIL + 30);
   v.addColorStop(0, "#040e18aa");
   v.addColorStop(0.25, "#050e1811");
   v.addColorStop(0.86, "#14181f05");
   v.addColorStop(1, "#080f19aa");
   c.fillStyle = v;
-  c.fillRect(0, 0, 1350, 520);
+  c.fillRect(0, 0, WIDTH, RAIL);
   return canvas;
 }
