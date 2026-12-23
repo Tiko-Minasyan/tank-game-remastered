@@ -2,11 +2,9 @@
 
 **Updated 2026-12-23, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## North Pass review
+## Level II review
 
-[Level I design](LEVEL_I_DESIGN.md) is the latest owner direction for this stage. [The playtest](remaster/LEVEL_I_REVIEW.md) records the provisional 480 px ordinary spawn distance, rusher timing, triangle geometry, 800 ms continuous reload and 0.5 hit / 0.15 per second base repair. The five-second skippable rail transfer uses the same reward and checkpoint on both paths. A player still needs to judge the cue timing, sound balance, ammo pressure, tracking behavior and art.
-
-Keep the first boss cadence until player feedback arrives. Leave the 450 ms reload after I and 300 ms after III as trials. Continuous loading, the upgraded carriage, HUD and audio extend beyond I. Review the following encounters in order before changing their timing, roster or rewards.
+[The latest handoff](LEVEL_II_DESIGN.md) supersedes earlier tuning. [Twin Coils](remaster/LEVEL_II_REVIEW.md) is ready for owner review. Check the 600 ms loader, sniper sight and reaction window, stronger Pursuer enrage, pull visibility, 60-point shield and two-thumb controls. The new practice option includes the approach. Wait for owner feedback before changing III–V. Avoid large bot studies unless requested.
 
 ## Approved / delegated choices
 
@@ -15,7 +13,7 @@ Keep the first boss cadence until player feedback arrives. Leave the 450 ms relo
 | Boss order | I Pursuer, II Electromagnet, III Sweeper, IV Juggernaut. Preserve first two identities, redesign III to justify escalation instead of swapping. | Bosses, approach schedule |
 | Enrages | I & II at 30%; III at 70%/30%, one then two persistent slow traps, new arced / multiple-wave attacks, stronger escorts. Juggernaut escalates via power routing and descent, candidate thresholds in spec. | Encounter state, telegraphs, escorts |
 | Final boss | Modular descending fortress, fixed core/engines/doors, finite intermittent interchangeable modules, finite reserve, damage persists, no core invulnerability, capped advance/final stand. Direct kill and dismantling viable. Rejected standalone simple descending turret, commander-only/trinity/nemesis alternatives. | Boss IV, status/rocket systems |
-| Player rewards | I boost/reload; II regenerating armor; III explosive special, reload and recovery. Piercing rejected (wave trivialization, weak boss benefit); Overdrive deferred. After IV owner delegated decision: one modest survival armor capacity/recovery upgrade chosen, not recurrent stat progression. | Player, HUD, score |
+| Player rewards | I grants propulsion and a faster feed. II, III and IV raise shield capacity to 60, 120 and 200 with only the increment charged. III also grants heavy shells and faster reload. Each clear repairs up to 60 hull once. Hull recovery is constant across levels. Shield restores 1.5/s continuously. | Player, HUD, score |
 | Enemy expansion | New distinct families approved, older-family armor rises with level (up to L−F), weighted low tiers. At V: L1 0–4, L2 0–3, L3 0–2, L4 0–1. Existing movement policies preserved where useful; patrol/follow fixed per family or data-driven at implementer's discretion. | Roster, waves |
 | Additional attacks | Rockets mark fixed ground area then fast impact with distance falloff. Sniper marks player then very fast shot, can be intentionally unavoidable close up; prioritize or accept damage, boost dodge possible far away. Range-limited Drainers: no stacking irrespective of count, stop when too far, slightly slow and drain/block recovery. | Shared attacks, enemy AI |
 | Formations | Original bomber triangles stay (larger or smaller armored), mixed geometry/squad composition based on level/formation; escort escalation. | Spawn director |

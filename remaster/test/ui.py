@@ -14,7 +14,9 @@ with sync_playwright() as pw:
             has_touch=touch, offline=True,
         )
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto((root / "index.html").as_uri() + "?seed=302")
+        page.goto((root.parent / "index.html").as_uri() + "?seed=302#review")
+        page.wait_for_selector("#start:enabled")
+        assert page.url.endswith("/remaster/index.html?seed=302#review")
         page.evaluate("document.fonts.ready")
         page.locator("#brief").click()
         page.keyboard.press("Escape")
@@ -49,6 +51,32 @@ with sync_playwright() as pw:
         expect(page.locator("#heavy b")).to_have_text("Ready")
         page.keyboard.press("Escape")
         page.get_by_text("Main menu").click()
+        if touch:
+            page.locator("#practice").tap()
+            page.locator(".station-drill").tap()
+            expect(page.locator("#name")).to_have_text("Power Station")
+            session = page.context.new_cdp_session(page)
+
+            def gesture(action, *keys):
+                points = []
+                for i, key in enumerate(keys):
+                    r = page.locator(f"button[data-key={key}]").bounding_box()
+                    points.append({"x": r["x"] + r["width"]/2,
+                                   "y": r["y"] + r["height"]/2, "id": i})
+                session.send("Input.dispatchTouchEvent", {"type": action, "touchPoints": points})
+
+            gesture("touchStart", "ArrowLeft", "Space")
+            expect(page.locator("#ammo b")).not_to_have_text("10 / 10")
+            gesture("touchMove", "BoostRight", "Space")
+            expect(page.locator("#fuel b")).not_to_have_text("100%")
+            expect(page.locator("#buttons .down")).to_have_count(2)
+            gesture("touchEnd")
+            expect(page.locator("#buttons .down")).to_have_count(0)
+            page.locator("#pause").tap()
+            page.get_by_text("Restart practice").tap()
+            expect(page.locator("#name")).to_have_text("Power Station")
+            page.locator("#pause").tap()
+            page.get_by_text("Main menu").tap()
         page.locator("#start").click()
         for x, y in [(390, 844), (844, 390), (1280, 720), (1366, 768), (1920, 1080), (3840, 2160)]:
             page.set_viewport_size({"width": x, "height": y})

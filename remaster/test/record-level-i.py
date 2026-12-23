@@ -1,5 +1,6 @@
 """Capture the unmodified portable game at 30 fps using the Normal keyboard trace.
-Usage after build: python test/record-level-i.py output.mp4 [chromium-path]
+Usage after build: python test/record-level-i.py output.mp4 [chromium-path] [--coils]
+Append --coils for a short Level II highlight reel from the same campaign.
 Requires Playwright, ffmpeg with libx264 and Chromium.
 """
 import base64
@@ -13,7 +14,23 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 destination = Path(sys.argv[1]).resolve()
-trace = json.loads(check_output(["node", "test/trace.mjs", "--pass"], cwd=root))
+coils = "--coils" in sys.argv
+trace = json.loads(check_output(["node", "test/trace.mjs", "--coils" if coils else "--pass"], cwd=root))
+end = trace["ticks"]
+marks = trace["marks"]
+segments = [(0, end)]
+if coils:
+    # Cuts preserve chronological order. Simulate the omitted frames normally.
+    segments = [(marks.get("sniper", marks["station"]+600)-124, 186),
+                (marks["coils"]-489, 660), (marks["install"]-198, 558)]
+    sounds, music, offset = [], [], 0
+    for start, count in segments:
+        _, gain, track = next(k for k in reversed(trace["music"]) if k[0] <= start)
+        music.append([offset, gain, track])
+        music.extend([t-start+offset, g, k] for t,g,k in trace["music"] if start < t < start+count)
+        sounds.extend([t-start+offset, *cue] for t,*cue in trace["sounds"] if start <= t < start+count)
+        offset += count
+    trace.update(ticks=offset, sounds=sounds, music=music)
 print(trace["marks"], trace["ticks"], trace["score"], flush=True)
 errors = []
 
@@ -30,11 +47,16 @@ def render_audio(page, raw):
         }));
         const bus=ctx.createDynamicsCompressor();
         bus.threshold.value=-10;bus.ratio.value=7;bus.connect(ctx.destination);
-        const score=ctx.createGain(), ice=ctx.createBufferSource();
-        ice.buffer=clips.ice;ice.connect(score).connect(bus);ice.loop=true;
-        score.gain.value=.16;
-        for(const [t,g] of music)score.gain.setTargetAtTime(g,t/60,.18);
-        ice.start();
+        const score=ctx.createGain();
+        score.connect(bus);score.gain.value=.16;
+        let source;
+        for(const [t,g,key] of music){
+          score.gain.setTargetAtTime(g,t/60,.18);
+          if(source?.buffer===clips[key])continue;
+          source?.stop(t/60);
+          source=ctx.createBufferSource();source.buffer=clips[key];
+          source.connect(score);source.loop=true;source.start(t/60,(t/60)%clips[key].duration);
+        }
         for(const [t,id,level,pitch,pan] of sounds){
           const s=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner();
           s.buffer=clips[id];s.playbackRate.value=pitch;
@@ -73,7 +95,7 @@ def capture(page, video):
               const [,code,on]=keys[edge++];
               window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code}));
             }
-            now=Math.min(goal,keys[edge]?.[0]??goal);
+            now=Math.min(goal,now+5,keys[edge]?.[0]??goal);
             window.draw(Math.ceil(1e6*now/60)/1000);
           }
         }
@@ -85,7 +107,7 @@ def capture(page, video):
              "-pix_fmt","yuv420p","-c:v","libx264","-crf","18","-preset","veryfast",
              "-threads","5","-g","60",str(video)]
     with Popen(command,stdin=PIPE) as proc:
-        for tick in range(0,trace["ticks"],2):
+        for tick in (start+i for start,n in segments for i in range(0,n,2)):
             page.evaluate("t=>advance(t)",tick)
             if tick%600==0:
                 print(tick,page.locator("#name").text_content(),flush=True)
@@ -93,16 +115,16 @@ def capture(page, video):
                 "format":"jpeg","quality":92,"fromSurface":True,"optimizeForSpeed":True})
             proc.stdin.write(base64.b64decode(data["data"]))
     assert proc.returncode==0
-    page.evaluate("t=>advance(t)",trace["ticks"])
+    page.evaluate("t=>advance(t)",end)
     assert str(trace["score"]) in page.locator("#score").text_content()
-    assert page.locator("#rig").get_attribute("data-level")=="2"
+    assert page.locator("#rig").get_attribute("data-level")==("3" if coils else "2")
     assert not errors,errors
 
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     video=Path(tmp)/"capture.mp4"
     raw=Path(tmp)/"audio.raw"
-    options={"executable_path":sys.argv[2]} if len(sys.argv)>2 else {}
+    options={"executable_path":sys.argv[2]} if len(sys.argv)>2 and sys.argv[2]!="--coils" else {}
     b=pw.chromium.launch(**options,args=["--mute-audio","--disable-gpu"])
     page=b.new_page(viewport={"width":1280,"height":720},offline=True)
     page.on("pageerror",lambda e:errors.append(str(e)))

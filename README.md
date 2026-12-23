@@ -2,13 +2,19 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Level I review · North Pass** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
+**Level II review · Twin Coils** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
 
 Play four stages through the modular Juggernaut and keep your victory when you enter bossless Level V. **Practice** jumps straight to any boss or Survival with the appropriate upgrades. Try the Sweeper’s moving opening or disable the Juggernaut’s engines before going for the core. Combat difficulty and retry rules are independent.
 
-Move with ← → or A/D, fire with Space, boost with Shift after I and launch a heavy shell with E after III. P or Esc pauses. For touch, turn the device sideways. The field manual explains each warning.
+Move with ← → or A/D, fire with Space, boost with Shift after I and launch a heavy shell with E after III. P or Esc pauses. For touch, turn the device sideways. Slide between arrows to move, use the outer double arrows to boost and hold Fire with your other thumb. The field manual explains each warning.
 
 [Build, test and playtest notes](remaster/README.md) · [Campaign specification](CAMPAIGN_SPEC.md) · [Developer handoff](AGENTS.md)
+
+[Level II design](LEVEL_II_DESIGN.md) · [Power Station controls, timings and review](remaster/LEVEL_II_REVIEW.md)
+
+**Practice → II / Power Station + boss** starts the whole second level. Choose **II Electromagnet · Twin Coils** for just the fight. Watch the coils charge and the two rail markers fill inward. Shock costs hull but refills boost.
+
+![Twin Coils discharge on the defense rail](remaster/review/twin-coils.jpg)
 
 [Level I handoff](LEVEL_I_DESIGN.md) · [Playtest guide and measurements](remaster/LEVEL_I_REVIEW.md)
 
