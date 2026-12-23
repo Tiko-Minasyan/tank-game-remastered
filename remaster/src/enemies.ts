@@ -88,10 +88,16 @@ export function budget(w: World) {
 function count(w: World) {
   return w.enemies.length + w.plans.reduce((n, p) => n + p.units.length, 0);
 }
+export const jumpLimit = 480;
+export const windup = 49,
+  rush = windup + 24;
+export const waveLead = (w: World) =>
+  w.level === 1
+    ? Math.min(90, Math.round(60 * w.rules.lead))
+    : Math.round(60 * w.rules.lead);
 function ordinary(w: World) {
   const pool = rosters[Math.min(4, w.level)];
   let f = pool[roll(w, pool.length)];
-  if (w.time < 600 && w.level === 1) f = "runner";
   if (w.level < 5) {
     const ranged = w.enemies.filter((e) => band(e.family));
     if (
@@ -102,16 +108,25 @@ function ordinary(w: World) {
     )
       f = "runner";
   }
-  let x = 40 + roll(w, 1271);
-  const limit = w.level === 1 ? 800 : 1050;
-  if (w.lastX >= 0 && w.level < 5)
-    x = clamp(x, w.lastX - limit, w.lastX + limit);
+  const bounded = w.level === 1 && w.lastX >= 0;
+  const lo = bounded ? Math.max(40, w.lastX - jumpLimit) : 40;
+  const hi = bounded ? Math.min(1310, w.lastX + jumpLimit) : 1310;
+  let x = lo + roll(w, hi - lo + 1);
+  if (w.lastX >= 0 && w.level > 1 && w.level < 5)
+    x = clamp(x, w.lastX - 1050, w.lastX + 1050);
   w.lastX = x;
   spawn(w, { family: f, tier: armor(w, f), x, y: 0 });
   return f;
 }
 export type Shape =
-  "Triangle" | "Wall" | "Column" | "Pincer" | "Guard" | "Assault" | "Swarm";
+  | "Mixed"
+  | "Triangle"
+  | "Wall"
+  | "Column"
+  | "Pincer"
+  | "Guard"
+  | "Assault"
+  | "Swarm";
 const formations: Shape[] = [
   "Triangle",
   "Wall",
@@ -133,6 +148,20 @@ export function formation(w: World, shape: Shape) {
       tier: armored ? armor(w, family) : 0,
       formation: true,
     });
+  }
+  if (l === 1) {
+    // The point crosses the edge first. A 15 px shell centered within
+    // 6.5 px of the axis can still hit either trailing runner.
+    if (shape === "Triangle") {
+      at("runner", -36, -146);
+      at("runner", 36, -146);
+      at("runner", 0, -70);
+    } else {
+      at("runner", -124, -70);
+      at(shape === "Mixed" ? "sprinter" : "runner", 0, -70);
+      at("runner", 124, -70);
+    }
+    return units;
   }
   switch (shape) {
     case "Triangle": {
@@ -174,7 +203,12 @@ export function formation(w: World, shape: Shape) {
 }
 export function queue(w: World, name: string, units: Spawn[], wait = 60) {
   if (count(w) + units.length > budget(w)) return false;
-  w.plans.push({ name, units, due: w.time + Math.round(wait * w.rules.lead) });
+  w.plans.push({
+    name,
+    units,
+    due:
+      w.time + (w.level === 1 ? waveLead(w) : Math.round(wait * w.rules.lead)),
+  });
   emit(w, "alarm", units[0]?.x, 30);
   return true;
 }
@@ -208,11 +242,18 @@ export function schedule(w: World) {
   if (
     (!fight || w.level === 1) &&
     w.phase !== "alarm" &&
-    w.time + Math.round(60 * w.rules.lead) >= w.nextWave
+    w.time + waveLead(w) >= w.nextWave
   ) {
     const available = [0, 2, 4, 5, 7, 7][w.level];
-    const name =
-      w.waves % 3 === 0 ? "Triangle" : formations[roll(w, available)];
+    // Keep the first triangle and the post-enrage cadence. The faster
+    // group takes the wall's slot in the enraged escort pool.
+    let name: Shape;
+    if (w.waves % 3 === 0) name = "Triangle";
+    else if (w.level === 1) {
+      const pick = roll(w, 4);
+      name =
+        pick < 2 ? "Triangle" : pick === 2 && !w.boss?.phase ? "Wall" : "Mixed";
+    } else name = formations[roll(w, available)];
     if (queue(w, name, formation(w, name))) {
       w.waves++;
       w.nextWave += Math.max(
@@ -307,8 +348,18 @@ export function enemyStep(w: World) {
     } else {
       let v = e.small ? 3.2 : f === "runner" && !e.tier && !e.formation ? 3 : 2;
       if (f === "sprinter") {
-        v = e.age < 108 ? 1.35 : e.age < 150 ? 0.4 : 5.4;
-        if (e.age === 108) emit(w, "charge", e.x, e.y);
+        const start = w.level === 1 ? windup : 108,
+          go = w.level === 1 ? rush : 150;
+        // A rusher in a wall rolls in alongside its squad before winding up.
+        v =
+          e.age < start
+            ? w.level === 1 && e.formation
+              ? 2
+              : 1.35
+            : e.age < go
+              ? 0.4
+              : 5.4;
+        if (e.age === start) emit(w, "charge", e.x, e.y);
       }
       e.guarded = f === "guard" && e.age % 136 >= 65 && e.age % 136 < 117;
       e.y += v * speed;

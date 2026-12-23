@@ -57,7 +57,7 @@ export function rewardHit(w: World, boss: boolean) {
   const amount = w.rules.recovery * (w.level >= 4 ? 1.35 : 1);
   for (let i = 0; i < times; i++) {
     const wounded = p.hp < 200;
-    p.hp = Math.min(200, p.hp + (w.level === 2 ? 0.5 : 0.3) * amount);
+    p.hp = Math.min(200, p.hp + (w.level <= 2 ? 0.5 : 0.3) * amount);
     p.shield = Math.min(
       shieldCap(w.level),
       p.shield + (wounded ? 0.2 : 0.6) * amount * (w.level === 5 ? 1.1 : 1),
@@ -77,7 +77,7 @@ export function playerStep(w: World, input: Input) {
     emit(w, "load");
   }
   const recovery = w.rules.recovery * (w.level >= 4 ? 1.5 : 1);
-  p.hp = Math.min(200, p.hp + 0.01 * recovery);
+  p.hp = Math.min(200, p.hp + (w.level === 1 ? 0.15 / 60 : 0.01) * recovery);
   p.shield = Math.min(
     shieldCap(w.level),
     p.shield +
@@ -106,7 +106,8 @@ export function playerStep(w: World, input: Input) {
     projectile(w, "shell", p.x, 490, 15, 32, -15, 1);
     p.recoil = 9;
     p.ammo--;
-    p.load = (p.ammo ? 36 : 0) + reload(w.level);
+    // The loader only starts on an empty feed cycle. Preserve partial progress.
+    if (!p.load) p.load = reload(w.level);
     w.stats.fired++;
     emit(w, "shot");
   }

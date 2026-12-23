@@ -85,7 +85,7 @@ function pursuit(w: World, b: Boss) {
     clamp(w.player.x, 75, WIDTH - 75),
     b.action === "surge" ? 7.5 : 3,
   );
-  if (b.fireAt - b.age === Math.round(12 * w.rules.lead)) emit(w, "lock", b.x);
+  if (b.fireAt - b.age === 11) emit(w, "lock", b.x);
   if (b.age >= b.fireAt) {
     projectile(w, "slug", b.x, b.y + b.h, 35, 50, 30 * w.rules.speed, 30);
     emit(w, "boom", b.x, b.y + b.h);

@@ -26,15 +26,16 @@ test("fixed time, jitter cap, suspension and separate random streams", () => {
 test("held fire, recoil, early partial refill and independent projectiles", () => {
   const w = world(),
     p = w.player;
-  for (let i = 0; i < 82; i++) playerStep(w, { move: 0, fire: true });
+  for (let i = 0; i < 91; i++) playerStep(w, { move: 0, fire: true });
   assert.equal(p.ammo, 0);
-  assert.equal(w.shots.length, 10);
-  for (let i = 0; i < 36; i++) playerStep(w, { move: 0, fire: true });
   assert.equal(w.shots.length, 11);
-  assert.equal(new Set(w.shots.map((s) => s.id)).size, 11);
+  assert.equal(p.load, 6);
+  for (let i = 0; i < 9; i++) playerStep(w, { move: 0, fire: true });
+  assert.equal(w.shots.length, 12);
+  assert.equal(new Set(w.shots.map((s) => s.id)).size, 12);
   const z = world();
   playerStep(z, { move: 0, fire: true });
-  for (let i = 0; i < 71; i++) playerStep(z, { move: 0 });
+  for (let i = 0; i < 47; i++) playerStep(z, { move: 0 });
   assert.equal(z.player.ammo, 9);
   playerStep(z, { move: 0 });
   assert.equal(z.player.ammo, 10);

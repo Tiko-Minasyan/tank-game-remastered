@@ -1,7 +1,7 @@
 export const WIDTH = 1350,
   HEIGHT = 600,
   RAIL = 520,
-  RULES = "alpha-1";
+  RULES = "level-i-1";
 export const stages = [
   "",
   "Pursuer",
@@ -84,6 +84,7 @@ export type Input = {
   fire?: boolean;
   boost?: boolean;
   heavy?: boolean;
+  skip?: boolean;
 };
 export const idle: Input = { move: 0 };
 export const clamp = (x: number, lo: number, hi: number) =>
@@ -282,6 +283,7 @@ export type World = {
   level: number;
   time: number;
   timer: number;
+  departure?: { wreck: number; start: number };
   uid: number;
   player: Player;
   stats: Stats;
@@ -319,7 +321,7 @@ export function emit(w: World, kind: Cue, x = w.player.x, y = 540) {
 }
 export const shieldCap = (level: number) =>
   level < 3 ? 0 : level < 5 ? 200 : 240;
-export const reload = (level: number) => (level < 2 ? 36 : level < 4 ? 27 : 18);
+export const reload = (level: number) => (level < 2 ? 48 : level < 4 ? 27 : 18);
 export const specialCooldown = 1320;
 export const stageDuration = [0, 3600, 5400, 5400, 5400, Infinity];
 export function checkpoint(w: World): Checkpoint {

@@ -24,6 +24,15 @@ function disarm(w: World) {
   w.player.speed = 1;
   w.player.boosting = false;
 }
+export const arrivalTicks = 108,
+  departureTicks = 300;
+export function departureTime(w: World) {
+  return w.departure ? departureTicks - w.timer : 0;
+}
+export const ease = (n: number) => {
+  const u = Math.min(1, Math.max(0, n));
+  return u * u * (3 - 2 * u);
+};
 function win(w: World) {
   const b = w.boss!;
   emit(w, "blast", b.x, b.y + 80);
@@ -31,7 +40,8 @@ function win(w: World) {
   w.player.hp = Math.min(200, Math.max(1, w.player.hp) + 30);
   w.stats.score += 50;
   w.phase = "reward";
-  w.timer = 180;
+  w.timer = w.level === 1 ? departureTicks : 180;
+  if (w.level === 1) w.departure = { wreck: b.x, start: w.player.x };
   if (w.level === 4) {
     w.phase = "clear";
     if (!w.deaths && !w.config.practice) w.stats.score += 500;
@@ -42,6 +52,7 @@ function win(w: World) {
   emit(w, "reward");
 }
 function next(w: World) {
+  w.departure = undefined;
   w.level++;
   w.phase = w.level === 5 ? "survival" : "approach";
   w.time = 0;
@@ -117,6 +128,17 @@ export function step(w: World, input: Input = idle) {
   if (w.phase === "over" || w.phase === "lost" || w.phase === "clear") return;
   w.tick++;
   if (w.phase === "reward") {
+    if (w.departure) {
+      if (input.skip) {
+        next(w);
+        return;
+      }
+      const p = w.player;
+      p.px = p.x;
+      p.x =
+        w.departure.start +
+        (675 - w.departure.start) * ease((departureTime(w) + 1 - 95) / 90);
+    }
     if (--w.timer === 0) next(w);
     return;
   }
@@ -124,7 +146,7 @@ export function step(w: World, input: Input = idle) {
   if (w.phase === "survival") w.endlessTicks++;
   if (w.phase === "approach" && w.time >= stageDuration[w.level]) {
     w.phase = "alarm";
-    w.timer = 234;
+    w.timer = w.level === 1 ? arrivalTicks : 234;
     emit(w, "alarm");
   } else if (w.phase === "alarm" && !--w.timer) enterBoss(w);
   dueWaves(w);

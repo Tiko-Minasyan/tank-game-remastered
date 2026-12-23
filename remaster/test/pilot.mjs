@@ -37,12 +37,12 @@ export function selectTarget(w) {
     .sort((a, b) => a.value - b.value);
   return candidates[0];
 }
-export function pilot(w, dismantle = false, alternate = false) {
+export function pilot(w, dismantle = false, alternate = false, spec = {}) {
   const p = w.player.x,
     b = w.boss;
   const target = selectTarget(w);
   let aim = target?.x ?? w.plans[0]?.units[0].x ?? 675,
-    shoot = !!target && !target.guarded && Math.abs(p - aim) < 32,
+    shoot = !!target && !target.guarded && Math.abs(p - aim) < (spec.aim ?? 32),
     goal = aim,
     burst = false;
   const time = w.time;
@@ -56,7 +56,7 @@ export function pilot(w, dismantle = false, alternate = false) {
           ? 0
           : b.stage === 4
             ? ((490 - b.y - 171) / 15) * 2.5
-            : 70 * w.rules.speed);
+            : (spec.beat ?? 70) * w.rules.speed);
     if (dismantle && b.fort) {
       const engine = b.fort.fixed.find((m) => m.name === "engine" && m.hp > 0);
       if (engine) lead += engine.offset;
@@ -66,8 +66,11 @@ export function pilot(w, dismantle = false, alternate = false) {
     burst = Math.abs(p - lead) < 44;
     if (b.stage === 1) {
       if (!target) goal = b.x;
-      if (b.fireAt - b.age === 8)
-        dodges.set(w, { sign: p >= 675 ? -1 : 1, until: b.fireAt + 16 });
+      if (b.fireAt - b.age === (spec.lead ?? 8))
+        dodges.set(w, {
+          sign: p >= 675 ? -1 : 1,
+          until: b.fireAt + (spec.turn ?? 16),
+        });
       const dodge = dodges.get(w);
       if (dodge && b.age < dodge.until) goal = p + dodge.sign * 140;
     }
@@ -104,7 +107,7 @@ export function pilot(w, dismantle = false, alternate = false) {
   const danger = w.shots.filter(
     (s) =>
       !s.friendly &&
-      s.y + s.h > (lateDodge ? 420 : 363) &&
+      s.y + s.h > (lateDodge ? 420 : (spec.dodge ?? 363)) &&
       s.y < 600 &&
       Math.abs(s.x - p) < (s.w + 80) / 2 + (lateDodge ? 20 : 38),
   );
@@ -126,7 +129,7 @@ export function pilot(w, dismantle = false, alternate = false) {
       goal = arcCenter(a, Math.max(a.land, w.tick));
   return {
     move: Math.abs(goal - p) < 4 ? 0 : Math.sign(goal - p),
-    boost: Math.abs(goal - p) > 105 && w.player.fuel > 4,
+    boost: Math.abs(goal - p) > (spec.run ?? 105) && w.player.fuel > 4,
     fire: shoot,
     heavy:
       burst ||
@@ -177,4 +180,27 @@ if (
     console.log(seed, JSON.stringify(r.trace));
     if (r.clear) break;
   }
+}
+
+// Rehearsed input policies for the two high difficulty clear fixtures.
+// The fixed strategy comparison intentionally does not use these settings.
+export function rehearsed(w) {
+  if (w.config.mode === "Hard") {
+    const spec = [
+      {},
+      { turn: 12 },
+      { run: 80, beat: 32, aim: 18 },
+      {},
+      { run: 65, aim: 18 },
+    ][w.level];
+    return pilot(w, false, w.level === 2, spec);
+  }
+  const spec = [
+    {},
+    { lead: 10, turn: 12 },
+    { run: 135, beat: 80, aim: 39 },
+    {},
+    w.boss ? {} : { aim: 27, dodge: 468 },
+  ][w.level];
+  return pilot(w, false, true, spec);
 }
