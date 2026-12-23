@@ -1,4 +1,6 @@
-import { deck, coils, stationUnit, spark } from "./station.ts";
+import { drawEnemy, stageHazards, stageOverlay } from "../render.ts";
+import { reviewedUnit } from "./units.ts";
+import { deck, coils, spark } from "./station.ts";
 import { Effects, layer, noise } from "./effects.ts";
 import type { World, Box } from "../model.ts";
 import { clamp } from "../model.ts";
@@ -6,7 +8,7 @@ import { departureTime, ease } from "../game.ts";
 import { waveLead } from "../enemies.ts";
 import { surface, glow, rect, line, polygon } from "../art.ts";
 import type { C } from "../art.ts";
-import { rail, railgun, round, pursuer, raider, lamp } from "./machines.ts";
+import { rail, railgun, round, pursuer, lamp } from "./machines.ts";
 import type { Assets } from "./machines.ts";
 
 const get = (id: string) => document.getElementById(id) as HTMLImageElement;
@@ -21,7 +23,17 @@ export class Pass {
   fx = new Effects();
   bridge = layer(1350, 600);
   station = layer(1350, 600);
-  next?: HTMLCanvasElement;
+  terrain = new Map<number, HTMLCanvasElement>();
+  background(level: number) {
+    if (level === 1) return this.bridge.canvas;
+    if (level === 2) return this.station.canvas;
+    if (!this.terrain.has(level)) {
+      const ground = surface(level);
+      rail(ground.getContext("2d")!, false);
+      this.terrain.set(level, ground);
+    }
+    return this.terrain.get(level)!;
+  }
   async ready() {
     await Promise.all(Object.values(this.assets).map((a) => a.decode()));
     await document.fonts.ready;
@@ -62,14 +74,10 @@ export class Pass {
     rect(c, 0, 0, 1350, 600, "#152333");
     c.translate((noise(t) - 0.5) * s, (noise(t + 100) - 0.5) * s);
     const power = w.level === 2;
-    c.drawImage(power ? this.station.canvas : this.bridge.canvas, -scroll, 0);
+    c.drawImage(this.background(w.level), -scroll, 0);
     c.drawImage(this.fx.ground.canvas, -scroll, 0);
     if (scroll) {
-      c.drawImage(
-        power ? (this.next ??= surface(3)) : this.station.canvas,
-        1350 - scroll,
-        0,
-      );
+      c.drawImage(this.background(w.level + 1), 1350 - scroll, 0);
       // A nearby bridge girder crosses faster than the ground during departure.
       const x = 1480 - scroll * 1.21;
       rect(c, x - 36, 0, 77, 510, "#01080f55");
@@ -80,13 +88,14 @@ export class Pass {
         lamp(c, x - 27, y, 3, "#ff9121");
       }
     }
-    if (w.phase === "alarm" || w.boss || w.departure) {
+    if (w.level > 2) stageHazards(c, w);
+    else if (w.phase === "alarm" || w.boss || w.departure) {
       if (power) coils(c, this.assets, w, alpha, scroll);
       else pursuer(c, this.assets, w, alpha, this.fx.lastBoss, scroll);
     }
     for (const e of w.enemies) {
-      if (power) stationUnit(c, this.assets, w, e, X(e), Y(e));
-      else raider(c, this.assets, e, t, X(e), Y(e));
+      if (!reviewedUnit(c, this.assets, w, e, X(e), Y(e)))
+        drawEnemy(c, w, e, X(e), Y(e));
     }
     this.fx.draw(c, t, true);
     if (w.departure && age >= 142 && age < 218) {
@@ -98,7 +107,7 @@ export class Pass {
       if (s.type === "bolt") spark(c, s, t, X(s), Y(s) + s.h / 2);
       else round(c, s, X(s), Y(s) + s.h / 2);
     this.fx.draw(c, t, false);
-    for (let i = 0; !power && i < 230 && scroll < 1350; i++) {
+    for (let i = 0; w.level === 1 && i < 230 && scroll < 1350; i++) {
       const r = noise(i + 2),
         x =
           ((noise(i + 0.4) * 1650 - (0.48 + r) * t + 165000) % 1650) -
@@ -114,11 +123,16 @@ export class Pass {
       c.fillStyle = v;
       c.fillRect(0, 0, 1350, 600);
     }
+    if (w.level > 2) stageOverlay(c, w, t - this.fx.lastPhase);
     // One marker per wing so a Pincer never signals the empty center.
-    for (const plan of w.plans)
-      for (const group of plan.name === "Pincer"
-        ? plan.units.map((u) => [u])
-        : [plan.units]) {
+    for (const plan of w.plans) {
+      if (plan.units.length < 3) continue;
+      // Pincers are built in symmetric pairs, inner to outer.
+      const groups =
+        plan.name === "Pincer"
+          ? [0, 1].map((side) => plan.units.filter((_, i) => i % 2 === side))
+          : [plan.units];
+      for (const group of groups) {
         const xs = group.map((u) => u.x),
           left = Math.min(...xs) - 35,
           right = Math.max(...xs) + 35;
@@ -141,6 +155,7 @@ export class Pass {
         }
         glow(c, mid, 1, 32, "#ff7c1966");
       }
+    }
     c.restore();
   }
 }

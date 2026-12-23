@@ -1,12 +1,11 @@
 import type { C } from "../art.ts";
-import { line, rect, polygon, disk, glow, plate } from "../art.ts";
-import { aim } from "../enemies.ts";
+import { line, rect, disk, glow, plate } from "../art.ts";
 import { fieldLeft, fieldRight } from "../hazards.ts";
 import { arrivalTicks, departureTime, ease } from "../game.ts";
 import { clamp } from "../model.ts";
-import type { Enemy, Shot, World } from "../model.ts";
+import type { Shot, World } from "../model.ts";
 import { noise, tau } from "./effects.ts";
-import { lamp, raider, sprite } from "./machines.ts";
+import { lamp } from "./machines.ts";
 import type { Assets } from "./machines.ts";
 
 // Recessed power channels are flush with the deck, including the edge lanes.
@@ -54,95 +53,6 @@ export function deck(c: C) {
   c.restore();
 }
 
-function plating(c: C, x: number, y: number) {
-  for (const dir of [-1, 1]) {
-    c.save();
-    c.translate(x, y);
-    c.scale(dir, 1);
-    polygon(
-      c,
-      [5, 16, 21, 5, 35, 11, 34, 24, 9, 34, 3, 30],
-      "#c9c9b9",
-      "#231e1c",
-      3,
-    );
-    line(c, 7, 28, 31, 18, "#69594a", 5);
-    line(c, 7, 23, 31, 13, "#faf4d8", 2);
-    for (const X of [10, 28]) disk(c, X, 30 - X * 0.45, 2.1, "#221e1b");
-    c.restore();
-  }
-}
-export function stationUnit(
-  c: C,
-  a: Assets,
-  w: World,
-  e: Enemy,
-  x: number,
-  y: number,
-) {
-  const rifle = e.family === "sniper";
-  if (!rifle && e.family !== "gunner") {
-    raider(c, a, e, w.tick, x, y);
-    if (e.hp > 1) plating(c, x, y + 35);
-    return;
-  }
-  const shot = aim(e, e.wind ? e.mark : w.player.x, x, y);
-  const heat = e.wind
-    ? clamp(1 - e.wind / (rifle ? 85 * w.rules.lead : 24), 0, 1)
-    : 0;
-  if (rifle && e.wind) {
-    line(c, shot.x, shot.y, e.mark, 556, "#ff3b291b", 6);
-    line(
-      c,
-      shot.x,
-      shot.y,
-      e.mark,
-      556,
-      e.wind <= 10 ? "#ffd1a6" : "#ff593fba",
-      1 + heat,
-    );
-  }
-  c.save();
-  c.translate(x, y + 35);
-  glow(c, 6, 9, 57, "#04090eed");
-  if (rifle) {
-    // Bipod stays fixed while the upper receiver and muzzle track the rail.
-    c.save();
-    c.beginPath();
-    c.rect(-35, -34, 70, 60);
-    c.clip();
-    sprite(c, a.units, 5, 0, 4, 70, 78);
-    c.restore();
-    rect(c, -6, 5, 12, 21, "#17222b");
-  } else {
-    c.save();
-    c.rotate(-Math.PI * 0.5 * e.dir);
-    sprite(c, a.units, 4, 0, 0, 67, 73);
-    c.restore();
-  }
-  if (e.ward) plating(c, 0, 0);
-  c.rotate(-Math.atan2(shot.ux, shot.uy));
-  const length = rifle ? 62 : 42;
-  plate(c, -6, 8, 12, length - 10, "#282428", 2, "#080f14");
-  rect(c, -3, 12, 2, length - 16, "#b2aca0");
-  if (rifle) {
-    rect(c, 2, 18, 2, 37, "#f17343");
-    for (const s of [-1, 1]) plate(c, s * 9 - 3, 12, 6, 24, "#7b4439", 2);
-  }
-  plate(c, -8, length - 12, 16, 12, "#474042", 2);
-  rect(c, -6, length - 4, 12, 4, "#161113");
-  disk(c, 0, 0, 18, "#292b33", "#10131a", 2);
-  plate(c, -14, -16, 28, 30, rifle ? "#514547" : "#a33625", 6);
-  for (let i = -10; i < 0; i += 4) line(c, -9, i, 9, i, "#231f22", 2);
-  lamp(c, 0, 7, 2.3 + heat * 3, rifle ? "#ff2921" : "#ff9619");
-  if (e.wind) {
-    const hot = rifle ? "#ff1515" : "#ff6f22";
-    glow(c, 0, length, 9 + heat * 25, hot + "bb");
-    lamp(c, 0, length, 2 + heat ** 3 * 6, hot);
-  }
-  c.restore();
-}
-
 // Same jagged path for the halo and core. Noise changes at 20 Hz.
 function arc(
   c: C,
@@ -186,14 +96,17 @@ export function spark(c: C, s: Shot, t: number, x: number, y: number) {
   c.save();
   c.translate(x, y);
   c.rotate(-Math.atan2(s.vx, s.vy));
+  // The entire pulse, including its flicker, fits the 40 px collision body.
   const k = s.id * 504 + Math.floor(t / 3);
-  glow(c, 0, 0, 38, "#12caffca");
-  for (const d of [-1, 1]) {
-    arc(c, 0, 4, d * 7, -40 - noise(k) * 27, k + d, 16, 1.5);
-    arc(c, 0, -11, 0, 11, k - d, 32, 1.6);
+  glow(c, 0, 0, 26, "#0089f999");
+  disk(c, 0, 0, 18, "#08244ad9", "#04213b", 2);
+  disk(c, 0, 0, 15, "#1673b7", "#7eefff", 2);
+  for (let i = 0; i < 3; i++) {
+    c.rotate(tau / 3);
+    arc(c, -11, -9, 11, -9, k + i, 6, 1.1);
   }
-  disk(c, 0, 0, 12, "#0c5298", "#b0ffff", 2);
-  lamp(c, 0, 0, 8, "#5dffff");
+  disk(c, 0, 0, 8, "#d5ffff", "#31dbff", 3);
+  disk(c, 0, 0, 5, "#ffffff");
   c.restore();
 }
 function magnetic(c: C, w: World, x: number, active: boolean) {

@@ -102,7 +102,7 @@ export function cues(w: World) {
         break;
       case "charge":
         if (w.level === 2 && y === 540) add("induct", 0.62, 1, x);
-        else add("motor", 0.34, w.level <= 2 && y < 220 ? 1.38 : 0.79, x);
+        else add("motor", 0.34, y < 220 ? 1.38 : 0.79, x);
         break;
       case "shock":
         add("install", 0.15, 2, x);

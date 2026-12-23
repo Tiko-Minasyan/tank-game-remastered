@@ -1,5 +1,4 @@
-import { Pass } from "./pass/pass.ts";
-import { railgun } from "./pass/machines.ts";
+import { plating } from "./pass/units.ts";
 import {
   disk,
   glow,
@@ -9,13 +8,12 @@ import {
   plate,
   polygon,
   rect,
-  surface,
   vehicle,
 } from "./art.ts";
 import type { C } from "./art.ts";
 import { clamp, stages, WIDTH } from "./model.ts";
-import type { World, Boss, Fortress, Box, Effect, Enemy } from "./model.ts";
-import { arcCenter, draining, fieldLeft, fieldRight } from "./hazards.ts";
+import type { World, Boss, Fortress, Enemy } from "./model.ts";
+import { arcCenter, draining } from "./hazards.ts";
 
 function tag(c: C, s: string, x: number, y: number, color = "#ffd372", n = 15) {
   const width = n * 0.62 * s.length + 16;
@@ -86,33 +84,18 @@ function bolt(
     last = k;
   }
 }
-function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
+export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
   const t = w.tick;
   if (draining(w, e)) bolt(c, x, y + 40, w.player.x, 556, t, "#d14bf5");
-  if (e.wind) {
-    const color = e.wind <= 3 ? "#fff" : "#ff6267";
-    c.setLineDash([11, 8]);
-    line(c, x, y + 32, e.mark, 560, color, 2);
-    c.setLineDash([]);
-    disk(c, e.mark, 560, 34, "#ff4f3433", color, 3);
-    tag(c, e.wind <= 3 ? "LOCK" : "TARGET", e.mark, 489, color);
-  }
   shadow(c, x, y + e.h * 0.6, e.w * 0.97);
   c.save();
   c.translate(x, y + e.h / 2);
   c.scale(e.w / 70, e.h / 70);
-  vehicle(c, e.family, e.age, e.tier);
+  vehicle(c, e.family, e.age, e.family === "launcher" ? x : y);
+  plating(c, e.hp - 1);
   if (e.flash) disk(c, 0, 0, 30, "#ffeacd99");
   c.restore();
-  if (e.tier || e.ward) {
-    const start = x - e.hp * 6;
-    rect(c, start - 2, y - 11, e.hp * 12 + 2, 10, "#080e14");
-    for (let i = 0; i < e.hp; i++)
-      rect(c, start + i * 12, y - 9, 10, 6, i ? "#ffbd53" : "#ff5b41");
-  }
   if (e.ward || e.guarded) disk(c, x, y + 32, 44, "#6bdeff24", "#7ffaff", 3);
-  if (e.family === "sprinter" && e.age >= 108 && e.age < 150)
-    tag(c, "RUSH", x, y + 88);
   if (e.family === "drainer" && e.age % 270 >= 95)
     glow(c, x, y + 36, 45, "#db5ef4aa");
 }
@@ -277,37 +260,14 @@ export function callout(w: World) {
       );
     return "RESERVES  " + f.reserve.length;
   }
-  if (b.action === "pull")
-    return "PULL  /  " + ((b.end - b.age) / 60).toFixed(1) + "s";
-  if (b.action === "field") return "SHOCK   + FUEL";
-  if (b.action === "surge") return "SURGE";
   if (b.action === "seek" || b.action === "return")
     return "SWEEP  " + (b.x < 675 ? "→" : "←");
   if (b.action === "sweep") return b.dir > 0 ? "SWEEP  →" : "←  SWEEP";
   return (
-    (b.stage === 1 ? "SURGE" : b.stage === 2 ? "PULL" : "SWEEP") +
-    "  " +
-    Math.ceil(Math.max(0, b.specialAt - b.age) / 60) +
-    "s"
+    "SWEEP" + "  " + Math.ceil(Math.max(0, b.specialAt - b.age) / 60) + "s"
   );
 }
 function renderBoss(c: C, w: World, b: Boss) {
-  const danger = b.action === "pull" || b.action === "field";
-  if (danger) {
-    const x = fieldLeft(b.x),
-      width = fieldRight(b.x) - x;
-    stripe(c, x, 517, width, 83, b.action === "pull" ? "#ffb741" : "#51edff");
-    for (const s of [-1, 1]) {
-      if (b.action === "field")
-        bolt(c, b.x + s * 32, 175, b.x + s * 144, 580, w.tick * s, "#29c8fa");
-      else
-        for (let k = 0; k < 4; k++) {
-          const a =
-            b.x + s * (65 + ((k * 50 + 180 - ((w.tick * 3) % 180)) % 180));
-          polygon(c, [a, 480, a + s * 18, 467, a + s * 18, 493], "#ffca68");
-        }
-    }
-  }
   if (b.stage === 3 && b.action === "sweep") {
     const crossing =
       !w.beam.some((s) => s.age >= 14 && s.age <= 23) &&
@@ -382,8 +342,10 @@ function marks(c: C, w: World) {
       }
       boxOutline(c, x - a.half, 520, 2 * a.half, 78, "#71ffb7");
     }
+  // Doors are a local deployment, separate from top-edge formation alerts.
   for (const p of w.plans) {
-    const y = p.name === "Deployment" ? p.units[0].y : 0;
+    if (p.name !== "Deployment") continue;
+    const y = p.units[0].y;
     for (const s of p.units) {
       const size = s.family === "armed" ? 80 : s.family === "drone" ? 54 : 70;
       rect(c, s.x - size / 2, s.y, size, Math.min(size, 70), "#ff9b2f44");
@@ -402,146 +364,54 @@ function marks(c: C, w: World) {
     );
   }
 }
-function fx(c: C, e: Effect, t: number) {
-  const { x, y, kind } = e;
-  if (kind === "absorb") {
-    if (y > 560) {
-      c.save();
-      c.globalAlpha = 1 - t / 30;
-      glow(c, x, y, 90, "#3eccffda");
-      disk(c, x, y, 18 + t * 1.3, "#4feaff18", "#a1fcff", 2);
-      c.restore();
-    }
-    return;
-  }
-  if (kind === "phase") {
-    tag(c, "ENRAGED", 675, 243, "#ff9161", 24);
-    return;
-  }
-  if (
-    ["hit", "shot", "boom", "break", "destroy", "blast", "breach"].includes(
-      kind,
-    )
-  ) {
-    const r =
-      kind === "blast"
-        ? 145
-        : kind === "destroy" || kind === "breach"
-          ? 66
-          : 27;
-    const a = t / (r > 30 ? 26 : 9);
-    if (a > 1) return;
-    c.globalAlpha = 1 - a;
-    glow(c, x, y, r * (0.4 + a), "#ff7930");
-    disk(c, x, y, r * 0.4 * (1 - a), "#ffeb9c");
-    for (let i = 0; i < 11; i++) {
-      const dx = Math.cos(7 * i),
-        dy = Math.sin(7 * i);
-      line(
-        c,
-        x + dx * r * a * 0.7,
-        y + dy * r * a * 0.7,
-        x + dx * r * a,
-        y + dy * r * a,
-        "#ffde74",
-        3,
-      );
-    }
-    c.globalAlpha = 1;
-  }
+export function stageHazards(c: C, w: World) {
+  if (w.boss) renderBoss(c, w, w.boss);
+  marks(c, w);
 }
-export function renderer(c: C, pass: Pass) {
-  let bg: HTMLCanvasElement | undefined,
-    l = 0;
-  return (
-    w: World,
-    alpha: number,
-    effects: { at: number; event: Effect }[],
-  ) => {
-    if (w.level <= 2) return pass.draw(c, w, alpha);
-    if (!bg || l !== w.level) {
-      bg = surface(w.level);
-      l = w.level;
-    }
-    const X = (b: Box) => b.px + (b.x - b.px) * alpha,
-      Y = (b: Box) => b.py + (b.y - b.py) * alpha;
-    c.drawImage(bg, 0, 0);
-    if (w.boss) renderBoss(c, w, w.boss);
-    marks(c, w);
-    for (const e of w.enemies) drawEnemy(c, w, e, X(e), Y(e));
-    const p = w.player,
-      x = X(p);
-    railgun(c, pass.assets, w, x, alpha);
-    for (const s of w.beam) {
-      const y = 155 + (s.age - 1) * 15;
-      rect(c, s.x - 50, y, 100, 180, "#fc0a4666");
-      rect(c, s.x - 7, y, 14, 180, "#ffede4");
-      if (s.age >= 14) rect(c, s.x - 50, 520, 100, 80, "#ff105655");
-    }
-    for (const s of w.shots) {
-      const col = s.friendly
-        ? s.type === "heavy"
-          ? "#53f3ff"
-          : "#ffe086"
-        : s.type === "bolt"
-          ? "#28d9ff"
-          : s.type === "pulse"
-            ? "#ff3b80"
-            : "#ff5e31";
-      const x = X(s),
-        y = Y(s) + s.h / 2;
-      glow(c, x, y, s.w * 1.35, col + "aa");
-      if (s.type === "sniper") line(c, s.px, s.py, s.x, s.y, "#ffc7aa", 6);
-      plate(
-        c,
-        x - s.w * 0.44,
-        y - s.h * 0.43,
-        s.w * 0.88,
-        s.h * 0.86,
-        col,
-        4,
-        s.friendly ? "#fffacc" : "#39121a",
-      );
-      rect(c, x - 2, y - s.h * 0.3, 4, s.h * 0.6, "#fffceb");
-    }
-    if (p.drain) tag(c, "EM  /  BOOST JAM", p.x, 469, "#e7b2ff");
-    if (p.hurt > 0) boxOutline(c, 2, 2, 1346, 596, "#ff5440");
-    for (const e of effects) fx(c, e.event, w.tick - e.at);
-    if (w.phase === "alarm")
-      tag(
-        c,
-        "WARNING   /   " +
-          stages[w.level].toUpperCase() +
-          "   " +
-          Math.ceil(w.timer / 60),
-        675,
-        194,
-        "#ff9a5b",
-        27,
-      );
-    if (w.phase === "reward") {
-      rect(c, 0, 0, 1350, 600, "#061418bb");
-      label(
-        c,
-        stages[w.level].toUpperCase() + " DESTROYED",
-        675,
-        251,
-        36,
-        "#ffbc58",
-      );
-      label(
-        c,
-        [
-          "",
-          "BOOST ONLINE   /   600 MS RELOAD",
-          "REGENERATING SHIELD ONLINE",
-          "HEAVY SHELL ONLINE   /   300 MS RELOAD",
-        ][w.level],
-        675,
-        314,
-        23,
-      );
-      label(c, "+50 PTS    +30 HULL", 675, 369, 18, "#95cdbd");
-    }
-  };
+export function stageOverlay(c: C, w: World, sinceEnrage: number) {
+  if (w.boss && sinceEnrage < 85) tag(c, "ENRAGED", 675, 243, "#ff9161", 24);
+  const p = w.player;
+  for (const s of w.beam) {
+    const y = 155 + (s.age - 1) * 15;
+    rect(c, s.x - 50, y, 100, 180, "#fc0a4666");
+    rect(c, s.x - 7, y, 14, 180, "#ffede4");
+    if (s.age >= 14) rect(c, s.x - 50, 520, 100, 80, "#ff105655");
+  }
+  if (p.drain) tag(c, "EM  /  BOOST JAM", p.x, 469, "#e7b2ff");
+  if (w.phase === "alarm")
+    tag(
+      c,
+      "WARNING   /   " +
+        stages[w.level].toUpperCase() +
+        "   " +
+        Math.ceil(w.timer / 60),
+      675,
+      194,
+      "#ff9a5b",
+      27,
+    );
+  if (w.phase === "reward") {
+    rect(c, 0, 0, 1350, 600, "#061418bb");
+    label(
+      c,
+      stages[w.level].toUpperCase() + " DESTROYED",
+      675,
+      251,
+      36,
+      "#ffbc58",
+    );
+    label(
+      c,
+      [
+        "",
+        "BOOST ONLINE   /   600 MS RELOAD",
+        "REGENERATING SHIELD ONLINE",
+        "HEAVY SHELL ONLINE   /   300 MS RELOAD",
+      ][w.level],
+      675,
+      314,
+      23,
+    );
+    label(c, "+50 PTS    UP TO 60 HULL", 675, 369, 18, "#95cdbd");
+  }
 }

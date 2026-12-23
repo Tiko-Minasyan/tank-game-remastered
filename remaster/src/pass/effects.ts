@@ -81,7 +81,7 @@ export class Effects {
   ground = layer(1350, 600);
   shake = 0;
   reset() {
-    this.lastFire = this.lastBoss = -500;
+    this.lastFire = this.lastBoss = this.lastPhase = -500;
     this.debris = [];
     this.ground.clearRect(0, 0, 1350, 600);
     this.shake = 0;
@@ -187,6 +187,7 @@ export class Effects {
   }
   lastFire = -500;
   lastBoss = -500;
+  lastPhase = -500;
   update(w: World) {
     const t = w.tick,
       p = w.player,
@@ -253,7 +254,19 @@ export class Effects {
         this.add("mist", t, e.x, e.y + 8, 21, 0, -1.3, 24);
         if (e.age >= rush) this.add("soot", t, e.x, e.y, 19, -0.8, -1.5, 19);
       }
-      if (t % 2 === 0 && (w.level === 1 || e.y !== e.py))
+      if (e.family === "gunner" && e.x !== e.px && t % 2 === 0) {
+        for (const d of [-1, 1])
+          line(
+            this.ground,
+            e.px,
+            e.y + 35 + 26 * d,
+            e.x,
+            e.y + 35 + 26 * d,
+            "#110e0d33",
+            12,
+          );
+      }
+      if (t % 2 === 0 && e.y !== e.py && e.family !== "drone")
         for (const side of [-1, 1]) {
           const x = e.x + side * 23;
           line(this.ground, x, e.y + 9, x, e.y + 15, "#2f445425", 10);
@@ -263,7 +276,14 @@ export class Effects {
     }
     for (const e of w.events) {
       const { x, y, kind } = e;
-      if (kind === "plate" || kind === "break") {
+      if (kind === "absorb" && y > 560) {
+        this.sparks(t, x, y, 15, 7, "ice");
+        this.add("shield", t, x, y, 58, 0, 0, 23);
+      }
+      if (kind === "plate") {
+        for (const d of [-1, 1]) this.add("shard", t, x, y, 12, d * 5, -4, 29);
+      }
+      if (kind === "plate" || (kind === "break" && y !== 540)) {
         this.sparks(t, x, y, 18, 8);
         for (const d of [-1, 1]) this.add("metal", t, x, y, 11, d * 6, -3, 32);
       }
@@ -275,13 +295,16 @@ export class Effects {
       }
       if (kind === "discharge") this.shake = 6;
       if (kind === "shot") this.lastFire = t;
-      if (kind === "boom") {
+      if (kind === "boom" && y !== 540) {
         this.lastBoss = t;
         this.add("muzzle", t, x, y, 56, 0, 1, 7);
         this.add("soot", t, x, y, 37, -0.85, 1.1, 31);
         this.shake = 3.6;
       }
-      if (kind === "phase") this.sparks(t, x, 98, 18, 9);
+      if (kind === "phase") {
+        this.lastPhase = t;
+        this.sparks(t, x, 98, 18, 9);
+      }
       if (kind === "hit") {
         this.sparks(t, x, y, 13, 7);
         this.add("hot", t, x, y, 45, 0, 0, 7);
@@ -330,6 +353,15 @@ export class Effects {
               ? this.cloud[Math.floor(s * 3)]
               : this.flame[Math.floor(s * 2)];
         c.drawImage(img, -radius, -radius, radius * 2, radius * 2);
+      } else if (k === "shard") {
+        c.translate(0, age * age * 0.09);
+        c.rotate(q * 6 * Math.sign(d.vx));
+        polygon(c, [-r, -6, r, -6, r - 4, 5, -r, 6], "#8e8776", "#261f1b", 2);
+        line(c, 2, -4, 0, 5, "#e59441", 4);
+        disk(c, -6, 0, 1.6, "#161412");
+      } else if (k === "shield") {
+        glow(c, 0, 0, r, "#51c5f7dd");
+        disk(c, 0, 0, 16 + r * q, "#4feaff18", "#a1fcff", 2);
       } else if (k === "metal" || k === "case") {
         c.translate(0, age * age * 0.034);
         c.rotate(q * 11 + s * tau);

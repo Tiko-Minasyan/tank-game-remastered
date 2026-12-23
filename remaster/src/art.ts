@@ -157,7 +157,7 @@ export function vehicle(
   c: C,
   f: Family | "player",
   t: number,
-  tier = 0,
+  distance: number,
   recoil = 0,
 ) {
   const hero = f === "player",
@@ -202,7 +202,7 @@ export function vehicle(
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    tracks(c, 17, narrow ? -31 : -34, 16, narrow ? 52 : 66, t);
+    tracks(c, 17, narrow ? -31 : -34, 16, narrow ? 52 : 66, distance);
     plate(c, 19, -25, 14, 41, steel, 3);
     for (let j = -21; j < -6; j += 4) line(c, 21, j, 29, j, "#101e22", 2);
     rect(c, 22, 6, 8, 6, accent);
@@ -261,7 +261,7 @@ export function vehicle(
           "#ffe495",
         );
   }
-  if (tier || f === "guard")
+  if (f === "guard")
     polygon(
       c,
       [-34, 16, 0, 24, 34, 16, 34, 28, 0, 36, -34, 28],
@@ -409,14 +409,5 @@ export function surface(level: number) {
   v.addColorStop(1, "#080f19aa");
   c.fillStyle = v;
   c.fillRect(0, 0, 1350, 520);
-  rect(c, 0, 520, 1350, 80, "#172024");
-  for (let i = 0; i < 1350; i += 38) plate(c, i, 524, 29, 82, "#403833", 3);
-  for (const y of [526, 579]) {
-    rect(c, 0, y, WIDTH, 15, "#0d1114");
-    rect(c, 0, y + 1, WIDTH, 6, "#7d8a86");
-    rect(c, 0, y + 1, WIDTH, 2, "#c6d0bd");
-    for (let i = 14; i < 1350; i += 38) disk(c, i, y + 6, 2.4, "#344047");
-  }
-  for (let x = 0; x < 1350; x += 54) rect(c, x, 516, 24, 3, "#edac4677");
   return canvas;
 }

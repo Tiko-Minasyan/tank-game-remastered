@@ -56,13 +56,20 @@ export function lamp(c: C, x: number, y: number, r: number, color: string) {
   disk(c, x, y, r, color);
   disk(c, x, y, r * 0.58, "#fff9de");
 }
-function slats(c: C, x: number, y: number, w: number, h: number, t: number) {
+export function slats(
+  c: C,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  t: number,
+) {
   c.save();
   c.translate(x, y);
   c.beginPath();
   c.rect(-w / 2, 0, w, h);
   c.clip();
-  for (let i = -9 + (t % 9); i < h; i += 9) {
+  for (let i = -10 + (((t % 10) + 10) % 10); i < h; i += 10) {
     line(c, -w / 2, i, w / 2, i, "#090c0dd1", 2);
     line(c, -w / 2, i + 2, w / 2, i + 2, "#eff6ff62", 1);
   }
@@ -280,7 +287,8 @@ export function raider(
     charging = quick && e.age >= windup && e.age < rush,
     fast = quick && e.age >= rush;
   c.save();
-  c.translate(x, y + 35);
+  c.translate(x, y + e.h / 2);
+  c.scale(e.w / 70, e.h / 70);
   shadow(c, 0, -3, 54, 63);
   if (quick) {
     // Narrow swept stabilizers and twin exposed thrusters distinguish rushers
@@ -310,13 +318,37 @@ export function raider(
       }
     }
     sprite(c, a.units, 1, 0, charging ? 2 * Math.sin(t) : 0, 47, 73);
-    for (const s of [-1, 1]) line(c, s * 16, 10, 0, 26, "#ffb647", 4);
+    for (const s of [-1, 1]) slats(c, s * 18, -21, 8, 30, -y);
     if (charging) glow(c, 0, 2, 47, "#ff6d16" + (t % 8 < 4 ? "e8" : "80"));
   } else {
     sprite(c, a.units, 1, 0, 0, 68, 75);
-    for (const d of [-1, 1]) slats(c, d * 26, -22, 11, 33, y);
+    for (const d of [-1, 1]) slats(c, d * 26, -22, 11, 33, -y);
   }
-  lamp(c, 0, -5, 3.2, quick ? "#ffac2d" : "#ff3814");
+  // Exposed breach charge in a dark cradle. A fuse, twin retaining
+  // collars and a shaped copper nose stay visible between the tracks.
+  plate(c, -12, -27, 24, 47, "#362727", 6);
+  const shell = c.createLinearGradient(-9, 0, 9, 0);
+  for (const [p, col] of [
+    [0, "#491612"],
+    [0.28, "#ee6537"],
+    [0.44, "#ff9d57"],
+    [0.62, "#ba341d"],
+    [1, "#511f1a"],
+  ] as const)
+    shell.addColorStop(p, col);
+  c.fillStyle = shell;
+  c.beginPath();
+  c.roundRect(-9, -20, 18, 35, 6);
+  c.fill();
+  polygon(c, [-9, 10, 9, 10, 5, 20, 0, 25, -5, 20], "#be613a", "#351613", 2);
+  line(c, -5, 12, 0, 22, "#ffb869", 2);
+  for (const j of [-16, 6]) {
+    rect(c, -11, j, 22, 6, "#1d1918");
+    rect(c, -10, j + 1, 20, 3, "#d39a47");
+    rect(c, -6, j + 1, 6, 2, "#fff0ac");
+  }
+  rect(c, -4, -27, 8, 7, "#9a9993");
+  lamp(c, 0, -3, 3.1, quick ? "#ffac2d" : "#ff3814");
   c.restore();
 }
 

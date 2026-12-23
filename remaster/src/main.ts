@@ -11,7 +11,7 @@ import {
   stages,
   clamp,
 } from "./model.ts";
-import type { Config, Mode, Retry, World, Effect, Input } from "./model.ts";
+import type { Config, Mode, Retry, World, Input } from "./model.ts";
 import {
   start,
   step,
@@ -20,7 +20,7 @@ import {
   departureTicks,
 } from "./game.ts";
 import { Clock } from "./clock.ts";
-import { renderer, callout } from "./render.ts";
+import { callout } from "./render.ts";
 import { Mixer } from "./audio.ts";
 
 const el = (id: string) => document.getElementById(id)!;
@@ -33,7 +33,6 @@ const dialog = el("modal") as HTMLDialogElement;
 const canvas = document.querySelector("canvas")!,
   ctx = canvas.getContext("2d", { alpha: false })!;
 const pass = new Pass(),
-  paint = renderer(ctx, pass),
   clock = new Clock(),
   audio = new Mixer();
 const keys = new Set<string>(),
@@ -50,8 +49,7 @@ const hint = [
 let world: World | null = null,
   paused = false,
   screen = "",
-  back: () => void = () => {},
-  effects: { at: number; event: Effect }[] = [];
+  back: () => void = () => {};
 const two = (n: number) => String(n).padStart(2, "0");
 function time(t: number) {
   return Math.floor(t / 3600) + ":" + two(Math.floor(t / 60) % 60);
@@ -123,7 +121,7 @@ function layout() {
   canvas.width = Math.round(1350 * ratio);
   canvas.height = Math.round(600 * ratio);
   ctx.setTransform(canvas.width / 1350, 0, 0, canvas.height / 600, 0, 0);
-  paint(world, 1, effects);
+  pass.draw(ctx, world, 1);
   const r = rig.getBoundingClientRect(),
     size = r.width * 0.035;
   document.body.style.setProperty("--ntop", r.top + size * 0.27 + "px");
@@ -231,14 +229,13 @@ function launch(practice?: number, practiceApproach = false) {
   audio.unlock();
   world = start({ ...settings(seed), practice, practiceApproach });
   paused = false;
-  effects = [];
   home.hidden = true;
   arena.hidden = false;
   el("pause").hidden = false;
   document.body.classList.add("play");
   layout();
   hud(world);
-  paint(world, 1, effects);
+  pass.draw(ctx, world, 1);
 }
 function resume() {
   close();
@@ -336,7 +333,6 @@ function results(w: World) {
   const again = () => {
     if (clear || lost) {
       close();
-      effects = [];
       pass.fx.reset();
       audio.stop();
       continueRun(w);
@@ -669,16 +665,11 @@ function frame(ms: number) {
       step(w, input());
       if (w.level !== previous) pass.fx.reset();
       taps.clear();
-      if (w.level <= 2) pass.fx.update(w);
+      pass.fx.update(w);
       audio.update(w);
-      if (w.level > 2)
-        for (const event of w.events) effects.push({ at: w.tick, event });
-      effects = effects.filter(
-        (e) => w.tick - e.at < (e.event.kind === "phase" ? 85 : 30),
-      );
       if (["over", "lost", "clear"].includes(w.phase)) results(w);
     });
-    paint(w, alpha, effects);
+    pass.draw(ctx, w, alpha);
     hud(w);
   }
   requestAnimationFrame(frame);
