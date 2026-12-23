@@ -52,12 +52,14 @@ try {
         seconds = 0,
         empty = 0,
         fightTicks = 0,
+        thirdEscort = 0,
         breaches = 0;
       for (let seed = firstSeed; seed < firstSeed + count; seed++) {
         const w = start(config("Normal", seed));
         while (w.phase === "approach" || w.phase === "alarm") step(w, pilot(w));
         if (w.phase !== "fight") continue;
         arrival++;
+        let escorts = 0;
         const first = w.tick,
           before = w.stats.breaches;
         while (w.phase === "fight" && w.tick - first < 60 * 180) {
@@ -73,9 +75,12 @@ try {
               !target.guarded &&
               Math.abs(target.x - w.player.x) < 32;
           }
+          const due = w.plans.some((plan) => plan.due === w.time + 1);
           step(w, intent);
+          if (due) escorts++;
         }
         breaches += w.stats.breaches - before;
+        if (escorts >= 3) thirdEscort++;
         if (w.phase === "reward") {
           wins++;
           seconds += (w.tick - first) / 60;
@@ -84,6 +89,7 @@ try {
       console.log({
         trial,
         reserve,
+        thirdEscort,
         firstSeed,
         count,
         arrival,

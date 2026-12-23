@@ -2,6 +2,8 @@
 
 ## Current position
 
+**Level I review in progress.** [North Pass](remaster/LEVEL_I_REVIEW.md) implements the [owner handoff](LEVEL_I_DESIGN.md) on the review branch. Next, play the approach and the Pursuer, try keeping one shell for escorts and check the transition into II. Obtain player feedback before changing later encounters.
+
 [Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 root game and legacy branch are intact. The gate table lists the evidence still needed for sign-off. Automated complete runs exist on every preset, including survival entry and terminal loss. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
 
 ## Dependency order

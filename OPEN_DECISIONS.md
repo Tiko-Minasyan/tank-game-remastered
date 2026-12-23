@@ -1,6 +1,12 @@
 # Owner review and decision log
 
-**Updated 2026-12-22, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
+**Updated 2026-12-23, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
+
+## North Pass review
+
+[Level I design](LEVEL_I_DESIGN.md) is the latest owner direction for this stage. [The playtest](remaster/LEVEL_I_REVIEW.md) records the provisional 480 px ordinary spawn distance, rusher timing, triangle geometry, 800 ms continuous reload and 0.5 hit / 0.15 per second base repair. The five-second skippable rail transfer uses the same reward and checkpoint on both paths. A player still needs to judge the cue timing, sound balance, ammo pressure, tracking behavior and art.
+
+Keep the first boss cadence until player feedback arrives. Leave the 450 ms reload after I and 300 ms after III as trials. Continuous loading, the upgraded carriage, HUD and audio extend beyond I. Review the following encounters in order before changing their timing, roster or rewards.
 
 ## Approved / delegated choices
 
@@ -43,5 +49,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-22 | 60 updates/s reference and seed 1 | Requested baseline and verified complete early-game trace; intended original refresh rate unconfirmed |
 | 2026-12-22 | Preserve shock-to-fuel recovery, original laser escape, acknowledge incomplete stages III and IV; original assets optional | Owner clarification |
 | 2026-12-22 | Four boss concepts, progression, armor, formations, modulated difficulty, and endless Level V approved; authorize implementation | Owner design discussion and explicit handoff request; [full specification](CAMPAIGN_SPEC.md) |
+| 2026-12-23 | Implement the [first level review](remaster/LEVEL_I_REVIEW.md) separately from main. Keep later reviews open. | Owner handoff and seeded trials |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
