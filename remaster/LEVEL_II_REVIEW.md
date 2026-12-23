@@ -1,6 +1,6 @@
 # Level II review · Power Station
 
-The December 23, 2026 build uses rules ID `twin-coils-1`. It implements [the Level II handoff](../LEVEL_II_DESIGN.md). The [North Pass report](LEVEL_I_REVIEW.md) records the previous build. Owner playtesting of the new timings is pending. Leave III–V encounter designs alone until that review.
+The December 23, 2026 build used rules ID `twin-coils-1`. It implemented [the Level II handoff](../LEVEL_II_DESIGN.md). This report is historical. The owner found the first two approaches too easy. See the [Pressure follow-up](PLAYTEST_II_REVIEW.md) for current timings, visuals and test results.
 
 ![Twin Coils discharging across the defense line](review/twin-coils.jpg)
 

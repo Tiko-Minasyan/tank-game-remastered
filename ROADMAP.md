@@ -2,9 +2,9 @@
 
 ## Current position
 
-**Level II review in progress.** North Pass was approved. [Twin Coils](remaster/LEVEL_II_REVIEW.md) implements the [new handoff](LEVEL_II_DESIGN.md) including stronger Pursuer enrage, full-width ground, constant repair, shield progression and mobile controls. Wait for the owner to review II before starting the next encounter pass.
+**Pressure awaits human review.** [I–II follow-up](remaster/PLAYTEST_II_REVIEW.md) doubles ordinary frequency, increases wave sizes and sniper weight, and shares the reviewed units and cues across the campaign. Compare the standard field with the optional 12% expansion. Resolve pressure and phone readability before further encounter design.
 
-[Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 game in `original/` and legacy branch are intact. The gate table lists the evidence still needed for sign-off. Automated complete runs exist on every preset, including survival entry and terminal loss. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
+[Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 game in `original/` and legacy branch are intact. The gate table lists the evidence still needed for sign-off. The old Easy 2 fixture still clears and enters Survival. The other three historical fixtures lose on this build. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
 
 ## Dependency order
 

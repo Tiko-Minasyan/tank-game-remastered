@@ -2,7 +2,11 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Level II review · Twin Coils** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
+**Levels I and II · Pressure playtest** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
+
+[Review and field comparison](remaster/PLAYTEST_II_REVIEW.md) · Start on Normal with the standard 1350 × 600 field. Add `?seed=5` to the game URL for a repeatable run, then `?seed=5&field=wide` for the optional 1512 × 672 trial. The modes keep separate scores.
+
+![Power Station with tracked gunners and a charging sniper](remaster/review/pressure.jpg)
 
 Play four stages through the modular Juggernaut and keep your victory when you enter bossless Level V. **Practice** jumps straight to any boss or Survival with the appropriate upgrades. Try the Sweeper’s moving opening or disable the Juggernaut’s engines before going for the core. Combat difficulty and retry rules are independent.
 
@@ -10,7 +14,7 @@ Move with ← → or A/D, fire with Space, boost with Shift after I and launch a
 
 [Build, test and playtest notes](remaster/README.md) · [Campaign specification](CAMPAIGN_SPEC.md) · [Developer handoff](AGENTS.md)
 
-[Level II design](LEVEL_II_DESIGN.md) · [Power Station controls, timings and review](remaster/LEVEL_II_REVIEW.md)
+[Level II design](LEVEL_II_DESIGN.md) · [Previous Twin Coils baseline](remaster/LEVEL_II_REVIEW.md)
 
 **Practice → II / Power Station + boss** starts the whole second level. Choose **II Electromagnet · Twin Coils** for just the fight. Watch the coils charge and the two rail markers fill inward. Shock costs hull but refills boost.
 
@@ -65,4 +69,4 @@ From the repository root, run `node research/tools/check.cjs` for the original n
 
 The remaster preserves original commit [69b1adf](https://github.com/Tiko-Minasyan/tank-game-remastered/commit/69b1adf35ce6969272bd10e119ecc8286c032762) on [legacy-2022](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022). A one-time [import job](https://github.com/Tiko-Minasyan/tank-game-remastered/actions/runs/50910592808) merged that history into the new repository and was removed. The resulting baseline tree was `394bf6567244e0f5ce44a891dbe681a462a90a4d`. The [original repository](https://github.com/Tiko-Minasyan/tank-game) remains separate.
 
-No human usability trial, hardware refresh-rate test, audio listening pass or release clearance has been completed. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.
+The owner tested the previous build. Human review of Pressure, hardware refresh-rate tests, audio listening and release clearance remain open. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.

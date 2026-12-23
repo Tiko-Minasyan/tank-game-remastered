@@ -1,10 +1,10 @@
 # Owner review and decision log
 
-**Updated 2026-12-23, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
+**Updated 2026-12-24, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Level II review
+## Levels I and II after the first Twin Coils playtest
 
-[The latest handoff](LEVEL_II_DESIGN.md) supersedes earlier tuning. [Twin Coils](remaster/LEVEL_II_REVIEW.md) is ready for owner review. Check the 600 ms loader, sniper sight and reaction window, stronger Pursuer enrage, pull visibility, 60-point shield and two-thumb controls. The new practice option includes the approach. Wait for owner feedback before changing III–V. Avoid large bot studies unless requested.
+The owner found [Twin Coils](remaster/LEVEL_II_REVIEW.md) too easy. [Pressure](remaster/PLAYTEST_II_REVIEW.md) implements [the follow-up](PLAYTEST_II_FOLLOWUP.md). Decide whether the new target count makes each shell matter, whether concurrent sniper locks leave fair choices, and whether to keep the default field or the 12% expansion. Compare the same seed in Power Station practice on desktop and phone. Defer the new III roster, reload interval and Sweeper attacks pending human feedback.
 
 ## Approved / delegated choices
 
