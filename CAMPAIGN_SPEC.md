@@ -2,7 +2,7 @@
 
 **Owner-approved design, 2026-12-22 (Yerevan).** This is the current creative source of truth for the remaster. It consolidates the separate design discussion and supersedes earlier gameplay proposals where they conflict. The original 2022 game remains preserved unchanged; measured legacy behavior is documented in [GAME_DESIGN.md](GAME_DESIGN.md), [BALANCING_ANALYSIS.md](BALANCING_ANALYSIS.md), and [BOSSES.md](BOSSES.md). Only the first two original levels were finished. These are implementation requirements, not claims that the remaster is already implemented.
 
-**Latest review, 2026-12-24:** the owner has playtested Twin Coils and found the game too easy. The next task is [PLAYTEST_II_FOLLOWUP.md](PLAYTEST_II_FOLLOWUP.md), which supersedes earlier density, composition, formation and presentation trial values: roughly double approach spawn frequency, larger waves, recurring snipers, shared family inheritance fixes and a separate playable-field expansion trial. [LEVEL_I_DESIGN.md](LEVEL_I_DESIGN.md) and [LEVEL_II_DESIGN.md](LEVEL_II_DESIGN.md) remain authoritative for the previously settled encounter concepts, recovery and shield/reward rules. Correct the I–II foundation before the authored Level III rework.
+**Latest owner review, 2026-12-24:** the Pressure doubling overshot the ammunition budget. [PLAYABILITY_PASS.md](PLAYABILITY_PASS.md) is the immediate corrective task (65-tick trial spawn interval on I–II, accepted 1512 × 672 wide field, slightly faster sniper shot, slower consistent hull recovery and presentation/lifecycle fixes). After human playtest, follow [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md), the approved Level III roster and Sweeper redesign. Shield bearer debuts in IV, not III. These newer handoffs take precedence over [PLAYTEST_II_FOLLOWUP.md](PLAYTEST_II_FOLLOWUP.md), [LEVEL_I_DESIGN.md](LEVEL_I_DESIGN.md) and [LEVEL_II_DESIGN.md](LEVEL_II_DESIGN.md) on changed points; preserve their underlying encounter concepts and reward rules. Work in separate passes, not all at once.
 
 **Status language:** Requirements below are settled concepts; a "first test" or "provisional" value is a starting point, not a balance commitment. The owner granted discretion over detailed design and vetoes to protect playability. Do not reopen the four boss concepts, order, or basic reward progression based on old research notes. Revisit only with actual playtest evidence and record any changes in [OPEN_DECISIONS.md](OPEN_DECISIONS.md).
 
@@ -11,7 +11,7 @@
 - The player defends a stationary base/defensive position behind the battle line; one shared hull/integrity pool represents the defense. After each boss salvage technology and visibly redeploy to the next position. Keep horizontal-only player movement along the bottom defense line, upward shooting, interception of enemies threatening the whole line, finite shell magazine, per-shell reload and tactical choices about when to shoot, reposition, spend boost or absorb damage. This is *not* a generic bullet hell. Enemy breaches and overlaps should matter even when the player is attacking a boss.
 - Preserve strong challenge, timing anticipation, learned attack patterns, accurate play rewarding recovery, and the intentionally helpful conversion of shock damage into boost fuel in Boss II. Maintain clear, truthful damage boundaries and audiovisual cues. A recoverable unavoidable hit can be an intentional tradeoff; avoid forced death from ordinary campaign random overlaps. Shield becomes a renewable resource to strategically spend.
 - Four complete approaches and boss fights in fixed order. On defeating IV, mark campaign success, award the final survival upgrade, then advance explicitly into bossless Level V endless survival (not the legacy undefined stage-five bug). Further authored bosses, rewards, campaigns and other modes are deferred until the four-boss game is actually playable and enjoyable.
-- Baseline for first migration: original 1350 x 600 logical field at fixed 60 Hz simulation, 200 starting HP, zero shield, ten-shell magazine, 800 ms continuous per-shell reload (approved North Pass reference) and original recoil/breach rules, subject to tuning; preserve North Pass slow hull recovery rates throughout the campaign (base 0.5 HP/hit and 0.15 HP/s passive, current difficulty modifiers). On boss defeat restore 30% of maximum hull once, capped. Preserve legacy separately. Fix projectile-slot reuse, fuel under/overflow, clock dependence, boss-transition/death defects, and runtime lifecycle bugs; don't reproduce bugs as Classic mechanics.
+- Current field approved after comparison: 1512 x 672 logical world at fixed 60 Hz simulation (previous 1350 x 600 baseline retained only for comparison), 200 starting HP, zero shield, ten-shell magazine, 800 ms continuous per-shell reload (approved North Pass reference) and original recoil/breach rules, subject to tuning; use the same slow hull recovery rules throughout the campaign (new trial base 0.2 HP/hit and 0.05 HP/s passive, current difficulty modifiers). On boss defeat restore 30% of maximum hull once, capped. Preserve legacy separately. Fix projectile-slot reuse, fuel under/overflow, clock dependence, boss-transition/death defects, and runtime lifecycle bugs; don't reproduce bugs as Classic mechanics.
 
 | Reached by defeating | Player capability | Starting balance proposal |
 |---|---|---|
@@ -42,9 +42,9 @@ Preserve the original families; plan the full set of new behaviors, phasing them
 | II | Strafing gunner | Descends to firing band, then patrols side to side and fires; armor variants |
 | II | Sniper | Near top edge; long independently rotating cannon, late aim lock and fast visible nonhoming shot. At long distance boost dodge is possible; close range favors killing first |
 | III | Armed runner | Descends while shooting; preserve original armed runner |
-| III | Shield bearer | Periodically front-protected/invulnerable; cue vulnerability windows, not permanent invulnerability |
-| III | Area bomber / rocket launcher | Marks rail impact zone before fast rocket strike; patrol or stop at firing band |
-| III | Drainer | Fires a sustained EM ray with nonstacking mobility/fuel interference; follows player within a bounded engagement band (tune pursuit/range) |
+| III | Area bomber / rocket launcher | High firing band near top; shoots from visible mounted tubes at pre-marked locked rail areas; more common than armed runners |
+| III | Drainer | Two base hits (one baseline plate), range-limited nonstacking EM slowdown + boost recovery block, follows player in bounded engagement band |
+| IV | Shield bearer | Periodically front-protected/invulnerable; cue vulnerability windows, not permanent invulnerability |
 | IV | Splitter | On destruction splits into two smaller, interceptable runners; controlled spawn positions/timing |
 | IV | Support drone | Protects/heavily assists nearby enemies; follows a local squad rather than chasing player across the entire rail, never creates mutual indefinite invulnerability |
 
@@ -84,7 +84,7 @@ Prior waves contained only original bombers in triangles; evolve into authored, 
 | Column | Heavily armored sequential units, high ammo demand |
 | Pincer | Fast attackers from both sides |
 | Protected squad | Support drone plus bombers; no mutually invulnerable support loop |
-| Assault squad | Shield bearer plus snipers/armed units |
+| Assault squad | Armed runners/snipers or launchers in III; shield bearer variants only from IV |
 | Mixed swarm | Splitters, bombers, armed runners |
 
 Use clear pre-spawn marker(s) and warning sound; actual footprint agrees with warning. Weight sets by stage, difficulty, phase and pressure budget; use family-specific squad behavior rather than indiscriminate random mixing. Phase-specific escorts can upgrade in armor/type/count or cadence as bosses enrage. Balance finite ammo demand through spawn cadence and composition; do not hard-cap ordinary active gunners or snipers in Level II. Use authored constraints for complex later boss modules and encounters where necessary. A dangerous campaign pattern may cost health/shield, not demand a physically impossible sequence of kills to survive.
@@ -103,6 +103,8 @@ Keep the completed tracking boss: fast, predictable single shell, periodic accel
 
 ### II — Electromagnet / Twin Coils (position)
 
+[Pass A](PLAYABILITY_PASS.md) trials ~25% shorter escort spawn delay and occasional paired reinforcements during the enrage. Preserve the core pull/discharge and shock-to-fuel mechanic.
+
 Keep original patrol, partially homing eight-projectile electrical volley, armored strafe-gunner escorts, pull then damaging electrical field. **Shock increases fuel while damaging the player, intentionally**; clamp to tank capacity and allow boost-assisted escape. Telegraph actual field bounds, pull direction, charge/lock/discharge with coherent graphics and cues. Preserve recoverable mistakes and runway choice.
 - 100–30%: established existing pattern.
 - At 30%: modestly faster volleys and special recovery; stronger escorts (e.g. upgraded gunner armor, controlled recruitment). Do not erase the intended fuel-to-escape interaction.
@@ -110,16 +112,15 @@ Keep original patrol, partially homing eight-projectile electrical volley, armor
 
 ### III — Sweeper (planning, terrain and timing)
 
-Keep third in this order; make it sufficiently challenging through real collision, active terrain and multiple phases rather than inflated HP. The unfinished legacy beam was visual only: implement damaging sweep with temporally safe moving opening. The interruption is when the previous beam segments actually clear the player's line; don't confuse muzzle-off time with safe crossing. Clearly indicate actual gap at bottom and warn return direction. Try faster sweeps (legacy 60 px/s first pass, 90–120 test later) and return pacing, avoid long inactive waiting. Include original conventional pulse barrage and escorts; tune pulse damage and ammunition pressure.
+Use [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md) for the now-approved detailed rework after Pass A. Regular attacks are real, frequent low-contact-damage laser pulses rather than rectangular blocks. A convincing sweep with a genuine crossing opportunity moves much faster (180–240 logical px/s initial trial). Persistent slow traps have visible energy sources and ~50% wider actual ground coverage initially. Circular rings expand from the boss center with a moving angular gap and actual reachable crossings on the horizontal defense rail; regular boss attacks are suspended throughout a ring barrage.
 
-| HP phase | New behavior |
+| HP phase | Behavior |
 |---|---|
-| 100–70% | Conventional pulses plus basic moving sweep with escape gap; no persistent slow trap requirement yet |
-| 70–30% (enrage I) | Unlock new attacks including curved/arced laser waves and **one** simultaneous persistent ground slow trap; strengthen escorts |
-| 30–0% (enrage II) | Up to **two** simultaneous slow traps, multiple waves / faster returning or reversed sweeps, stronger enrage escorts; carefully control combinations and actual crossing route |
+| 100–70% | Laser pulses, faster basic sweep |
+| 70–30% (enrage I) | Two successive circular waves (trial), up to one slowing trap, upgraded escorts |
+| 30–0% (enrage II) | Three successive waves (trial), up to two slowing traps, stronger escorts and more aggressive special timing |
 
-Persistent laser/energy zones substantially slow the player's travel while occupying them, making poor positioning sometimes cost unavoidable damage. Boost may partially help, test severity (initial 70–80% slow concept, not a fixed value), duration and boundary. Curved/arced waves should have moving escape openings, potentially multiple successive waves during rage, and meaningful safe windows along the one-dimensional defense line. Show hit geometry rather than imply the player can move vertically. Keep one/multiple trap state deterministic and visible. Prefer clear situational sacrifices over scripted mandatory lethal combinations.
-- Reward: explosive heavy shell special, faster reload (interval deferred to Level III review) and expanded shield capacity (60% max hull); no recovery-rate increases.
+New families for III: armed runners, more frequent high-band rocket launchers, two-hit nonstacking drainers. Shield bearers are deferred to IV. Reward: explosive heavy shell special, faster reload (exact post-III interval deferred to IV review), expanded shield capacity to 60% maximum hull, and normal 30% hull clear repair. No recovery-rate increase. Physically salvage and install hardware; visually redeploy to another base.
 
 ### IV — Juggernaut (modular descending fortress)
 
