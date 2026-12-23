@@ -1,4 +1,4 @@
-"""Capture the unmodified portable game at 30 fps using the Normal keyboard trace.
+"""Capture the unmodified portable game at 30 fps using the Easy seed 2 keyboard trace.
 Usage after build: python test/record-level-i.py output.mp4 [chromium-path] [--coils]
 Append --coils for a short Level II highlight reel from the same campaign.
 Requires Playwright, ffmpeg with libx264 and Chromium.

@@ -677,7 +677,10 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
-if (wide) el("build").textContent = "PRESSURE / WIDE +12%";
+if (wide) {
+  el("build").textContent = "PRESSURE / WIDE +12%";
+  document.querySelector(".sub")!.textContent = "REMASTERED · WIDE";
+}
 readBest();
 pass
   .ready()

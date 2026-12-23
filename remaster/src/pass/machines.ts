@@ -94,8 +94,8 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
         c,
         X,
         Y,
-        X + Math.sin(x * 0.18) * 5,
-        Y + Math.cos(x * 0.18) * 5,
+        X + Math.sin(-x / 9) * 5,
+        Y + Math.cos(-x / 9) * 5,
         "#15191f",
         3,
       );
@@ -420,7 +420,7 @@ export function pursuer(
     c.beginPath();
     c.rect(-66, -8, 132, 16);
     c.clip();
-    for (let xx = -78 + (x % 10); xx <= 70; xx += 10) {
+    for (let xx = -78 + (((-x % 10) + 10) % 10); xx <= 70; xx += 10) {
       line(c, xx, -8, xx, 8, "#0b0c11bb", 2.8);
       line(c, xx + 2, -7, xx + 2, 7, "#b4b8bc95", 1.5);
     }

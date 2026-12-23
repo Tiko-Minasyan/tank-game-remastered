@@ -252,7 +252,12 @@ export function coils(
           line(c, s * 27, 37 + i * 6, s * 49, 31 + i * 6, "#ff401a", 3);
         lamp(c, s * 51, 37, 4 + Math.sin(t * 0.23), "#ff3212");
       }
-      const firing = b?.burst && s === (b.shotIndex % 2 ? 1 : -1);
+      // shotIndex has already advanced when this frame is drawn.
+      const firing =
+        b &&
+        b.shotIndex > 0 &&
+        b.nextShot - b.age > 2 &&
+        s === (b.shotIndex % 2 ? -1 : 1);
       lamp(c, X, 168, firing || field ? 8 : 3, "#38dbff");
     }
     if (b?.flash) glow(c, 0, 110, 101, "#ffdda694");

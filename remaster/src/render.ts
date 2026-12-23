@@ -1,9 +1,8 @@
-import { beamArrival, beamEnd } from "./hazards.ts";
 import { plating } from "./pass/units.ts";
 import {
   disk,
   glow,
-  hull,
+  sweeperHull,
   label,
   line,
   plate,
@@ -14,7 +13,7 @@ import {
 import type { C } from "./art.ts";
 import { CENTER, RAIL, HEIGHT, clamp, stages, WIDTH } from "./model.ts";
 import type { World, Boss, Fortress, Enemy } from "./model.ts";
-import { arcCenter, draining } from "./hazards.ts";
+import { arcCenter, draining, beamArrival, beamEnd } from "./hazards.ts";
 
 function tag(c: C, s: string, x: number, y: number, color = "#ffd372", n = 15) {
   const width = n * 0.62 * s.length + 16;
@@ -92,7 +91,7 @@ export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
   c.save();
   c.translate(x, y + e.h / 2);
   c.scale(e.w / 70, e.h / 70);
-  vehicle(c, e.family, e.age, e.family === "launcher" ? x : y);
+  vehicle(c, e.family, e.age, x, y);
   plating(c, e.hp - 1);
   if (e.flash) disk(c, 0, 0, 30, "#ffeacd99");
   c.restore();
@@ -292,7 +291,7 @@ function renderBoss(c: C, w: World, b: Boss) {
   shadow(c, b.x, 106, 148);
   c.save();
   c.translate(b.x, b.y);
-  hull(c, b.stage, w.tick, 0);
+  sweeperHull(c, b.x);
   if (b.flash) glow(c, 0, 96, 80, "#fff0b988");
   c.restore();
 }

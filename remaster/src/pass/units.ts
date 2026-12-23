@@ -63,7 +63,7 @@ export function plating(c: C, layers: number) {
 
 // Twin exposed tread belts. The chassis descends, pivots onto the
 // firing line and reverses in gear. Its turret has its own world bearing.
-function gunner(c: C, x: number, y: number) {
+function gunner(c: C, x: number, y: number, layers: number) {
   c.save();
   const turn = ease((y - 165) / 39);
   c.rotate(-Math.PI * 0.5 * turn);
@@ -106,6 +106,7 @@ function gunner(c: C, x: number, y: number) {
   plate(c, -11, -31, 22, 12, "#362727", 3);
   for (let j = -7; j <= 7; j += 4) rect(c, j, -29, 2, 7, "#897464");
   disk(c, 0, 0, 21, "#5d5148", "#131719", 2);
+  plating(c, layers);
   c.restore();
 }
 
@@ -157,11 +158,13 @@ export function reviewedUnit(
     sprite(c, a.units, 5, 0, 4, 70, 78);
     c.restore();
     rect(c, -6, 5, 12, 21, "#17222b");
+    plating(c, e.hp - 1);
   } else {
-    gunner(c, x, y);
+    // Twin Coils deploys physically plated gunners. Later drone and bay
+    // wards are force fields outside the vehicle's normal armor.
+    gunner(c, x, y, e.hp - 1 + (w.level === 2 ? e.ward : 0));
   }
-  plating(c, e.hp - 1);
-  if (e.ward) disk(c, 0, 0, 40, "#6bdeff24", "#7ffaff", 3);
+  if (e.ward && w.level !== 2) disk(c, 0, 0, 40, "#6bdeff24", "#7ffaff", 3);
   c.rotate(-Math.atan2(shot.ux, shot.uy));
   // At release the barrel tip coincides with the projectile center. The
   // barrel kicks back inside the fixed trunnion, then rides forward.

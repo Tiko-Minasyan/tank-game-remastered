@@ -1,4 +1,4 @@
-import { CENTER, RAIL, WIDTH, HEIGHT } from "./model.ts";
+import { clamp, CENTER, RAIL, WIDTH, HEIGHT } from "./model.ts";
 import type { Family } from "./model.ts";
 
 export type C = CanvasRenderingContext2D;
@@ -139,7 +139,7 @@ function tracks(
   offset: number,
 ) {
   plate(c, x, y, width, height, "#10181b", 4);
-  for (let k = 3 + (offset % 6); k < height - 1; k += 6) {
+  for (let k = 1 + (((-offset % 6) + 6) % 6); k < height - 1; k += 6) {
     rect(c, x + 1, y + k, width - 2, 4, "#394045");
     rect(c, x + 1, y + k, width - 2, 1, "#879090");
     rect(c, x + 4, y + k, width - 8, 4, "#22292b");
@@ -153,31 +153,11 @@ function tube(c: C, x: number, y: number, w: number, h: number, color: string) {
   rect(c, x - w / 2 - 2, y + h - 6, w + 4, 6, "#19252b");
   rect(c, x - w / 2 - 1, y + h - 6, w + 2, 2, "#839196");
 }
-export function vehicle(
-  c: C,
-  f: Family | "player",
-  t: number,
-  distance: number,
-  recoil = 0,
-) {
-  const hero = f === "player",
-    turret = ["gunner", "armed", "sniper"].includes(f);
-  const accent = hero
-    ? "#ffb449"
-    : f === "drainer"
-      ? "#e597ff"
-      : f === "sprinter"
-        ? "#ffdc66"
-        : "#ff5135";
-  const steel = hero
-    ? "#2d8087"
-    : f === "guard"
-      ? "#606982"
-      : f === "drainer"
-        ? "#704474"
-        : f === "gunner"
-          ? "#99413c"
-          : "#b53e2c";
+// Only families without a reviewed sprite use this placeholder chassis.
+export function vehicle(c: C, f: Family, t: number, x: number, y: number) {
+  const accent = f === "drainer" ? "#e597ff" : "#ff5135";
+  const steel =
+    f === "guard" ? "#606982" : f === "drainer" ? "#704474" : "#b53e2c";
   if (f === "drone") {
     for (const i of [-1, 1])
       for (const j of [-1, 1]) {
@@ -198,32 +178,31 @@ export function vehicle(
     rect(c, -2, -8, 5, 16, "#9ffaff");
     return;
   }
-  const narrow = f === "sprinter" || f === "sniper";
+  const mobile = f === "launcher" || f === "drainer";
+  if (mobile) {
+    const a = clamp((y - 133) / 35, 0, 1);
+    c.rotate(-Math.PI * 0.5 * a * a * (3 - 2 * a));
+  }
+  const distance = mobile && y >= 168 ? x : y;
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    tracks(c, 17, narrow ? -31 : -34, 16, narrow ? 52 : 66, distance);
+    tracks(c, 17, -34, 16, 66, distance);
     plate(c, 19, -25, 14, 41, steel, 3);
     for (let j = -21; j < -6; j += 4) line(c, 21, j, 29, j, "#101e22", 2);
     rect(c, 22, 6, 8, 6, accent);
-    if (hero) {
-      rect(c, 17, -18, 16, 6, accent);
-      rect(c, 16, 21, 16, 4, "#c6ffff");
-    }
     c.restore();
   }
   plate(c, -21, -29, 42, 56, "#253036", 7);
   plate(c, -17, -24, 34, 48, steel, 6);
   for (let i = -1; i <= 1; i++) rect(c, i * 8 - 2, -22, 4, 12, "#182024");
-  if (hero || turret) {
-    const len = f === "sniper" ? 42 : hero ? 38 : 31;
-    for (const x of f === "gunner" ? [-9, 9] : [0])
-      tube(c, x, -recoil, hero ? 10 : 7, len, hero ? "#8ebfc0" : "#859297");
+  if (f === "armed") {
+    tube(c, 0, 0, 7, 31, "#859297");
     disk(c, 0, -2, 17, "#1a252a", "#0b161c", 2);
     plate(c, -15, -18, 30, 30, steel, 7);
     disk(c, -3, -5, 8, "#3d5258", "#b1b6a6", 1.5);
     rect(c, 8, -14, 4, 22, accent);
-    rect(c, -7, 6, 13, 4, hero ? "#bdfcfa" : accent);
+    rect(c, -7, 6, 13, 4, accent);
   } else if (f === "drainer") {
     for (let i = 0; i < 3; i++)
       disk(c, 0, i * 10 - 11, 8, "#340e54", "#e192ff", 2.5);
@@ -240,26 +219,6 @@ export function vehicle(
   } else {
     for (const k of [-12, 0, 12]) plate(c, k - 5, -13, 10, 26, accent, 3);
     for (const k of [-8, 6]) rect(c, -17, k, 34, 4, "#41292c");
-    if (narrow)
-      for (const dy of [0, 9])
-        polygon(
-          c,
-          [
-            -16,
-            10 + dy,
-            0,
-            19 + dy,
-            16,
-            10 + dy,
-            16,
-            17 + dy,
-            0,
-            26 + dy,
-            -16,
-            17 + dy,
-          ],
-          "#ffe495",
-        );
   }
   if (f === "guard")
     polygon(
@@ -270,57 +229,27 @@ export function vehicle(
       3,
     );
 }
-export function hull(c: C, stage: number, t: number, wind: number) {
-  const steel = stage === 1 ? "#b44431" : stage === 2 ? "#415381" : "#803749";
-  for (const side of [-1, 1]) {
+export function sweeperHull(c: C, x: number) {
+  const steel = "#803749";
+  for (const y of [21, 139]) {
     c.save();
-    c.scale(side, 1);
-    tracks(c, 42, 5, 30, 170, t);
-    plate(c, 39, 18, 31, 130, steel, 9);
-    for (let y = 32; y < 83; y += 9) rect(c, 44, y, 20, 5, "#14191f");
-    rect(c, 41, 112, 27, 10, "#efae48");
+    c.translate(0, y);
+    c.rotate(-Math.PI / 2);
+    tracks(c, -14, -72, 28, 144, x);
     c.restore();
   }
   plate(c, -52, 0, 104, 157, "#242e35", 14);
   plate(c, -45, 12, 90, 117, steel, 16);
-  if (stage === 2) {
-    for (const x of [-31, 31]) {
-      tube(c, x, 92, 30, 102, "#629cae");
-      for (let i = 0; i < 5; i++)
-        plate(
-          c,
-          x - 20,
-          111 + i * 13,
-          40,
-          10,
-          i % 2 ? "#bceeff" : "#41c7e8",
-          3,
-        );
-      disk(c, x, 75, 29, "#22314e", "#101922", 5);
-      disk(c, x, 75, 21, "#4598c6", "#8eefff", 4);
-      glow(c, x, 75, 40, "#98eaffaa");
-      disk(c, x, 75, 9, "#d1fbff");
-    }
-  } else if (stage === 3) {
-    polygon(
-      c,
-      [-57, 42, 0, 76, 57, 42, 49, 144, 0, 197, -49, 144],
-      "#ae3e51",
-      "#2c162d",
-      4,
-    );
-    polygon(c, [-28, 82, 0, 109, 28, 82, 0, 176], "#210f28", "#ffb3b6", 3);
-    rect(c, -6, 122, 12, 62, "#ff5c93");
-    glow(c, 0, 161, 38, "#ff496d");
-  } else {
-    tube(c, 0, 86, 28, 111 - wind * 12, "#938984");
-    disk(c, 0, 76, 48, "#232933", "#0e1518", 4);
-    plate(c, -39, 29, 78, 94, "#a33528", 18);
-    rect(c, -33, 78, 66, 9, "#fc803a");
-    disk(c, 0, 58, 19, "#3a3430", "#cb8163", 2);
-    plate(c, -22, 98, 44, 39, "#7a2924");
-    if (wind > 0) glow(c, 0, 190, 44 * wind, "#ffab3c");
-  }
+  polygon(
+    c,
+    [-57, 42, 0, 76, 57, 42, 49, 144, 0, 197, -49, 144],
+    "#ae3e51",
+    "#2c162d",
+    4,
+  );
+  polygon(c, [-28, 82, 0, 109, 28, 82, 0, 176], "#210f28", "#ffb3b6", 3);
+  rect(c, -6, 122, 12, 62, "#ff5c93");
+  glow(c, 0, 161, 38, "#ff496d");
 }
 
 // Static, seeded surface. No gameplay stream or frame rate affects scenery.
