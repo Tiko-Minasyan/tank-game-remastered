@@ -2,7 +2,7 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Level I review · North Pass** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/review/level-i.zip), extract it and open **remaster/index.html** in a browser. It runs offline. The root page still runs the 2022 original.
+**Level I review · North Pass** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **remaster/index.html** in a browser. It runs offline. The root page still runs the 2022 original.
 
 Play four stages through the modular Juggernaut and keep your victory when you enter bossless Level V. **Practice** jumps straight to any boss or Survival with the appropriate upgrades. Try the Sweeper’s moving opening or disable the Juggernaut’s engines before going for the core. Combat difficulty and retry rules are independent.
 

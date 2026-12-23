@@ -49,6 +49,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-22 | 60 updates/s reference and seed 1 | Requested baseline and verified complete early-game trace; intended original refresh rate unconfirmed |
 | 2026-12-22 | Preserve shock-to-fuel recovery, original laser escape, acknowledge incomplete stages III and IV; original assets optional | Owner clarification |
 | 2026-12-22 | Four boss concepts, progression, armor, formations, modulated difficulty, and endless Level V approved; authorize implementation | Owner design discussion and explicit handoff request; [full specification](CAMPAIGN_SPEC.md) |
-| 2026-12-23 | Implement the [first level review](remaster/LEVEL_I_REVIEW.md) separately from main. Keep later reviews open. | Owner handoff and seeded trials |
+| 2026-12-23 | Merge the [first level review](remaster/LEVEL_I_REVIEW.md) into `main`. Keep later reviews open. | Owner requested merge after the Level I handoff and seeded trials |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
