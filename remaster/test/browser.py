@@ -34,6 +34,7 @@ with sync_playwright() as pw:
         window.anchor=()=>{origin=frame;base=ms;render(ms)};
     """)
     page.goto((root/"dist/Tank-Game-Remastered.html").as_uri()+"?seed="+str(run["seed"]))
+    page.wait_for_selector("#start:enabled")
     page.evaluate("document.fonts.ready")
     page.evaluate("events=>{window.recording=events}",run["events"])
     page.evaluate("document.querySelector('#sound').click();document.querySelector('#start').click();anchor()")

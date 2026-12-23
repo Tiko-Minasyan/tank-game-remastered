@@ -1,0 +1,107 @@
+import { Effects, layer, noise } from "./effects.ts";
+import type { World, Box } from "../model.ts";
+import { clamp } from "../model.ts";
+import { departureTime, ease } from "../game.ts";
+import { waveLead } from "../enemies.ts";
+import { glow, rect, line, polygon } from "../art.ts";
+import type { C } from "../art.ts";
+import { rail, railgun, round, pursuer, raider, lamp } from "./machines.ts";
+import type { Assets } from "./machines.ts";
+
+const get = (id: string) => document.getElementById(id) as HTMLImageElement;
+export class Pass {
+  assets: Assets = {
+    bridge: get("bridge"),
+    units: get("units"),
+    pursuer: get("pursuer"),
+    station: get("station"),
+  };
+  fx = new Effects();
+  bridge = layer(1350, 600);
+  station = layer(1350, 600);
+  async ready() {
+    await Promise.all(Object.values(this.assets).map((a) => a.decode()));
+    for (const key of ["bridge", "station"] as const) {
+      const c = this[key];
+      c.drawImage(this.assets[key], 0, 0, 1350, 600);
+      const shade = c.createLinearGradient(0, 0, 0, 532);
+      shade.addColorStop(0, "#07142465");
+      shade.addColorStop(0.45, "#243c5311");
+      shade.addColorStop(1, "#132b4142");
+      c.fillStyle = shade;
+      c.fillRect(0, 0, 1350, 540);
+      rail(c);
+    }
+  }
+  draw(c: C, w: World, alpha: number) {
+    const X = (b: Box) => b.px + (b.x - b.px) * alpha,
+      Y = (b: Box) => b.py + (b.y - b.py) * alpha;
+    const age = departureTime(w),
+      t = w.tick,
+      scroll = 1350 * ease((age - 182 + alpha) / 110),
+      s = this.fx.shake;
+    c.save();
+    rect(c, 0, 0, 1350, 600, "#152333");
+    c.translate((noise(t) - 0.5) * s, (noise(t + 100) - 0.5) * s);
+    c.drawImage(this.bridge.canvas, -scroll, 0);
+    c.drawImage(this.fx.ground.canvas, -scroll, 0);
+    if (scroll) {
+      c.drawImage(this.station.canvas, 1350 - scroll, 0);
+      // A nearby bridge girder crosses faster than the ground during departure.
+      const x = 1480 - scroll * 1.21;
+      rect(c, x - 36, 0, 77, 510, "#01080f55");
+      rect(c, x - 32, 0, 56, 510, "#1c252a");
+      for (let y = 0; y < 514; y += 62) {
+        line(c, x - 28, y, x + 22, y + 62, "#596065", 9);
+        line(c, x + 22, y, x - 28, y + 62, "#424e56", 8);
+        lamp(c, x - 27, y, 3, "#ff9121");
+      }
+    }
+    if (w.phase === "alarm" || w.boss || w.departure)
+      pursuer(c, this.assets, w, alpha, this.fx.lastBoss, scroll);
+    for (const e of w.enemies) raider(c, this.assets, e, t, X(e), Y(e));
+    this.fx.draw(c, t, true);
+    if (w.departure && age >= 142 && age < 218) {
+      const k = Math.sin(((age - 142) / 76) * Math.PI);
+      glow(c, X(w.player), 550, 130 * k, "#58e7ffc9");
+    }
+    railgun(c, this.assets, w, X(w.player), alpha);
+    for (const s of w.shots) round(c, s, X(s), Y(s) + s.h / 2);
+    this.fx.draw(c, t, false);
+    for (let i = 0; i < 230 && scroll < 1350; i++) {
+      const r = noise(i + 2),
+        x =
+          ((noise(i + 0.4) * 1650 - (0.48 + r) * t + 165000) % 1650) -
+          100 -
+          scroll * (1 + r * 0.21),
+        y = ((noise(i + 10) * 710 + (0.6 + r * 1.53) * t) % 710) - 50;
+      line(c, x, y, x - 3 * r, y + 4 * r, "#f5fdff8c", r * 1.75 + 0.35);
+    }
+    if (w.player.hurt > 0 && !w.departure) {
+      const v = c.createRadialGradient(675, 300, 242, 675, 300, 750);
+      v.addColorStop(0, "#ff552000");
+      v.addColorStop(1, "#ff271578");
+      c.fillStyle = v;
+      c.fillRect(0, 0, 1350, 600);
+    }
+    // A single inward-filling marker spans the outer collision edges.
+    for (const plan of w.plans) {
+      const xs = plan.units.map((u) => u.x),
+        left = Math.min(...xs) - 35,
+        right = Math.max(...xs) + 35;
+      const f = clamp(1 - (plan.due - w.time - alpha) / waveLead(w), 0, 1);
+      const mid = (left + right) / 2,
+        fill = ((right - left) * f) / 2;
+      rect(c, left, 0, right - left, 12, "#190e0be0");
+      for (const [x, dir] of [
+        [left, 1],
+        [right, -1],
+      ]) {
+        line(c, x, 5, x + dir * fill, 5, "#ff9325", 7);
+        polygon(c, [x - 4, 0, x + dir * 15, 0, x, 22], "#ffb448", "#331904", 2);
+      }
+      glow(c, mid, 1, 32, "#ff7c1966");
+    }
+    c.restore();
+  }
+}

@@ -1,3 +1,5 @@
+import { Pass } from "./pass/pass.ts";
+import { railgun } from "./pass/machines.ts";
 import {
   disk,
   glow,
@@ -327,17 +329,10 @@ function renderBoss(c: C, w: World, b: Boss) {
     return;
   }
   shadow(c, b.x, 106, 148);
-  const wind =
-    b.stage === 1
-      ? clamp(1 - (b.fireAt - b.age) / Math.round(12 * w.rules.lead), 0, 1)
-      : 0;
   c.save();
   c.translate(b.x, b.y);
-  if (b.action === "surge")
-    for (const s of [-51, 51]) glow(c, s, 22, 87, "#ff9320cc");
-  hull(c, b.stage, w.tick, wind);
+  hull(c, b.stage, w.tick, 0);
   if (b.flash) glow(c, 0, 96, 80, "#fff0b988");
-  if (wind > 0.05) tag(c, "!", 0, 159, "#ffc14d", 21);
   c.restore();
 }
 function marks(c: C, w: World) {
@@ -445,7 +440,7 @@ function fx(c: C, e: Effect, t: number) {
     c.globalAlpha = 1;
   }
 }
-export function renderer(c: C) {
+export function renderer(c: C, pass: Pass) {
   let bg: HTMLCanvasElement | undefined,
     l = 0;
   return (
@@ -453,8 +448,9 @@ export function renderer(c: C) {
     alpha: number,
     effects: { at: number; event: Effect }[],
   ) => {
+    if (w.level === 1) return pass.draw(c, w, alpha);
     if (!bg || l !== w.level) {
-      bg = surface(w.level);
+      bg = w.level === 2 ? pass.station.canvas : surface(w.level);
       l = w.level;
     }
     const X = (b: Box) => b.px + (b.x - b.px) * alpha,
@@ -465,14 +461,7 @@ export function renderer(c: C) {
     for (const e of w.enemies) drawEnemy(c, w, e, X(e), Y(e));
     const p = w.player,
       x = X(p);
-    if (p.grace || p.shield > 0)
-      disk(c, x, 559, 43, "#37ebff14", p.grace ? "#fff" : "#63dafa", 3);
-    if (p.boosting) glow(c, x - (p.x > p.px ? 45 : -45), 562, 53, "#57d8ff");
-    c.save();
-    c.translate(x, 560);
-    c.scale(1.12, -1.12);
-    vehicle(c, "player", p.x, 0, p.recoil * 0.8);
-    c.restore();
+    railgun(c, pass.assets, w, x, alpha);
     for (const s of w.beam) {
       const y = 155 + (s.age - 1) * 15;
       rect(c, s.x - 50, y, 100, 180, "#fc0a4666");

@@ -1,54 +1,88 @@
-import type { Cue } from "./model.ts";
-// Original short oscillators. Game events are consumed once per update.
-const tones: Record<Cue, [number, number, number, OscillatorType]> = {
-  shot: [178, 47, 0.11, "triangle"],
-  load: [922, 1320, 0.045, "sine"],
-  hit: [290, 99, 0.09, "sawtooth"],
-  destroy: [130, 16, 0.31, "sawtooth"],
-  hurt: [90, 32, 0.22, "square"],
-  alarm: [440, 820, 0.35, "triangle"],
-  charge: [108, 440, 0.57, "sine"],
-  lock: [1400, 1000, 0.075, "sine"],
-  boom: [150, 24, 0.26, "triangle"],
-  reward: [360, 980, 0.64, "sine"],
-  phase: [520, 168, 0.65, "sawtooth"],
-  ready: [730, 1160, 0.22, "sine"],
-  shock: [290, 66, 0.14, "sawtooth"],
-  blast: [86, 20, 0.43, "square"],
-  break: [520, 1540, 0.12, "triangle"],
-  breach: [185, 70, 0.48, "square"],
-};
+import type { World } from "./model.ts";
+import { samples, cues, musicLevel } from "./cues.ts";
+import type { Sample } from "./cues.ts";
+
 export class Mixer {
   enabled = true;
-  ctx?: AudioContext;
+  private ctx?: AudioContext;
+  private bus?: GainNode;
+  private score?: GainNode;
+  private track?: AudioBufferSourceNode;
+  private clips = new Map<string, AudioBuffer>();
+  private active = new Set<AudioBufferSourceNode>();
+  private gainTarget = 0.16;
   unlock() {
     if (!this.enabled || !window.AudioContext) return;
     try {
-      this.ctx ??= new AudioContext();
+      if (!this.ctx) {
+        const ctx = (this.ctx = new AudioContext());
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -10;
+        compressor.ratio.value = 7;
+        this.bus = ctx.createGain();
+        this.bus.connect(compressor).connect(ctx.destination);
+        this.score = ctx.createGain();
+        this.score.gain.value = 0.16;
+        this.score.connect(this.bus);
+        const data = JSON.parse(
+          document.getElementById("samples")!.textContent!,
+        );
+        for (const key of samples) {
+          const bytes = Uint8Array.from(atob(data[key]), (char) =>
+            char.charCodeAt(0),
+          );
+          void ctx
+            .decodeAudioData(bytes.buffer)
+            .then((clip) => this.clips.set(key, clip))
+            .catch(() => {});
+        }
+      }
       void this.ctx.resume().catch(() => {});
     } catch {
       this.enabled = false;
     }
   }
-  play(name: Cue) {
-    const a = this.ctx;
-    if (!this.enabled || a?.state !== "running") return;
-    const [from, to, time, type] = tones[name];
-    const s = a.createOscillator(),
-      gain = a.createGain(),
-      t = a.currentTime;
-    s.type = type;
-    s.frequency.setValueAtTime(from, t);
-    s.frequency.exponentialRampToValueAtTime(to, t + time);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(
-      type === "sine" || type === "triangle" ? 0.125 : 0.047,
-      t + 0.005,
-    );
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + time);
-    s.connect(gain).connect(a.destination);
+  update(w: World) {
+    const ctx = this.ctx;
+    if (!this.enabled || !ctx || !this.score || !this.bus) return;
+    if (!this.track && this.clips.has("ice")) {
+      const player = (this.track = ctx.createBufferSource());
+      player.buffer = this.clips.get("ice")!;
+      player.connect(this.score);
+      player.loop = true;
+      player.start(0, (w.tick / 60) % player.buffer.duration);
+    }
+    const gain = musicLevel(w);
+    if (this.gainTarget !== gain) {
+      this.gainTarget = gain;
+      this.score.gain.setTargetAtTime(gain, ctx.currentTime, 0.18);
+    }
+    for (const hit of cues(w)) this.play(...hit);
+  }
+  private play(name: Sample, level: number, pitch: number, pan: number) {
+    const ctx = this.ctx,
+      clip = this.clips.get(name);
+    if (!ctx || !this.bus || !clip) return;
+    const s = ctx.createBufferSource(),
+      g = ctx.createGain(),
+      p = ctx.createStereoPanner();
+    s.buffer = clip;
+    s.playbackRate.value = pitch;
+    g.gain.value = level;
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    s.connect(g).connect(p).connect(this.bus);
+    this.active.add(s);
+    s.onended = () => this.active.delete(s);
     s.start();
-    s.stop(t + time + 0.01);
+  }
+  stopMusic() {
+    this.track?.stop();
+    this.track = undefined;
+  }
+  stop() {
+    this.stopMusic();
+    for (const s of this.active) s.stop();
+    this.active.clear();
   }
   pause() {
     void this.ctx?.suspend().catch(() => {});

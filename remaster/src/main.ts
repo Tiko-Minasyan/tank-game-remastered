@@ -1,3 +1,4 @@
+import { Pass } from "./pass/pass.ts";
 import {
   config,
   numerals,
@@ -11,7 +12,13 @@ import {
   clamp,
 } from "./model.ts";
 import type { Config, Mode, Retry, World, Effect, Input } from "./model.ts";
-import { start, step, continueRun } from "./game.ts";
+import {
+  start,
+  step,
+  continueRun,
+  departureTime,
+  departureTicks,
+} from "./game.ts";
 import { Clock } from "./clock.ts";
 import { renderer, callout } from "./render.ts";
 import { Mixer } from "./audio.ts";
@@ -25,7 +32,8 @@ const home = el("home"),
 const dialog = el("modal") as HTMLDialogElement;
 const canvas = document.querySelector("canvas")!,
   ctx = canvas.getContext("2d", { alpha: false })!;
-const paint = renderer(ctx),
+const pass = new Pass(),
+  paint = renderer(ctx, pass),
   clock = new Clock(),
   audio = new Mixer();
 const keys = new Set<string>(),
@@ -118,7 +126,7 @@ function layout() {
   paint(world, 1, effects);
   const r = rig.getBoundingClientRect(),
     size = r.width * 0.035;
-  document.body.style.setProperty("--ntop", r.top + size * 0.12 + "px");
+  document.body.style.setProperty("--ntop", r.top + size * 0.27 + "px");
   document.body.style.setProperty(
     "--nright",
     innerWidth - r.right + size * 0.2 + "px",
@@ -166,6 +174,7 @@ function action(name: string, fn: () => void, primary = false) {
 }
 function mainMenu() {
   close();
+  audio.stop();
   world = null;
   paused = false;
   audio.pause();
@@ -205,6 +214,9 @@ function practice() {
   }
 }
 function launch(practice?: number) {
+  if ((el("start") as HTMLButtonElement).disabled) return;
+  pass.fx.reset();
+  audio.stop();
   const param = new URLSearchParams(location.search).get("seed");
   const seed =
     param === null
@@ -266,6 +278,7 @@ function results(w: World) {
     lost = w.phase === "lost",
     practiceMode = !!w.config.practice;
   const win = w.cleared;
+  audio.stopMusic();
   save(w);
   const title = clear
     ? "Campaign clear"
@@ -319,6 +332,8 @@ function results(w: World) {
     if (clear || lost) {
       close();
       effects = [];
+      pass.fx.reset();
+      audio.stop();
       continueRun(w);
       audio.unlock();
       hud(w);
@@ -342,7 +357,10 @@ function results(w: World) {
 function sound() {
   audio.enabled = !audio.enabled;
   if (audio.enabled) audio.unlock();
-  else audio.pause();
+  else {
+    audio.stop();
+    audio.pause();
+  }
   el("waves").setAttribute(
     "d",
     audio.enabled
@@ -403,6 +421,15 @@ window.addEventListener("keydown", (e) => {
     if (e.code === "Enter" && !e.repeat && e.target === document.body) launch();
     return;
   }
+  if (e.code === "KeyM" && !e.repeat) {
+    sound();
+    return;
+  }
+  if (e.code === "Enter" && world.departure) {
+    e.preventDefault();
+    if (!e.repeat) taps.add("Skip");
+    return;
+  }
   if (e.code === "KeyP" || e.code === "Escape") {
     e.preventDefault();
     if (!e.repeat) pause();
@@ -432,6 +459,7 @@ for (const b of buttons) {
           b.classList.remove("down");
       };
 }
+el("skip").onclick = () => taps.add("Skip");
 function input(): Input {
   const down = (k: string) =>
     keys.has(k) ||
@@ -442,6 +470,7 @@ function input(): Input {
       Number(down("ArrowRight") || down("KeyD")) -
       Number(down("ArrowLeft") || down("KeyA")),
     fire: down("Space"),
+    skip: taps.has("Skip"),
     heavy: down("KeyE"),
     boost: down("ShiftLeft") || down("ShiftRight"),
   };
@@ -469,36 +498,87 @@ function hud(w: World) {
       "  /  " +
       (l === 5 ? time(w.endlessTicks) : time(w.tick)),
   );
-  text(
-    "name",
-    b
-      ? stages[l] + "  " + b.hp + " / " + b.max
-      : l === 5
-        ? "Survival"
-        : w.phase === "alarm"
-          ? "Incoming"
-          : w.phase === "reward"
-            ? "Sector clear"
-            : "Defend the line",
-  );
-  text(
-    "call",
-    b || l === 5
-      ? callout(w)
-      : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
-  );
+  if (l !== 1) {
+    text(
+      "name",
+      b
+        ? stages[l] + "  " + b.hp + " / " + b.max
+        : l === 5
+          ? "Survival"
+          : w.phase === "alarm"
+            ? "Incoming"
+            : w.phase === "reward"
+              ? "Sector clear"
+              : "Defend the line",
+    );
+    text(
+      "call",
+      b || l === 5
+        ? callout(w)
+        : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
+    );
+  }
   text("score", w.stats.score.toString().padStart(6, "0") + " PTS");
   el("targetBar").style.width = pct(
-    b ? b.hp / b.max : l === 5 ? 1 : w.time / stageDuration[l],
+    w.departure
+      ? departureTime(w) / departureTicks
+      : b
+        ? b.hp / b.max
+        : l === 5
+          ? 1
+          : w.time / stageDuration[l],
   );
-  resource("hull", String(Math.ceil(p.hp)), p.hp / 200);
+  el("skip").hidden = !w.departure;
+  if (l === 1) {
+    const age = departureTime(w);
+    text(
+      "name",
+      w.departure
+        ? age < 95
+          ? "Pursuer destroyed"
+          : age < 161
+            ? "Fitting boost"
+            : age < 186
+              ? "Boost installed"
+              : "Sector II   /   Power station"
+        : b
+          ? "Pursuer   " + b.hp + " / " + b.max
+          : w.phase === "alarm"
+            ? "Pursuer inbound"
+            : "North Pass",
+    );
+    text(
+      "call",
+      w.departure
+        ? age < 95
+          ? "+50 PTS"
+          : age < 186
+            ? "FASTER RELOAD"
+            : "SHIFT   /   BOOST"
+        : b?.phase
+          ? "ENRAGED"
+          : "",
+    );
+  }
+  if (rig.dataset.level !== String(l)) rig.dataset.level = String(l);
+  const fight = b ? "yes" : "no";
+  if (rig.dataset.fight !== fight) rig.dataset.fight = fight;
+  resource("hull", String(Math.floor(p.hp + 1e-8)), p.hp / 200);
+  const fraction = (p.hp + 1e-8) % 1;
+  el("fraction").style.width = pct(p.hp >= 200 ? 0 : fraction);
+  el("fraction").style.opacity = p.hp >= 200 ? "0" : "1";
   resource(
     "shield",
     String(Math.floor(p.shield)),
     p.shield / shieldCap(l),
     l < 3,
   );
-  resource("fuel", Math.ceil(p.fuel / 1.55) + "%", p.fuel / 155, l < 2);
+  resource(
+    "fuel",
+    Math.ceil(p.fuel / 1.55) + "%",
+    p.fuel / 155,
+    l < 2 && departureTime(w) < 161,
+  );
   resource(
     "ammo",
     p.ammo + " / 10",
@@ -521,10 +601,10 @@ function frame(ms: number) {
       if (screen) return;
       step(w, input());
       taps.clear();
-      for (const event of w.events) {
-        effects.push({ at: w.tick, event });
-        audio.play(event.kind);
-      }
+      if (w.level === 1) pass.fx.update(w);
+      audio.update(w);
+      if (w.level !== 1)
+        for (const event of w.events) effects.push({ at: w.tick, event });
       effects = effects.filter(
         (e) => w.tick - e.at < (e.event.kind === "phase" ? 85 : 30),
       );
@@ -536,4 +616,13 @@ function frame(ms: number) {
   requestAnimationFrame(frame);
 }
 readBest();
+pass
+  .ready()
+  .then(() => {
+    for (const id of ["start", "practice"]) el(id).removeAttribute("disabled");
+  })
+  .catch(() => {
+    el("record").textContent =
+      "Missing images. Open the standalone game or keep the art folder beside it.";
+  });
 requestAnimationFrame(frame);

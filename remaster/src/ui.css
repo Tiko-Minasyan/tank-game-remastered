@@ -114,8 +114,7 @@ button.primary span {
 .brand,
 #build,
 #context,
-#record,
-#hints {
+#record {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -339,7 +338,8 @@ button.pick {
   touch-action: none;
 }
 #rig {
-  width: min(99vw, calc((100dvh - 45px) * 1.88));
+  position: relative;
+  width: min(100vw, 177.77dvh);
   container-type: inline-size;
   border: 1px solid #425259;
   box-shadow: 0 12px 50px #0006;
@@ -358,7 +358,7 @@ footer {
   display: flex;
   align-items: center;
   gap: 2.2cqw;
-  height: 4.25cqw;
+  height: 5.5cqw;
   padding: 0 1.4cqw;
   background: linear-gradient(#182b30, #0d191e);
 }
@@ -367,7 +367,7 @@ header {
   border-bottom: 1px solid #6e7d7d;
 }
 footer {
-  height: 4.5cqw;
+  height: 6.30556cqw;
   border-top: 1px solid #536367;
 }
 #stage {
@@ -422,10 +422,6 @@ footer {
 #ammo .bar {
   mask: repeating-linear-gradient(90deg, #000 0% 9%, transparent 9% 10%);
 }
-#hints {
-  margin-top: 14px;
-  font-size: clamp(10px, 0.95vw, 16px);
-}
 #buttons,
 #rotate {
   display: none;
@@ -450,7 +446,10 @@ body.play nav svg {
 }
 @media (pointer: coarse), (max-width: 850px) {
   #rig {
-    width: min(100vw, calc((100dvh - 61px) * 1.87));
+    width: min(
+      100vw,
+      calc((100dvh - 61px - env(safe-area-inset-bottom)) * 1.7777)
+    );
   }
   #buttons {
     display: grid;
@@ -479,9 +478,6 @@ body.play nav svg {
   #buttons button.down {
     background: #edf7f6;
     color: #111;
-  }
-  #hints {
-    display: none;
   }
 }
 @media (max-aspect-ratio: 1/1) {
@@ -552,7 +548,10 @@ body.play nav svg {
     background: #0b191feb;
   }
   #rig {
-    width: min(calc(100vw - 105px), calc((100dvh - 57px) * 1.87));
+    width: min(
+      calc(100vw - 105px),
+      calc((100dvh - 57px - env(safe-area-inset-bottom)) * 1.7777)
+    );
   }
   header {
     padding-right: 1.4cqw;
@@ -598,5 +597,95 @@ body.play nav svg {
   }
   #actions {
     gap: 6px;
+  }
+}
+
+#rig {
+  border: none;
+  box-shadow: 0 0 0 1px #425259;
+}
+header,
+footer {
+  font-size: 1.72cqw;
+  letter-spacing: 0.063em;
+  background: linear-gradient(#182b38, #08141e);
+  color: #e2eaee;
+}
+footer {
+  padding: 0 2cqw;
+  gap: 3cqw;
+}
+#stage {
+  font-size: 1.74cqw;
+}
+#score,
+.resource b,
+#call {
+  font-family: var(--heading);
+  font-weight: 800;
+  font-size: 1.74cqw;
+  letter-spacing: 0.05em;
+}
+#call {
+  font-size: 1.49cqw;
+}
+#hull {
+  position: relative;
+  --color: #ff9861;
+}
+#hull .bar {
+  position: relative;
+}
+#fraction {
+  position: absolute;
+  bottom: calc(100% + 0.13cqw);
+  background: #97ffca;
+  height: max(1px, 0.21cqw);
+  box-shadow: 0 0 5px #77dfb5aa;
+}
+.resource .bar {
+  margin-top: 0.59cqw;
+  height: 0.72cqw;
+  background: #2c414f;
+}
+#fuel {
+  --color: #7ae5c9;
+}
+#skip {
+  position: absolute;
+  top: 6.5cqw;
+  right: 1cqw;
+  font: 800 max(13px, 1.5cqw) var(--heading);
+  color: white;
+  padding: 0.55cqw 1.2cqw;
+  letter-spacing: 0.06em;
+  background: #061524ce;
+  text-transform: uppercase;
+}
+#rig[data-level="1"] #shield,
+#rig[data-level="1"] #heavy {
+  display: none;
+}
+#rig[data-level="1"] #ammo {
+  flex: 2.4;
+}
+#rig[data-level="1"] #hull {
+  flex: 1.7;
+}
+#rig[data-level="1"] #fuel {
+  flex: 1.3;
+}
+#rig[data-level="1"] #target {
+  --color: #65dcea;
+}
+#rig[data-level="1"]:has(#skip:not([hidden])) #target {
+  --color: #ffc055;
+}
+#rig[data-level="1"][data-fight="yes"] #target {
+  --color: #ff8052;
+}
+@media (pointer: coarse), (max-width: 850px) {
+  #buttons {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

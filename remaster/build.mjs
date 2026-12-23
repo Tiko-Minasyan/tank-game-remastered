@@ -1,3 +1,4 @@
+import { samples } from "./src/cues.ts";
 import { build } from "esbuild";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 const font = "node_modules/@fontsource/barlow-condensed/";
@@ -21,7 +22,19 @@ const css = (await readFile("src/ui.css", "utf8")).replace(
   await file(font + "files/barlow-condensed-latin-800-normal.woff2"),
 );
 const license = await readFile(font + "LICENSE", "utf8");
+const sounds = Object.fromEntries(
+  await Promise.all(
+    samples.map(async (name) => [name, await file("audio/" + name + ".mp3")]),
+  ),
+);
 const html = page
+  .replace(
+    "<body>",
+    () =>
+      '<body><script id="samples" type="application/json">' +
+      JSON.stringify(sounds) +
+      "</script>",
+  )
   .replace(
     '<style id="theme"></style>',
     () =>
@@ -33,10 +46,18 @@ await writeFile(
   "index.html",
   "<!-- Generated from remaster/src with npm run build -->\n" + html,
 );
-await writeFile(
-  "dist/Tank-Game-Remastered.html",
-  html.replaceAll(
-    "art/bastion.webp",
-    "data:image/webp;base64," + (await file("art/bastion.webp")),
-  ),
-);
+let portable = html;
+for (const path of [
+  "bastion",
+  "pass/pursuer",
+  "pass/units",
+  "pass/bridge",
+  "pass/station",
+]) {
+  const src = "art/" + path + ".webp";
+  portable = portable.replaceAll(
+    src,
+    "data:image/webp;base64," + (await file(src)),
+  );
+}
+await writeFile("dist/Tank-Game-Remastered.html", portable);

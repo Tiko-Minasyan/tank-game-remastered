@@ -7,6 +7,12 @@
 <title>Tank Game Remastered</title>
 </head>
 <body>
+<div hidden>
+ <img id="bridge" src="art/pass/bridge.webp" alt="">
+ <img id="pursuer" src="art/pass/pursuer.webp" alt="">
+ <img id="station" src="art/pass/station.webp" alt="">
+ <img id="units" src="art/pass/units.webp" alt="">
+</div>
 <main id="home">
  <div class="scene"></div>
  <section id="menu">
@@ -18,11 +24,11 @@
    <label>Difficulty<select id="mode" aria-label="Difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Classic</option></select></label>
    <label>On death<select id="retry" aria-label="On death"><option value="respawn">Respawn</option><option value="level" selected>Retry level</option><option value="limited">2 retries</option><option value="global">Run ends</option></select></label>
   </div>
-  <button class="primary" id="start">Start campaign <span>→</span></button>
-  <div class="secondary"><button id="practice">Practice</button><button id="brief">Field manual</button></div>
+  <button class="primary" id="start" disabled>Start campaign <span>→</span></button>
+  <div class="secondary"><button id="practice" disabled>Practice</button><button id="brief">Field manual</button></div>
   <div id="record"></div>
  </section>
- <div id="build">ALPHA &nbsp; 0.1</div>
+ <div id="build">LEVEL I &nbsp; / &nbsp; REVIEW</div>
 </main>
 <nav>
 <button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button>
@@ -39,8 +45,9 @@
   <div id="score"></div>
  </header>
  <canvas width="1350" height="600" aria-label="Defend the bottom line. Move left and right and fire upward."></canvas>
+ <button id="skip" hidden>Skip &nbsp; ↵</button>
  <footer>
-  <div class="resource" id="hull"><div class="row">Hull <b></b></div><div class="bar"><i></i></div></div>
+  <div class="resource" id="hull"><div class="row">Hull <b></b></div><div class="bar"><div id="fraction"></div><i></i></div></div>
   <div class="resource" id="shield"><div class="row">Shield <b></b></div><div class="bar"><i></i></div></div>
   <div class="resource" id="fuel"><div class="row">Boost <b></b></div><div class="bar"><i></i></div></div>
   <div class="resource" id="ammo"><div class="row">Shells <b></b></div><div class="bar"><i></i></div></div>
@@ -48,7 +55,6 @@
  </footer>
  </section>
  <div id="buttons"><button data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3L5 12l13 9Z"/></svg></button><button data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3l13 9-13 9Z"/></svg></button><div></div><button data-key="ShiftLeft">Boost</button><button data-key="KeyE">Heavy</button><button data-key="Space">Fire</button></div>
- <div id="hints">← → &nbsp; MOVE　 SPACE &nbsp; FIRE　 SHIFT &nbsp; BOOST　 E &nbsp; HEAVY　 P &nbsp; PAUSE</div>
  <div id="rotate">Turn your phone sideways for a larger battlefield.</div>
 </main>
 <dialog id="modal" aria-labelledby="title">
@@ -58,8 +64,9 @@
  <section id="actions"></section>
 </dialog>
 <template id="manual">
+ <p>Orange engines flare as sprinters accelerate. The bar at the top edge marks the width of an incoming formation. The thin line above Hull shows recovery toward the next point. Press Enter or tap Skip during departure.</p>
  <p>Protect the entire rail. Each breach costs <strong>50</strong> hull or shield, wherever you stand. Your cannon fires straight up. Line up more than one target before you commit your shells.</p>
- <dl><dt>← → or A / D</dt><dd>Move along the rail.</dd><dt>Space</dt><dd>Fire. Hold to resume as each shell loads. Stop early to refill after a short delay.</dd><dt>Shift</dt><dd>Boost after Level I. Release to save fuel.</dd><dt>E</dt><dd>Fire an explosive shell after Level III. Recharges in 22 seconds.</dd><dt>P or Esc</dt><dd>Pause and resume. Tap the controls on a phone.</dd></dl>
+ <dl><dt>← → or A / D</dt><dd>Move along the rail.</dd><dt>Space</dt><dd>Fire. Hold to resume as each shell loads. Your loader keeps working while you fire. On Level I, each shell takes 0.8 s.</dd><dt>Shift</dt><dd>Boost after Level I. Release to save fuel.</dd><dt>E</dt><dd>Fire an explosive shell after Level III. Recharges in 22 seconds.</dd><dt>M</dt><dd>Toggle sound.</dd><dt>P or Esc</dt><dd>Pause and resume. Tap the controls on a phone.</dd></dl>
  <h3>Read the field</h3>
  <p>Yellow rounds and cyan heavy shells are yours. Orange markers show incoming squads. Gold pips indicate extra hits. Cyan rings block a shot or indicate a raised guard. Gunners patrol across the field. Chevron tanks sprint after a wind-up.</p>
  <p>Prioritize a sniper while its sight follows you. Escape the marked rocket zone or move toward its edge to reduce damage. Break a purple beam by moving out of range. Purple strips on the rail slow you.</p>
