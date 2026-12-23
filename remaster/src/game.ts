@@ -68,7 +68,6 @@ function next(w: World) {
   w.nextEnemy = 1;
   w.nextWave = 900;
   w.waves = 0;
-  w.nextSniper = 0;
   w.lastX = -1;
   w.attempts = 0;
   Object.assign(w.player, {
@@ -131,7 +130,6 @@ export function continueRun(w: World) {
     w.nextEnemy = 1;
     w.nextWave = 900;
     w.waves = 0;
-    w.nextSniper = 0;
     w.lastX = -1;
     w.timer = 0;
     w.phase = "approach";

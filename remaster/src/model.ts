@@ -2,7 +2,7 @@ export const WIDTH = 1350,
   HEIGHT = 600,
   RAIL = 520,
   maxHull = 200,
-  RULES = "twin-coils-1";
+  RULES = "pressure-1";
 export const stages = [
   "",
   "Pursuer",
@@ -170,6 +170,7 @@ export type Enemy = Box & {
   flash: number;
   mark: number;
   wind: number;
+  recoil: number;
 };
 export type Formation = { name: string; units: Spawn[]; due: number };
 export type Round =
@@ -310,7 +311,6 @@ export type World = {
   lastX: number;
   nextWave: number;
   waves: number;
-  nextSniper: number;
   enemies: Enemy[];
   shots: Shot[];
   plans: Formation[];
@@ -390,7 +390,6 @@ export function createWorld(c: Config = config()): World {
     lastX: -1,
     nextWave: 900,
     waves: 0,
-    nextSniper: 0,
     enemies: [],
     shots: [],
     plans: [],

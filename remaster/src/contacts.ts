@@ -32,13 +32,18 @@ function damage(w: World, target: Target, power: number) {
   if ("ward" in target && target.ward > 0) {
     target.ward--;
     power--;
-    emit(w, "break", target.x, target.y);
+    emit(
+      w,
+      "family" in target ? "plate" : "break",
+      target.x,
+      target.y + target.h / 2,
+    );
     if (power <= 0) return;
   }
   if ("family" in target) {
     target.hp -= power;
-    if (w.level === 2 && target.hp > 0 && target.tier)
-      emit(w, "plate", target.x, target.y + 35);
+    if (target.hp > 0 && target.tier)
+      emit(w, "plate", target.x, target.y + target.h * 0.68);
     if (target.hp <= 0) {
       w.stats.kills++;
       split(w, target);

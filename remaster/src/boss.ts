@@ -253,7 +253,7 @@ function escort(w: World, b: Boss) {
         family: "gunner",
         tier: b.phase ? 1 : 0,
         x: clamp(x + i * (x > 675 ? -160 : 160), 50, 1300),
-        y: 0,
+        y: -70,
       })),
       52,
     );

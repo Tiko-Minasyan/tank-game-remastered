@@ -19,15 +19,12 @@ export const maxTier = (family: Family, level: number) =>
 const rosters: Family[][] = [
   [],
   ["runner", "runner", "runner", "runner", "runner", "sprinter"],
-  // Ordinary Level II draws. Persistent snipers are rare and independent.
+  // 45 / 20 / 20 / 15, drawn independently throughout the approach.
   [
-    ...Array<Family>(11).fill("runner"),
+    ...Array<Family>(9).fill("runner"),
     ...Array<Family>(4).fill("sprinter"),
-    "gunner",
-    "gunner",
-    "gunner",
-    "gunner",
-    "sniper",
+    ...Array<Family>(4).fill("gunner"),
+    ...Array<Family>(3).fill("sniper"),
   ],
   [
     "runner",
@@ -85,6 +82,7 @@ export function spawn(w: World, s: Spawn) {
     flash: 0,
     mark: 0,
     wind: 0,
+    recoil: 0,
   };
   w.enemies.push(unit);
   return unit;
@@ -109,22 +107,20 @@ function ordinary(w: World) {
   const pool = rosters[Math.min(4, w.level)];
   let f = pool[roll(w, pool.length)];
   if (w.level >= 3 && w.level < 5) {
-    const ranged = w.enemies.filter((e) => band(e.family));
+    // Keep the later support-family rule. Never substitute a runner for
+    // a rolled gunner or sniper just because another one is still alive.
     if (
-      (band(f) &&
-        (ranged.length >= 3 ||
-          ranged.some((e) => e.family === f && f !== "gunner"))) ||
-      (f === "drone" && w.enemies.length < 2)
+      (f === "launcher" || f === "drainer") &&
+      (w.enemies.some((e) => e.family === f) ||
+        w.enemies.filter((e) => band(e.family)).length >= 3)
     )
       f = "runner";
+    if (f === "drone" && w.enemies.length < 2) f = "runner";
   }
-  const limit = w.level === 2 ? stationJump : jumpLimit;
-  const bounded = w.level <= 2 && w.lastX >= 0;
-  const lo = bounded ? Math.max(40, w.lastX - limit) : 40;
-  const hi = bounded ? Math.min(1310, w.lastX + limit) : 1310;
-  let x = lo + roll(w, hi - lo + 1);
-  if (w.lastX >= 0 && w.level > 2 && w.level < 5)
-    x = clamp(x, w.lastX - 1050, w.lastX + 1050);
+  const limit = w.level === 1 ? jumpLimit : stationJump;
+  const lo = w.lastX < 0 ? 40 : Math.max(40, w.lastX - limit);
+  const hi = w.lastX < 0 ? WIDTH - 40 : Math.min(WIDTH - 40, w.lastX + limit);
+  const x = lo + roll(w, hi - lo + 1);
   w.lastX = x;
   spawn(w, { family: f, tier: armor(w, f), x, y: 0 });
   return f;
@@ -149,94 +145,88 @@ const formations: Shape[] = [
 ];
 export function formation(w: World, shape: Shape) {
   const units: Spawn[] = [];
-  const x = 210 + roll(w, 920),
-    l = w.level;
-  function at(family: Family, dx: number, y = 0, armored = false) {
+  const l = w.level;
+  // Build offsets first, then choose a legal center for the WHOLE footprint.
+  // Clamping individual tanks could stack a wing at the edge.
+  function at(family: Family, x: number, depth = 0, armored = l === 2) {
     units.push({
       family,
-      x: clamp(x + dx, 40, 1310),
-      y,
+      x,
+      y: -70 - depth,
       tier: armored ? armor(w, family) : 0,
       formation: true,
     });
   }
-  if (l === 1) {
-    // The point crosses the edge first. A 15 px shell centered within
-    // 6.5 px of the axis can still hit either trailing runner.
-    if (shape === "Triangle") {
-      at("runner", -36, -146);
-      at("runner", 36, -146);
-      at("runner", 0, -70);
-    } else {
-      at("runner", -124, -70);
-      at(shape === "Mixed" ? "sprinter" : "runner", 0, -70);
-      at("runner", 124, -70);
+  if (shape === "Triangle") {
+    // 72 px spacing leaves a common firing column for a 15 px shell.
+    const rows = l === 1 ? 2 : l === 2 || w.waves % 2 === 0 ? 3 : 2;
+    for (let row = rows - 1; row >= 0; row--)
+      for (let i = 0; i <= row; i++)
+        at(
+          "runner",
+          (i - row / 2) * 72,
+          row * 76,
+          l === 2 || (l > 2 && rows === 2),
+        );
+  } else if (shape === "Pincer") {
+    const gap = 170 + roll(w, 110);
+    const perWing = l === 2 ? 2 + roll(w, 2) : 2;
+    for (let i = 0; i < perWing; i++)
+      for (const side of [-1, 1])
+        at(
+          i === 0 && (l > 2 || side === 1) ? "sprinter" : "runner",
+          side * (gap + 84 * i),
+        );
+  } else if (l <= 2) {
+    const n = (l === 1 ? 4 : 5) + roll(w, 2);
+    for (let i = 0; i < n; i++)
+      at(
+        shape === "Mixed" && i === Math.floor(n / 2) ? "sprinter" : "runner",
+        (i - (n - 1) / 2) * 106,
+      );
+  } else
+    switch (shape) {
+      case "Wall":
+      case "Mixed":
+        at("runner", -136);
+        at("sprinter", 0);
+        at("runner", 136);
+        break;
+      case "Column":
+        for (let i = 0; i < 3; i++) at("runner", 0, i * 76, true);
+        break;
+      case "Guard":
+        at("runner", -80);
+        at("runner", 80);
+        at("drone", 0, 60);
+        break;
+      case "Assault":
+        at("guard", 0);
+        at("armed", -90, 70);
+        at("sniper", 90, 70);
+        break;
+      case "Swarm":
+        at("splitter", 0, 25);
+        at("runner", -140);
+        at("armed", 140);
+        break;
     }
-    return units;
-  }
-  if (l === 2) {
-    if (shape === "Triangle") {
-      at("runner", -36, -146, true);
-      at("runner", 36, -146, true);
-      at("runner", 0, -70, true);
-    } else if (shape === "Pincer") {
-      const gap = 170 + roll(w, 110);
-      const center = clamp(x, 40 + gap, 1310 - gap);
-      at("runner", center - x - gap, -70, true);
-      at("sprinter", center - x + gap, -70, true);
-    } else {
-      for (const dx of [-155, 0, 155])
-        at(shape === "Mixed" && !dx ? "sprinter" : "runner", dx, -70, true);
-    }
-    return units;
-  }
-  switch (shape) {
-    case "Triangle": {
-      const rows = l >= 3 && w.waves % 2 === 0 ? 3 : 2;
-      for (let row = 0; row < rows; row++)
-        for (let i = 0; i < rows - row; i++)
-          at("runner", (i - (rows - row - 1) / 2) * 35, row * 35, rows === 2);
-      break;
-    }
-    case "Wall":
-      at("runner", -136);
-      at("sprinter", 0);
-      at("runner", 136);
-      break;
-    case "Column":
-      for (let i = 0; i < 3; i++) at("runner", 0, i * 70, true);
-      break;
-    case "Pincer":
-      at("sprinter", -185);
-      at("sprinter", 185);
-      break;
-    case "Guard":
-      at("runner", -80, 54);
-      at("runner", 80, 54);
-      at("drone", 0);
-      break;
-    case "Assault":
-      at("guard", 0, 70);
-      at("armed", -90);
-      at("sniper", 90);
-      break;
-    case "Swarm":
-      at("splitter", 0);
-      at("runner", -140, 25);
-      at("armed", 140, 25);
-      break;
-  }
+  const margin = Math.max(...units.map((s) => Math.abs(s.x))) + 40;
+  const center = margin + roll(w, WIDTH - 2 * margin + 1);
+  for (const unit of units) unit.x += center;
   return units;
 }
 export function queue(w: World, name: string, units: Spawn[], wait = 60) {
-  if (w.level !== 2 && count(w) + units.length > budget(w)) return false;
+  if (!units.length || (w.level > 2 && count(w) + units.length > budget(w)))
+    return false;
   w.plans.push({
     name,
     units,
     due:
       w.time + (w.level <= 2 ? waveLead(w) : Math.round(wait * w.rules.lead)),
   });
-  emit(w, "alarm", units[0]?.x, 30);
+  if (units.length >= 3) emit(w, "alarm", units[0].x, 30);
+  else if (name === "Deployment") emit(w, "lock", units[0].x, units[0].y);
   return true;
 }
 export function dueWaves(w: World) {
@@ -250,11 +240,11 @@ export function schedule(w: World) {
   const density = w.rules.density / pressure;
   const fight = w.phase === "fight";
   if (!fight && w.phase !== "alarm" && w.time >= w.nextEnemy) {
-    if (w.level !== 2 && count(w) >= budget(w)) w.nextEnemy = w.time + 15;
+    if (w.level > 2 && count(w) >= budget(w)) w.nextEnemy = w.time + 15;
     else {
       const f = ordinary(w);
       const base =
-        w.level === 2 ? 90 : f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
+        w.level <= 2 ? 45 : f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
       w.nextEnemy = w.time + Math.max(5, Math.round(base * density));
     }
   }
@@ -307,12 +297,13 @@ export function aim(e: Enemy, mark: number, x = e.x, y = e.y) {
   return { ux, uy, x: x + barrel * ux, y: y + 35 + barrel * uy };
 }
 export const sniperSpeed = 64;
-function stationFire(w: World, e: Enemy) {
+function aimedFire(w: World, e: Enemy) {
   const sniper = e.family === "sniper";
   if (!e.wind) e.wind = sniper ? Math.round(85 * w.rules.lead) : 24;
   if (e.wind > 1) e.mark = w.player.x;
   if (sniper && e.wind === 10) emit(w, "lock", e.x, e.y);
   if (--e.wind) return;
+  e.recoil = 10;
   const a = aim(e, e.mark);
   const v = (sniper ? sniperSpeed : 7.4) * w.rules.speed;
   const d = sniper ? 17 : 19;
@@ -331,24 +322,6 @@ function stationFire(w: World, e: Enemy) {
   e.delay = Math.round(
     (sniper ? 155 : e.protected && w.boss?.phase ? 65 : 84) * w.rules.interval,
   );
-}
-function snipe(w: World, e: Enemy) {
-  if (e.wind === 0) {
-    if (w.tick < w.nextSniper) return;
-    e.wind = Math.round(92 * w.rules.lead);
-    w.nextSniper = w.tick + e.wind + 60;
-    emit(w, "charge", e.x, e.y);
-  }
-  if (e.wind >= 3) e.mark = w.player.x;
-  if (e.wind === 3) emit(w, "lock", e.mark);
-  if (!--e.wind) {
-    const dx = e.mark - e.x,
-      dy = 556 - e.y - e.h;
-    const speed = (146 * w.rules.speed) / Math.hypot(dx, dy);
-    projectile(w, "sniper", e.x, e.y + e.h, 17, 19, dy * speed, 24, dx * speed);
-    e.delay = Math.round(160 * w.rules.interval);
-    emit(w, "boom", e.x, e.y);
-  }
 }
 export function enemyStep(w: World) {
   const haste = powered(w, "accelerator") ? 1.25 : 1;
@@ -371,9 +344,9 @@ export function enemyStep(w: World) {
       e.ward = 1;
     }
     if (e.delay > 0) e.delay--;
+    if (e.recoil > 0) e.recoil--;
     if (band(f)) {
-      const stop =
-        f === "gunner" ? 204 : w.level === 2 && f === "sniper" ? 44 : 168;
+      const stop = f === "gunner" ? 204 : f === "sniper" ? 44 : 168;
       if (e.y < stop) e.y = Math.min(stop, e.y + 4 * speed);
       else if (f === "drainer")
         e.x = approach(e.x, clamp(w.player.x, 140, 1210), 1.45 * speed);
@@ -382,18 +355,10 @@ export function enemyStep(w: World) {
         if (e.x <= 35 || e.x >= 1315) e.dir *= -1;
       }
       if (e.y >= stop && !e.delay) {
-        if (w.level === 2) {
-          stationFire(w, e);
-          continue;
-        }
-        if (f === "sniper") snipe(w, e);
+        if (f === "gunner" || f === "sniper") aimedFire(w, e);
         if (f === "launcher") {
           rocket(w, w.player.x, 78);
           e.delay = Math.round(216 * w.rules.interval);
-        }
-        if (f === "gunner") {
-          projectile(w, "ball", e.x, e.y + 70, 25, 20, 6 * w.rules.speed, 15);
-          e.delay = Math.round(60 * w.rules.interval);
         }
       }
     } else if (f === "drone") {
@@ -410,17 +375,10 @@ export function enemyStep(w: World) {
     } else {
       let v = e.small ? 3.2 : f === "runner" && !e.tier && !e.formation ? 3 : 2;
       if (f === "sprinter") {
-        const start = w.level <= 2 ? windup : 108,
-          go = w.level <= 2 ? rush : 150;
+        const start = windup,
+          go = rush;
         // A rusher in a wall rolls in alongside its squad before winding up.
-        v =
-          e.age < start
-            ? w.level <= 2 && e.formation
-              ? 2
-              : 1.35
-            : e.age < go
-              ? 0.4
-              : 5.4;
+        v = e.age < start ? (e.formation ? 2 : 1.35) : e.age < go ? 0.4 : 5.4;
         if (e.age === start) emit(w, "charge", e.x, e.y);
       }
       e.guarded = f === "guard" && e.age % 136 >= 65 && e.age % 136 < 117;

@@ -64,11 +64,11 @@ test("rocket locks impact coordinate, falls off and has a strict outer edge", ()
     assert.equal(w.player.hp, 200 - 40 * Math.max(0, 1 - offset / 120));
   }
 });
-test("a delayed sniper tracks then locks, bounded even with two shooters", () => {
+test("later snipers share the high band, late lock and simultaneous release", () => {
   const w = setup();
-  const e = add(w, "sniper", 800);
-  add(w, "sniper", 650);
-  while (e.wind !== 2 && w.tick < 200) {
+  const e = add(w, "sniper", 800, -70);
+  add(w, "sniper", 650, -70);
+  while (e.wind !== 1 && w.tick < 200) {
     w.tick++;
     enemyStep(w);
   }
@@ -77,7 +77,8 @@ test("a delayed sniper tracks then locks, bounded even with two shooters", () =>
   enemyStep(w);
   enemyStep(w);
   assert.equal(e.mark, 670);
-  assert.equal(w.shots.length, 1);
+  assert.equal(e.y, 44);
+  assert.equal(w.shots.length, 2);
 });
 test("simultaneous contacts and heavy explosion resolve once per target", () => {
   const w = setup();
