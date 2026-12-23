@@ -42,7 +42,7 @@ const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-key]")];
 const hint = [
   "",
   "Slip past the cannon beat. Intercept incoming triangles.",
-  "Avoid the pull. Getting shocked replenishes boost.",
+  "Escape toward open track. Shock restores boost fuel.",
   "Cross the laser during the break at the rail.",
   "Hit the core or disable the engines to buy time.",
   "Endless waves. One life. No boss.",
@@ -200,20 +200,25 @@ function practice() {
     "Start with the upgrades available at that encounter. Practice runs never affect your records.",
     close,
   );
+  const approach = action("II   /   Power Station + boss", () =>
+    launch(2, true),
+  );
+  approach.className = "station-drill";
+  el("message").append(approach);
   for (let i = 1; i <= 5; i++) {
     const btn = action("", () => launch(i));
     btn.className = "pick";
     const n = document.createElement("b");
     n.textContent = numerals[i];
     const title = document.createElement("div");
-    title.textContent = stages[i];
+    title.textContent = i === 2 ? "Electromagnet · Twin Coils" : stages[i];
     title.append(
       Object.assign(document.createElement("small"), { textContent: hint[i] }),
     );
     btn.append(n, title);
   }
 }
-function launch(practice?: number) {
+function launch(practice?: number, practiceApproach = false) {
   if ((el("start") as HTMLButtonElement).disabled) return;
   pass.fx.reset();
   audio.stop();
@@ -224,7 +229,7 @@ function launch(practice?: number) {
       : Number(param) >>> 0;
   close();
   audio.unlock();
-  world = start({ ...settings(seed), practice });
+  world = start({ ...settings(seed), practice, practiceApproach });
   paused = false;
   effects = [];
   home.hidden = true;
@@ -269,7 +274,7 @@ function pause() {
   action("Resume", resume, true);
   action("Field manual", manual);
   action(w.config.practice ? "Restart practice" : "Restart campaign", () =>
-    launch(w.config.practice),
+    launch(w.config.practice, w.config.practiceApproach),
   );
   action("Main menu", mainMenu);
 }
@@ -288,7 +293,7 @@ function results(w: World) {
         ? "Hull destroyed"
         : "Run over";
   const note = clear
-    ? "Juggernaut destroyed. Maximum shield increased to 240. Your campaign clear is secure. Level V has one life and no final boss."
+    ? "Juggernaut destroyed. Maximum shield increased to 200. Your campaign clear is secure. Level V has one life and no final boss."
     : lost
       ? w.config.retry === "respawn"
         ? "Resume here with a brief shield and a 20% score penalty."
@@ -337,7 +342,7 @@ function results(w: World) {
       continueRun(w);
       audio.unlock();
       hud(w);
-    } else launch(w.config.practice);
+    } else launch(w.config.practice, w.config.practiceApproach);
   };
   action(
     clear
@@ -442,22 +447,43 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
+// Pointer capture keeps a thumb active through gaps. Resolve its current
+// steering zone independently of the firing thumb, including on reversal.
+function touch(id: number, key?: string) {
+  if (key) touches.set(id, key);
+  else touches.delete(id);
+  for (const b of buttons)
+    b.classList.toggle("down", [...touches.values()].includes(b.dataset.key!));
+}
 for (const b of buttons) {
   b.onpointerdown = (e) => {
     e.preventDefault();
     b.setPointerCapture(e.pointerId);
-    touches.set(e.pointerId, b.dataset.key!);
+    touch(e.pointerId, b.dataset.key);
     taps.add(b.dataset.key!);
-    b.classList.add("down");
+  };
+  b.onpointermove = (e) => {
+    if (
+      !touches.has(e.pointerId) ||
+      !b.matches("[data-key^=Arrow],[data-key^=Boost]")
+    )
+      return;
+    const next = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLButtonElement>("[data-key^=Arrow],[data-key^=Boost]");
+    if (
+      next &&
+      !next.disabled &&
+      next.dataset.key !== touches.get(e.pointerId)
+    ) {
+      taps.delete(touches.get(e.pointerId)!);
+      touch(e.pointerId, next.dataset.key);
+    }
   };
   b.onlostpointercapture =
     b.onpointercancel =
     b.onpointerup =
-      (e) => {
-        touches.delete(e.pointerId);
-        if (![...touches.values()].includes(b.dataset.key!))
-          b.classList.remove("down");
-      };
+      (e) => touch(e.pointerId);
 }
 el("skip").onclick = () => taps.add("Skip");
 function input(): Input {
@@ -467,12 +493,16 @@ function input(): Input {
     (touches.size > 0 && [...touches.values()].includes(k));
   return {
     move:
-      Number(down("ArrowRight") || down("KeyD")) -
-      Number(down("ArrowLeft") || down("KeyA")),
+      Number(down("BoostRight") || down("ArrowRight") || down("KeyD")) -
+      Number(down("BoostLeft") || down("ArrowLeft") || down("KeyA")),
     fire: down("Space"),
     skip: taps.has("Skip"),
     heavy: down("KeyE"),
-    boost: down("ShiftLeft") || down("ShiftRight"),
+    boost:
+      down("BoostLeft") ||
+      down("BoostRight") ||
+      down("ShiftLeft") ||
+      down("ShiftRight"),
   };
 }
 function text(id: string, s: string) {
@@ -498,7 +528,7 @@ function hud(w: World) {
       "  /  " +
       (l === 5 ? time(w.endlessTicks) : time(w.tick)),
   );
-  if (l !== 1) {
+  if (l > 2) {
     text(
       "name",
       b
@@ -554,7 +584,38 @@ function hud(w: World) {
           ? "+50 PTS"
           : age < 186
             ? "FASTER RELOAD"
-            : "SHIFT   /   BOOST"
+            : matchMedia("(pointer:coarse)").matches
+              ? "❮❮   BOOST   ❯❯"
+              : "SHIFT   /   BOOST"
+        : b?.phase
+          ? "ENRAGED"
+          : "",
+    );
+  }
+  if (l === 2) {
+    const age = departureTime(w);
+    text(
+      "name",
+      w.departure
+        ? age < 95
+          ? "Coils disabled"
+          : age < 161
+            ? "Fitting shield"
+            : age < 186
+              ? "Shield online"
+              : "Sector III"
+        : b
+          ? "Twin Coils   " + b.hp + " / " + b.max
+          : w.phase === "alarm"
+            ? "Twin Coils inbound"
+            : "Power Station",
+    );
+    text(
+      "call",
+      w.departure
+        ? age < 95
+          ? "+50 PTS"
+          : "60 SHIELD"
         : b?.phase
           ? "ENRAGED"
           : "",
@@ -567,11 +628,14 @@ function hud(w: World) {
   const fraction = (p.hp + 1e-8) % 1;
   el("fraction").style.width = pct(p.hp >= 200 ? 0 : fraction);
   el("fraction").style.opacity = p.hp >= 200 ? "0" : "1";
+  const installed = l === 2 && departureTime(w) >= 161;
+  const cap = shieldCap(installed ? 3 : l),
+    charge = installed ? cap : p.shield;
   resource(
     "shield",
-    String(Math.floor(p.shield)),
-    p.shield / shieldCap(l),
-    l < 3,
+    Math.floor(charge + 1e-8) + " / " + cap,
+    cap ? charge / cap : 0,
+    !cap,
   );
   resource(
     "fuel",
@@ -592,18 +656,22 @@ function hud(w: World) {
   );
   for (const b of buttons)
     b.disabled =
-      b.dataset.key === "KeyE" ? l < 4 : b.dataset.key === "ShiftLeft" && l < 2;
+      b.dataset.key === "KeyE"
+        ? l < 4
+        : b.dataset.key!.startsWith("Boost") && l < 2;
 }
 function frame(ms: number) {
   const w = world;
   if (w && !paused && !screen) {
     const alpha = clock.frame(ms, () => {
       if (screen) return;
+      const previous = w.level;
       step(w, input());
+      if (w.level !== previous) pass.fx.reset();
       taps.clear();
-      if (w.level === 1) pass.fx.update(w);
+      if (w.level <= 2) pass.fx.update(w);
       audio.update(w);
-      if (w.level !== 1)
+      if (w.level > 2)
         for (const event of w.events) effects.push({ at: w.tick, event });
       effects = effects.filter(
         (e) => w.tick - e.at < (e.event.kind === "phase" ? 85 : 30),

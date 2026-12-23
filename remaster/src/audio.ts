@@ -1,5 +1,5 @@
 import type { World } from "./model.ts";
-import { samples, cues, musicLevel } from "./cues.ts";
+import { samples, cues, musicLevel, musicTrack } from "./cues.ts";
 import type { Sample } from "./cues.ts";
 
 export class Mixer {
@@ -10,6 +10,7 @@ export class Mixer {
   private track?: AudioBufferSourceNode;
   private clips = new Map<string, AudioBuffer>();
   private active = new Set<AudioBufferSourceNode>();
+  private special?: AudioBufferSourceNode;
   private gainTarget = 0.16;
   unlock() {
     if (!this.enabled || !window.AudioContext) return;
@@ -45,9 +46,20 @@ export class Mixer {
   update(w: World) {
     const ctx = this.ctx;
     if (!this.enabled || !ctx || !this.score || !this.bus) return;
-    if (!this.track && this.clips.has("ice")) {
+    // A final shell can interrupt either special before its sample ends.
+    if (
+      this.special &&
+      w.boss?.action !== "pull" &&
+      w.boss?.action !== "field"
+    ) {
+      this.special.stop();
+      this.special = undefined;
+    }
+    const music = this.clips.get(musicTrack(w));
+    if (this.track && music && this.track.buffer !== music) this.stopMusic();
+    if (!this.track && music) {
       const player = (this.track = ctx.createBufferSource());
-      player.buffer = this.clips.get("ice")!;
+      player.buffer = music;
       player.connect(this.score);
       player.loop = true;
       player.start(0, (w.tick / 60) % player.buffer.duration);
@@ -66,6 +78,10 @@ export class Mixer {
     const s = ctx.createBufferSource(),
       g = ctx.createGain(),
       p = ctx.createStereoPanner();
+    if (name === "induct" || name === "arc") {
+      this.special?.stop();
+      this.special = s;
+    }
     s.buffer = clip;
     s.playbackRate.value = pitch;
     g.gain.value = level;
@@ -83,6 +99,7 @@ export class Mixer {
     this.stopMusic();
     for (const s of this.active) s.stop();
     this.active.clear();
+    this.special = undefined;
   }
   pause() {
     void this.ctx?.suspend().catch(() => {});

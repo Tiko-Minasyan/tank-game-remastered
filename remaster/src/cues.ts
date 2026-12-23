@@ -3,6 +3,10 @@ import { departureTime } from "./game.ts";
 
 export const samples = [
   "ice",
+  "grid",
+  "induct",
+  "arc",
+  "zap",
   "warn",
   "motor",
   "install",
@@ -52,7 +56,28 @@ export function cues(w: World) {
         add("armor", 0.67, 0.8, x);
         add("clang", 0.41, 0.82, x);
         break;
+      case "bolt":
+        add("zap", 0.41, pitch, x);
+        break;
+      case "discharge":
+        add("arc", 0.72, 1, x);
+        add("rumble", 0.51, 1.13, x);
+        break;
+      case "rifle":
+        add("main", 0.51, 1.32, x);
+        add("clang", 0.44, 1.7, x);
+        break;
+      case "gun":
+        add("cannon", 0.4, 0.76, x);
+        break;
+      case "absorb":
+        add("zap", 0.43, 0.71, x);
+        break;
+      case "plate":
       case "break":
+        add("armor", 0.52, 1.42, x);
+        add("clang", 0.43, 1.13, x);
+        break;
       case "hit":
         add("clang", 0.32, pitch * 1.14, x);
         break;
@@ -76,13 +101,14 @@ export function cues(w: World) {
         add("warn", 0.44, 0.8, x);
         break;
       case "charge":
-        add("motor", 0.34, w.level === 1 && y < 220 ? 1.38 : 0.79, x);
+        if (w.level === 2 && y === 540) add("induct", 0.62, 1, x);
+        else add("motor", 0.34, w.level <= 2 && y < 220 ? 1.38 : 0.79, x);
         break;
       case "shock":
         add("install", 0.15, 2, x);
         break;
       case "reward":
-        if (w.level !== 1) add("install", 0.43);
+        if (w.level > 2) add("install", 0.43);
         break;
       case "ready":
         add("install", 0.33, 1.45);
@@ -91,6 +117,8 @@ export function cues(w: World) {
   }
   return result;
 }
+export const musicTrack = (w: World) =>
+  w.level + Number(departureTime(w) >= 185) === 2 ? "grid" : "ice";
 export const musicLevel = (w: World) =>
   w.departure
     ? departureTime(w) < 185

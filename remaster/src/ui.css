@@ -453,12 +453,13 @@ body.play nav svg {
   }
   #buttons {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1.12fr 1.15fr 1.55fr;
+    grid-template-columns: 0.8fr 1fr 1fr 0.8fr 2.3fr 1.05fr 1.55fr;
     gap: 6px;
     width: min(100%, 960px);
     padding: 6px 10px 0;
   }
   #buttons button {
+    padding: 0;
     height: 48px;
     font-size: 17px;
     touch-action: none;
@@ -521,7 +522,7 @@ body.play nav svg {
     text-align: center;
   }
   #buttons {
-    grid-template-columns: 1fr 1fr 0 1.25fr 1.25fr 1.25fr;
+    grid-template-columns: 1fr 1fr 1fr 1fr 0 1fr 1.2fr;
   }
   #buttons button {
     font-size: 14px;
@@ -663,6 +664,7 @@ footer {
   text-transform: uppercase;
 }
 #rig[data-level="1"] #shield,
+#rig[data-level="2"] #heavy,
 #rig[data-level="1"] #heavy {
   display: none;
 }
@@ -675,17 +677,73 @@ footer {
 #rig[data-level="1"] #fuel {
   flex: 1.3;
 }
-#rig[data-level="1"] #target {
+#rig:is([data-level="1"], [data-level="2"]) #target {
   --color: #65dcea;
 }
-#rig[data-level="1"]:has(#skip:not([hidden])) #target {
+#rig:is([data-level="1"], [data-level="2"]):has(#skip:not([hidden])) #target {
   --color: #ffc055;
 }
-#rig[data-level="1"][data-fight="yes"] #target {
+#rig:is([data-level="1"], [data-level="2"])[data-fight="yes"] #target {
   --color: #ff8052;
 }
 @media (pointer: coarse), (max-width: 850px) {
   #buttons {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+#buttons button[data-key^="Boost"]:enabled:not(.down) {
+  color: #78ebd0;
+  border-color: #3a8779;
+}
+#buttons {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.station-drill {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  min-height: 44px;
+  color: #89f4e5;
+  border-color: #488b8b;
+}
+@media (pointer: coarse) {
+  #home,
+  #modal {
+    -webkit-user-select: none;
+  }
+  #stage,
+  header,
+  footer,
+  .resource b,
+  #score {
+    font-size: 2.02cqw;
+  }
+  #call {
+    font-size: 1.76cqw;
+  }
+  #buttons button {
+    min-width: 0;
+  }
+}
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  #menu {
+    margin-left: max(6vw, env(safe-area-inset-left));
+  }
+  #buttons {
+    grid-template-columns: 0.72fr 0.88fr 0.88fr 0.72fr 3fr 1fr 1.4fr;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  #rig {
+    width: min(
+      calc(100vw - 106px - 2 * env(safe-area-inset-right)),
+      calc((100dvh - 55px - env(safe-area-inset-bottom)) * 1.7777)
+    );
+  }
+  #buttons {
+    gap: 4px;
   }
 }

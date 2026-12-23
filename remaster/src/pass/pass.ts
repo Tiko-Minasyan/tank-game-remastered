@@ -1,9 +1,10 @@
+import { deck, coils, stationUnit, spark } from "./station.ts";
 import { Effects, layer, noise } from "./effects.ts";
 import type { World, Box } from "../model.ts";
 import { clamp } from "../model.ts";
 import { departureTime, ease } from "../game.ts";
 import { waveLead } from "../enemies.ts";
-import { glow, rect, line, polygon } from "../art.ts";
+import { surface, glow, rect, line, polygon } from "../art.ts";
 import type { C } from "../art.ts";
 import { rail, railgun, round, pursuer, raider, lamp } from "./machines.ts";
 import type { Assets } from "./machines.ts";
@@ -11,6 +12,7 @@ import type { Assets } from "./machines.ts";
 const get = (id: string) => document.getElementById(id) as HTMLImageElement;
 export class Pass {
   assets: Assets = {
+    coils: get("coils"),
     bridge: get("bridge"),
     units: get("units"),
     pursuer: get("pursuer"),
@@ -19,18 +21,34 @@ export class Pass {
   fx = new Effects();
   bridge = layer(1350, 600);
   station = layer(1350, 600);
+  next?: HTMLCanvasElement;
   async ready() {
     await Promise.all(Object.values(this.assets).map((a) => a.decode()));
+    await document.fonts.ready;
     for (const key of ["bridge", "station"] as const) {
       const c = this[key];
-      c.drawImage(this.assets[key], 0, 0, 1350, 600);
+      // Crop to the continuous load-bearing surface without narrowing the arena.
+      const img = this.assets[key],
+        inset = img.width * 0.14;
+      c.drawImage(
+        img,
+        inset,
+        0,
+        img.width - 2 * inset,
+        img.height,
+        0,
+        0,
+        1350,
+        600,
+      );
       const shade = c.createLinearGradient(0, 0, 0, 532);
       shade.addColorStop(0, "#07142465");
       shade.addColorStop(0.45, "#243c5311");
       shade.addColorStop(1, "#132b4142");
       c.fillStyle = shade;
       c.fillRect(0, 0, 1350, 540);
-      rail(c);
+      if (key === "station") deck(c);
+      rail(c, key === "bridge");
     }
   }
   draw(c: C, w: World, alpha: number) {
@@ -43,10 +61,15 @@ export class Pass {
     c.save();
     rect(c, 0, 0, 1350, 600, "#152333");
     c.translate((noise(t) - 0.5) * s, (noise(t + 100) - 0.5) * s);
-    c.drawImage(this.bridge.canvas, -scroll, 0);
+    const power = w.level === 2;
+    c.drawImage(power ? this.station.canvas : this.bridge.canvas, -scroll, 0);
     c.drawImage(this.fx.ground.canvas, -scroll, 0);
     if (scroll) {
-      c.drawImage(this.station.canvas, 1350 - scroll, 0);
+      c.drawImage(
+        power ? (this.next ??= surface(3)) : this.station.canvas,
+        1350 - scroll,
+        0,
+      );
       // A nearby bridge girder crosses faster than the ground during departure.
       const x = 1480 - scroll * 1.21;
       rect(c, x - 36, 0, 77, 510, "#01080f55");
@@ -57,18 +80,25 @@ export class Pass {
         lamp(c, x - 27, y, 3, "#ff9121");
       }
     }
-    if (w.phase === "alarm" || w.boss || w.departure)
-      pursuer(c, this.assets, w, alpha, this.fx.lastBoss, scroll);
-    for (const e of w.enemies) raider(c, this.assets, e, t, X(e), Y(e));
+    if (w.phase === "alarm" || w.boss || w.departure) {
+      if (power) coils(c, this.assets, w, alpha, scroll);
+      else pursuer(c, this.assets, w, alpha, this.fx.lastBoss, scroll);
+    }
+    for (const e of w.enemies) {
+      if (power) stationUnit(c, this.assets, w, e, X(e), Y(e));
+      else raider(c, this.assets, e, t, X(e), Y(e));
+    }
     this.fx.draw(c, t, true);
     if (w.departure && age >= 142 && age < 218) {
       const k = Math.sin(((age - 142) / 76) * Math.PI);
       glow(c, X(w.player), 550, 130 * k, "#58e7ffc9");
     }
     railgun(c, this.assets, w, X(w.player), alpha);
-    for (const s of w.shots) round(c, s, X(s), Y(s) + s.h / 2);
+    for (const s of w.shots)
+      if (s.type === "bolt") spark(c, s, t, X(s), Y(s) + s.h / 2);
+      else round(c, s, X(s), Y(s) + s.h / 2);
     this.fx.draw(c, t, false);
-    for (let i = 0; i < 230 && scroll < 1350; i++) {
+    for (let i = 0; !power && i < 230 && scroll < 1350; i++) {
       const r = noise(i + 2),
         x =
           ((noise(i + 0.4) * 1650 - (0.48 + r) * t + 165000) % 1650) -
@@ -84,24 +114,33 @@ export class Pass {
       c.fillStyle = v;
       c.fillRect(0, 0, 1350, 600);
     }
-    // A single inward-filling marker spans the outer collision edges.
-    for (const plan of w.plans) {
-      const xs = plan.units.map((u) => u.x),
-        left = Math.min(...xs) - 35,
-        right = Math.max(...xs) + 35;
-      const f = clamp(1 - (plan.due - w.time - alpha) / waveLead(w), 0, 1);
-      const mid = (left + right) / 2,
-        fill = ((right - left) * f) / 2;
-      rect(c, left, 0, right - left, 12, "#190e0be0");
-      for (const [x, dir] of [
-        [left, 1],
-        [right, -1],
-      ]) {
-        line(c, x, 5, x + dir * fill, 5, "#ff9325", 7);
-        polygon(c, [x - 4, 0, x + dir * 15, 0, x, 22], "#ffb448", "#331904", 2);
+    // One marker per wing so a Pincer never signals the empty center.
+    for (const plan of w.plans)
+      for (const group of plan.name === "Pincer"
+        ? plan.units.map((u) => [u])
+        : [plan.units]) {
+        const xs = group.map((u) => u.x),
+          left = Math.min(...xs) - 35,
+          right = Math.max(...xs) + 35;
+        const f = clamp(1 - (plan.due - w.time - alpha) / waveLead(w), 0, 1);
+        const mid = (left + right) / 2,
+          fill = ((right - left) * f) / 2;
+        rect(c, left, 0, right - left, 12, "#190e0be0");
+        for (const [x, dir] of [
+          [left, 1],
+          [right, -1],
+        ]) {
+          line(c, x, 5, x + dir * fill, 5, "#ff9325", 7);
+          polygon(
+            c,
+            [x - 4, 0, x + dir * 15, 0, x, 22],
+            "#ffb448",
+            "#331904",
+            2,
+          );
+        }
+        glow(c, mid, 1, 32, "#ff7c1966");
       }
-      glow(c, mid, 1, 32, "#ff7c1966");
-    }
     c.restore();
   }
 }

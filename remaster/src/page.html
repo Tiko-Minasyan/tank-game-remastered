@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#091619">
 <title>Tank Game Remastered</title>
 </head>
@@ -10,6 +12,7 @@
 <div hidden>
  <img id="bridge" src="art/pass/bridge.webp" alt="">
  <img id="pursuer" src="art/pass/pursuer.webp" alt="">
+ <img id="coils" src="art/pass/coils.webp" alt="">
  <img id="station" src="art/pass/station.webp" alt="">
  <img id="units" src="art/pass/units.webp" alt="">
 </div>
@@ -28,7 +31,7 @@
   <div class="secondary"><button id="practice" disabled>Practice</button><button id="brief">Field manual</button></div>
   <div id="record"></div>
  </section>
- <div id="build">LEVEL I &nbsp; / &nbsp; REVIEW</div>
+ <div id="build">LEVEL II &nbsp; / &nbsp; TWIN COILS</div>
 </main>
 <nav>
 <button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button>
@@ -54,7 +57,7 @@
   <div class="resource" id="heavy"><div class="row">Heavy <b></b></div><div class="bar"><i></i></div></div>
  </footer>
  </section>
- <div id="buttons"><button data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3L5 12l13 9Z"/></svg></button><button data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3l13 9-13 9Z"/></svg></button><div></div><button data-key="ShiftLeft">Boost</button><button data-key="KeyE">Heavy</button><button data-key="Space">Fire</button></div>
+ <div id="buttons"><button data-key="BoostLeft" aria-label="Boost left">❮❮</button><button data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3L5 12l13 9Z"/></svg></button><button data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3l13 9-13 9Z"/></svg></button><button data-key="BoostRight" aria-label="Boost right">❯❯</button><div></div><button data-key="KeyE">Heavy</button><button data-key="Space">Fire</button></div>
  <div id="rotate">Turn your phone sideways for a larger battlefield.</div>
 </main>
 <dialog id="modal" aria-labelledby="title">
@@ -66,18 +69,18 @@
 <template id="manual">
  <p>Orange engines flare as sprinters accelerate. The bar at the top edge marks the width of an incoming formation. The thin line above Hull shows recovery toward the next point. Press Enter or tap Skip during departure.</p>
  <p>Protect the entire rail. Each breach costs <strong>50</strong> hull or shield, wherever you stand. Your cannon fires straight up. Line up more than one target before you commit your shells.</p>
- <dl><dt>← → or A / D</dt><dd>Move along the rail.</dd><dt>Space</dt><dd>Fire. Hold to resume as each shell loads. Your loader keeps working while you fire. On Level I, each shell takes 0.8 s.</dd><dt>Shift</dt><dd>Boost after Level I. Release to save fuel.</dd><dt>E</dt><dd>Fire an explosive shell after Level III. Recharges in 22 seconds.</dd><dt>M</dt><dd>Toggle sound.</dd><dt>P or Esc</dt><dd>Pause and resume. Tap the controls on a phone.</dd></dl>
+ <dl><dt>← → or A / D</dt><dd>Move along the rail.</dd><dt>Space</dt><dd>Fire. Hold to resume as each shell loads. Your loader keeps working while you fire. Each shell takes 0.8 s in I and 0.6 s in II.</dd><dt>Shift</dt><dd>Boost after Level I. Release to save fuel.</dd><dt>E</dt><dd>Fire an explosive shell after Level III. Recharges in 22 seconds.</dd><dt>M</dt><dd>Toggle sound.</dd><dt>P or Esc</dt><dd>Pause and resume. On a phone, slide across the arrows to steer. The outer double arrows boost after Level I. Hold Fire with your other thumb.</dd></dl>
  <h3>Read the field</h3>
- <p>Yellow rounds and cyan heavy shells are yours. Orange markers show incoming squads. Gold pips indicate extra hits. Cyan rings block a shot or indicate a raised guard. Gunners patrol across the field. Chevron tanks sprint after a wind-up.</p>
- <p>Prioritize a sniper while its sight follows you. Escape the marked rocket zone or move toward its edge to reduce damage. Break a purple beam by moving out of range. Purple strips on the rail slow you.</p>
+ <p>Yellow rounds and cyan heavy shells are yours. Orange markers show incoming squads. Pale front plates in II and gold pips later indicate extra hits. Cyan rings block a shot or indicate a raised guard. Gunners patrol across the field. Chevron tanks sprint after a wind-up.</p>
+ <p>Take out a sniper up close before its muzzle flares. From a distance, time a boost as it fires. Escape the marked rocket zone or move toward its edge to reduce damage. Break a purple beam by moving out of range. Purple strips on the rail slow you.</p>
  <h3>Boss tactics</h3>
  <p><strong>I · Pursuer</strong> follows your gun. Anticipate the flash and keep moving through each shot. It can outrun you in a surge.</p>
- <p><strong>II · Electromagnet</strong> pulls you in before discharge. Pick the side with room to escape. The striped field hurts, but each shock restores fuel.</p>
+ <p><strong>II · Electromagnet</strong> pulls you in before discharge. Pick the side with room to escape. The live arcs bypass armor. Each shock restores boost fuel.</p>
  <p><strong>III · Sweeper</strong> cuts off the rail. Stay ahead of the red beam and switch sides on the green crossing cue. Fit your whole tank inside the opening in each curved wave.</p>
  <p><strong>IV · Juggernaut</strong> advances until it reaches its final stand. Shoot the core directly or disable the outer engines to buy time. Amber bays are about to power up. Cyan bays are active. Destroyed parts cannot return, but reserves can replace them.</p>
  <dl><dt>ENG / BAY</dt><dd>Engine / deployment door</dd><dt>MSL / AIM</dt><dd>Rockets / guidance</dd><dt>AUX / EMP</dt><dd>Extra cannon / interference</dd><dt>WARD / DEF</dt><dd>Escort / module protection</dd><dt>SLOW / HST</dt><dd>Slow field / escort speed</dd></dl>
  <h3>Keep the streak</h3>
- <p>Accurate shots restore health and later shield. Normal hits earn 3 points, boss hits earn 1, misses cost 1. Boss kills add 50. Clear all four without dying for a 500-point bonus.</p>
+ <p>Accurate shots repair hull. Each defeated boss repairs up to 60 hull. From III, shield recharges continuously at 1.5 per second. Normal hits earn 3 points, boss hits earn 1, misses cost 1. Boss kills add 50. Clear all four without dying for a 500-point bonus.</p>
  <p>Respawning costs 20% of your score. Retrying a level restores its starting score less 50 per attempt. Limited retries allow two across the run. Survival always ends on death. Practice runs are unranked.</p>
 </template>
 <script>/*GAME*/</script>

@@ -50,6 +50,7 @@ let portable = html;
 for (const path of [
   "bastion",
   "pass/pursuer",
+  "pass/coils",
   "pass/units",
   "pass/bridge",
   "pass/station",

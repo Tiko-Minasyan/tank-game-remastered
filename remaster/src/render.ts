@@ -404,6 +404,16 @@ function marks(c: C, w: World) {
 }
 function fx(c: C, e: Effect, t: number) {
   const { x, y, kind } = e;
+  if (kind === "absorb") {
+    if (y > 560) {
+      c.save();
+      c.globalAlpha = 1 - t / 30;
+      glow(c, x, y, 90, "#3eccffda");
+      disk(c, x, y, 18 + t * 1.3, "#4feaff18", "#a1fcff", 2);
+      c.restore();
+    }
+    return;
+  }
   if (kind === "phase") {
     tag(c, "ENRAGED", 675, 243, "#ff9161", 24);
     return;
@@ -448,9 +458,9 @@ export function renderer(c: C, pass: Pass) {
     alpha: number,
     effects: { at: number; event: Effect }[],
   ) => {
-    if (w.level === 1) return pass.draw(c, w, alpha);
+    if (w.level <= 2) return pass.draw(c, w, alpha);
     if (!bg || l !== w.level) {
-      bg = w.level === 2 ? pass.station.canvas : surface(w.level);
+      bg = surface(w.level);
       l = w.level;
     }
     const X = (b: Box) => b.px + (b.x - b.px) * alpha,
@@ -523,7 +533,7 @@ export function renderer(c: C, pass: Pass) {
         c,
         [
           "",
-          "BOOST ONLINE   /   450 MS RELOAD",
+          "BOOST ONLINE   /   600 MS RELOAD",
           "REGENERATING SHIELD ONLINE",
           "HEAVY SHELL ONLINE   /   300 MS RELOAD",
         ][w.level],

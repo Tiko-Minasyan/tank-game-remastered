@@ -1,7 +1,7 @@
 import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate } from "../art.ts";
 import type { World, Enemy, Shot } from "../model.ts";
-import { clamp } from "../model.ts";
+import { clamp, shieldCap } from "../model.ts";
 import { arrivalTicks, departureTime, ease } from "../game.ts";
 import { windup, rush } from "../enemies.ts";
 import { noise } from "./effects.ts";
@@ -10,6 +10,7 @@ export type Assets = {
   pursuer: HTMLImageElement;
   bridge: HTMLImageElement;
   station: HTMLImageElement;
+  coils: HTMLImageElement;
 };
 const regions = [
   [42, 5, 449, 460],
@@ -158,17 +159,33 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
     }
   }
   if (p.grace > 0) disk(c, 0, 0, 50, "#ffffff20", "#fff", 2);
-  if (p.shield > 0) {
-    c.beginPath();
-    c.arc(0, 0, 52, -2.67, -0.47);
-    c.lineWidth = 2;
-    c.strokeStyle = "#a3fbffcc";
-    c.stroke();
-    if (p.hurt > 0) disk(c, 0, 0, 52, "#9dfbff41", "#8efcff", 3);
+  const installing = w.level === 2 && age >= 161;
+  const cap = shieldCap(installing ? 3 : w.level);
+  if (cap) {
+    const charge = installing ? ease((age - 161) / 22) : p.shield / cap;
+    const pulse = p.shieldPulse / 10;
+    for (const d of [-1, 1]) {
+      disk(c, 35 * d, 11, 9, "#183143", "#ba8154", 2);
+      if (charge > 0) lamp(c, 35 * d, 11, 2 + charge * 4, "#48f4ff");
+    }
+    if (charge > 0 || pulse) {
+      c.save();
+      c.globalAlpha = Math.min(1, 0.13 + charge * 0.7 + pulse);
+      c.beginPath();
+      c.ellipse(0, 1, 47, 41, 0, -Math.PI / 2 - 1.86, -Math.PI / 2 + 1.86);
+      c.strokeStyle = "#1f9ee299";
+      c.lineWidth = 6 + pulse * 5;
+      c.stroke();
+      c.strokeStyle = "#a3fbff";
+      c.lineWidth = 1 + charge + pulse * 2;
+      c.stroke();
+      if (pulse) glow(c, 0, -12, 64 * pulse, "#8bedffe0");
+      c.restore();
+    }
   }
   c.restore();
 }
-export function rail(c: C) {
+export function rail(c: C, snow = true) {
   rect(c, 0, 513, 1350, 87, "#111e28");
   for (let x = 0; x < 1350; x += 32) {
     rect(c, x + 2, 518, 26, 82, "#25303a");
@@ -195,11 +212,20 @@ export function rail(c: C) {
       polygon(c, [X, 519, X + 9, 519, X + 4, 526, X - 5, 526], "#d8a54d");
     }
   }
-  for (let n = 0; n < 960; n++) {
-    const x = noise(n) * 1350,
-      j = noise(n + 1245);
-    disk(c, x, 509 - j * 3, noise(n + 13) * 3.8, "#d2deeda3");
+  // Embrasures and lit bunker windows just behind the moving carriage.
+  for (let x = 0; x < 1350; x += 90) {
+    plate(c, x + 1, 580, 87, 18, "#424e54", 3);
+    rect(c, x + 8, 584, 67, 9, "#0a151d");
+    for (let j = 0; j < 7; j++)
+      rect(c, x + 11 + j * 9, 586, 6, 4, j === 3 ? "#ffcd7c" : "#54798c");
+    rect(c, x + 79, 584, 4, 9, "#162634");
   }
+  if (snow)
+    for (let n = 0; n < 960; n++) {
+      const x = noise(n) * 1350,
+        j = noise(n + 1245);
+      disk(c, x, 509 - j * 3, noise(n + 13) * 3.8, "#d2deeda3");
+    }
 }
 export function round(c: C, s: Shot, x: number, y: number) {
   const player = s.friendly,
