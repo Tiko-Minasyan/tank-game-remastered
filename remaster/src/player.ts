@@ -7,6 +7,7 @@ import {
   specialCooldown,
   savePosition,
   WIDTH,
+  maxHull,
 } from "./model.ts";
 import type { Input, World, Round, Shot } from "./model.ts";
 
@@ -33,14 +34,28 @@ export function projectile(
   w.shots.push(s);
   return s;
 }
-export function hurt(w: World, amount: number, bypass = false) {
+export function hurt(
+  w: World,
+  amount: number,
+  bypass = false,
+  breachX?: number,
+) {
   const p = w.player;
   if (p.grace > 0 || amount <= 0) return;
   const taken = bypass ? 0 : Math.min(p.shield, amount);
   p.shield -= taken;
-  p.hp = Math.max(0, p.hp - amount + taken);
-  if (!p.hurt) emit(w, "hurt");
-  p.hurt = 9;
+  if (taken > 0) {
+    emit(w, "absorb", breachX ?? p.x, breachX === undefined ? 540 : 583);
+    if (breachX === undefined) p.shieldPulse = 10;
+  }
+  const overflow = amount - taken;
+  if (overflow <= 0) return;
+  p.hp = Math.max(0, p.hp - overflow);
+  if (breachX !== undefined) emit(w, "breach", breachX, 582);
+  else {
+    if (!p.hurt) emit(w, "hurt");
+    p.hurt = 9;
+  }
 }
 export function shock(w: World) {
   const p = w.player;
@@ -51,18 +66,8 @@ export function shock(w: World) {
 }
 export function rewardHit(w: World, boss: boolean) {
   const p = w.player;
-  const times = boss && (w.level === 2 || w.level === 3) ? 2 : 1;
   w.stats.score += boss ? 1 : 3;
-  if (p.hp <= 0) return; // Only an actual boss kill can win a lethal trade.
-  const amount = w.rules.recovery * (w.level >= 4 ? 1.35 : 1);
-  for (let i = 0; i < times; i++) {
-    const wounded = p.hp < 200;
-    p.hp = Math.min(200, p.hp + (w.level <= 2 ? 0.5 : 0.3) * amount);
-    p.shield = Math.min(
-      shieldCap(w.level),
-      p.shield + (wounded ? 0.2 : 0.6) * amount * (w.level === 5 ? 1.1 : 1),
-    );
-  }
+  if (p.hp > 0) p.hp = Math.min(maxHull, p.hp + 0.5 * w.rules.recovery);
 }
 export function playerStep(w: World, input: Input) {
   const p = w.player;
@@ -76,13 +81,10 @@ export function playerStep(w: World, input: Input) {
     if (p.ammo < 10) p.load = reload(w.level);
     emit(w, "load");
   }
-  const recovery = w.rules.recovery * (w.level >= 4 ? 1.5 : 1);
-  p.hp = Math.min(200, p.hp + (w.level === 1 ? 0.15 / 60 : 0.01) * recovery);
-  p.shield = Math.min(
-    shieldCap(w.level),
-    p.shield +
-      (p.hp < 200 ? 0.005 : 0.01) * recovery * (w.level === 5 ? 1.15 : 1),
-  );
+  if (p.shieldPulse > 0) p.shieldPulse--;
+  p.hp = Math.min(maxHull, p.hp + (0.15 / 60) * w.rules.recovery);
+  const cap = shieldCap(w.level);
+  if (cap > 0) p.shield = Math.min(cap, p.shield + 1.5 / 60);
   if (!input.boost || p.fuel >= 12) p.exhausted = false;
   if (p.fuel < 2) p.exhausted = true;
   p.boosting = !!(

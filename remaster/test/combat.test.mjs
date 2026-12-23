@@ -127,14 +127,16 @@ test("a breach cannot be healed away with an ordinary hit on the lethal tick", (
   contacts(w);
   assert.equal(w.player.hp, 0);
 });
-test("Easy bolts compensate for their longer flight, Classic steering is preserved", () => {
-  for (const [mode, x] of [
-    ["Easy", 212.3],
-    ["Classic", 213],
+test("Bolts accelerate smoothly up to the difficulty steering cap", () => {
+  for (const [mode, cap] of [
+    ["Easy", 2.3],
+    ["Classic", 3],
   ]) {
     const w = createWorld(config(mode));
     const s = projectile(w, "bolt", 210, 155, 40, 40, 8 * w.rules.speed, 10);
     contacts(w);
-    assert.equal(s.x, x);
+    assert.equal(s.vx, 0.48);
+    for (let i = 0; i < 6; i++) contacts(w);
+    assert.equal(s.vx, cap);
   }
 });

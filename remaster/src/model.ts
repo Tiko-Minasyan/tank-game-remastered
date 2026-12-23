@@ -1,7 +1,8 @@
 export const WIDTH = 1350,
   HEIGHT = 600,
   RAIL = 520,
-  RULES = "level-i-1";
+  maxHull = 200,
+  RULES = "twin-coils-1";
 export const stages = [
   "",
   "Pursuer",
@@ -66,6 +67,7 @@ export type Config = {
   seed: number;
   limit: number;
   practice?: number;
+  practiceApproach?: boolean;
 };
 export function config(mode: Mode = "Normal", seed = 1): Config {
   return { mode, seed: seed >>> 0, limit: 2, retry: presets[mode].retry };
@@ -107,7 +109,13 @@ export type Cue =
   | "shock"
   | "blast"
   | "break"
-  | "breach";
+  | "breach"
+  | "absorb"
+  | "bolt"
+  | "discharge"
+  | "rifle"
+  | "gun"
+  | "plate";
 export type Effect = { kind: Cue; x: number; y: number };
 export type Player = Box & {
   hp: number;
@@ -121,6 +129,7 @@ export type Player = Box & {
   exhausted: boolean;
   grace: number;
   hurt: number;
+  shieldPulse: number;
   speed: number;
   drain: number;
 };
@@ -320,8 +329,9 @@ export function emit(w: World, kind: Cue, x = w.player.x, y = 540) {
   w.events.push({ kind, x, y });
 }
 export const shieldCap = (level: number) =>
-  level < 3 ? 0 : level < 5 ? 200 : 240;
-export const reload = (level: number) => (level < 2 ? 48 : level < 4 ? 27 : 18);
+  level < 3 ? 0 : maxHull * (level === 3 ? 0.3 : level === 4 ? 0.6 : 1);
+export const reload = (level: number) =>
+  level < 2 ? 48 : level === 2 ? 36 : level === 3 ? 27 : 18;
 export const specialCooldown = 1320;
 export const stageDuration = [0, 3600, 5400, 5400, 5400, Infinity];
 export function checkpoint(w: World): Checkpoint {
@@ -336,7 +346,7 @@ export function createWorld(c: Config = config()): World {
   const level = c.practice ?? 1;
   const player: Player = {
     ...box(670, RAIL, 80, 80),
-    hp: 200,
+    hp: maxHull,
     shield: c.practice ? shieldCap(level) : 0,
     fuel: 155,
     ammo: 10,
@@ -347,6 +357,7 @@ export function createWorld(c: Config = config()): World {
     exhausted: false,
     grace: 0,
     hurt: 0,
+    shieldPulse: 0,
     speed: 1,
     drain: 0,
   };

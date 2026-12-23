@@ -1,5 +1,13 @@
 import type { Config, World, Input } from "./model.ts";
-import { createWorld, checkpoint, emit, idle, stageDuration } from "./model.ts";
+import {
+  createWorld,
+  checkpoint,
+  emit,
+  idle,
+  stageDuration,
+  maxHull,
+  shieldCap,
+} from "./model.ts";
 import { playerStep } from "./player.ts";
 import { enterBoss, enrage, bossStep } from "./boss.ts";
 import { dueWaves, schedule, enemyStep } from "./enemies.ts";
@@ -8,7 +16,7 @@ import { contacts } from "./contacts.ts";
 
 export function start(c: Config) {
   const w = createWorld(c);
-  if (c.practice && c.practice < 5) enterBoss(w);
+  if (c.practice && !c.practiceApproach && c.practice < 5) enterBoss(w);
   return w;
 }
 function disarm(w: World) {
@@ -37,11 +45,11 @@ function win(w: World) {
   const b = w.boss!;
   emit(w, "blast", b.x, b.y + 80);
   disarm(w);
-  w.player.hp = Math.min(200, Math.max(1, w.player.hp) + 30);
+  w.player.hp = Math.min(maxHull, w.player.hp + maxHull * 0.3);
   w.stats.score += 50;
   w.phase = "reward";
-  w.timer = w.level === 1 ? departureTicks : 180;
-  if (w.level === 1) w.departure = { wreck: b.x, start: w.player.x };
+  w.timer = w.level <= 2 ? departureTicks : 180;
+  if (w.level <= 2) w.departure = { wreck: b.x, start: w.player.x };
   if (w.level === 4) {
     w.phase = "clear";
     if (!w.deaths && !w.config.practice) w.stats.score += 500;
@@ -70,12 +78,18 @@ function next(w: World) {
     load: 0,
     recoil: 0,
     hurt: 0,
+    shieldPulse: 0,
     fuel: 155,
     exhausted: false,
     heavy: 0,
     grace: 0,
   });
-  if (w.level === 5) w.player.shield = Math.min(240, w.player.shield + 40);
+  // Grant only the newly fitted cells. Retain damage to existing cells.
+  const cap = shieldCap(w.level);
+  w.player.shield = Math.min(
+    cap,
+    w.player.shield + (cap - shieldCap(w.level - 1)),
+  );
   w.checkpoint = checkpoint(w);
 }
 export function continueRun(w: World) {
@@ -89,7 +103,9 @@ export function continueRun(w: World) {
     w.phase = w.beforeLoss;
     w.stats.score = Math.floor(w.stats.score * 0.8);
     Object.assign(w.player, {
-      hp: 200,
+      hp: maxHull,
+      shieldPulse: 0,
+      hurt: 0,
       shield: 0,
       grace: 165,
       fuel: 155,
@@ -119,7 +135,8 @@ export function continueRun(w: World) {
     w.lastX = -1;
     w.timer = 0;
     w.phase = "approach";
-    if (w.config.practice === w.level) enterBoss(w);
+    if (!w.config.practiceApproach && w.config.practice === w.level)
+      enterBoss(w);
   }
   w.events = [];
 }
@@ -146,7 +163,7 @@ export function step(w: World, input: Input = idle) {
   if (w.phase === "survival") w.endlessTicks++;
   if (w.phase === "approach" && w.time >= stageDuration[w.level]) {
     w.phase = "alarm";
-    w.timer = w.level === 1 ? arrivalTicks : 234;
+    w.timer = w.level <= 2 ? arrivalTicks : 234;
     emit(w, "alarm");
   } else if (w.phase === "alarm" && !--w.timer) enterBoss(w);
   dueWaves(w);

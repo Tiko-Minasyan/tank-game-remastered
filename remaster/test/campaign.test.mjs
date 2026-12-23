@@ -21,7 +21,7 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
     w.time = (level === 1 ? 3600 : 5400) - 1;
     step(w);
     assert.equal(w.phase, "alarm");
-    for (let i = 0; i < (level === 1 ? 108 : 234); i++) step(w);
+    for (let i = 0; i < (level <= 2 ? 108 : 234); i++) step(w);
     assert.equal(w.boss.stage, level);
     w.player.hp = 1;
     projectile(w, "slug", w.player.x, 505, 35, 50, 30, 30);
@@ -37,7 +37,7 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
     assert.equal(w.shots.length + w.enemies.length + w.rockets.length, 0);
     assert(w.player.hp > 0);
     if (level < 4) {
-      for (let i = 0; i < (level === 1 ? 300 : 180); i++) step(w);
+      for (let i = 0; i < (level <= 2 ? 300 : 180); i++) step(w);
       assert.equal(w.level, level + 1);
     }
   }

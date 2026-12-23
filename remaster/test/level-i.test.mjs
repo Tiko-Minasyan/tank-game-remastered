@@ -131,7 +131,7 @@ test("I • an off-center victory installs upgrades once, skips safely and prese
   assert.deepEqual(w.checkpoint, skip.checkpoint);
   step(w, { move: 1, boost: true, fire: true });
   assert.equal(w.player.x, 687);
-  assert.equal(w.player.load, 27);
+  assert.equal(w.player.load, 36);
   assert.equal(w.time, 1);
 });
 test("I • same input reaches the boss with the 60s approach and short entrance", () => {

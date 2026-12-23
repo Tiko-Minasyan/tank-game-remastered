@@ -8,7 +8,7 @@ import {
   WIDTH,
 } from "./model.ts";
 import type { World, Boss } from "./model.ts";
-import { queue } from "./enemies.ts";
+import { queue, spawn } from "./enemies.ts";
 import { fortress, fortStep } from "./fortress.ts";
 import { projectile, shock } from "./player.ts";
 import { fieldLeft, fieldRight, trap } from "./hazards.ts";
@@ -73,7 +73,7 @@ function patrol(b: Boss, v: number) {
 function pursuit(w: World, b: Boss) {
   if (b.action === "surge" && b.age >= b.end) {
     b.action = "patrol";
-    b.specialAt = b.age + (b.phase ? 224 : 300);
+    b.specialAt = b.age + (b.phase ? 240 : 300);
   }
   if (b.action === "patrol" && b.age >= b.specialAt) {
     b.action = "surge";
@@ -83,13 +83,13 @@ function pursuit(w: World, b: Boss) {
   b.x = approach(
     b.x,
     clamp(w.player.x, 75, WIDTH - 75),
-    b.action === "surge" ? 7.5 : 3,
+    b.action === "surge" ? 7.5 : b.phase ? 3.75 : 3,
   );
   if (b.fireAt - b.age === 11) emit(w, "lock", b.x);
   if (b.age >= b.fireAt) {
     projectile(w, "slug", b.x, b.y + b.h, 35, 50, 30 * w.rules.speed, 30);
     emit(w, "boom", b.x, b.y + b.h);
-    b.fireAt = b.age + Math.round((b.phase ? 54 : 60) * w.rules.interval);
+    b.fireAt = b.age + Math.round((b.phase ? 45 : 60) * w.rules.interval);
   }
 }
 function burst(w: World, b: Boss) {
@@ -105,19 +105,20 @@ function burst(w: World, b: Boss) {
       projectile(
         w,
         "bolt",
-        b.x + (b.shotIndex % 2 ? 31 : -31),
-        155,
+        b.x + (b.shotIndex % 2 ? 35 : -35),
+        168,
         40,
         40,
         8 * w.rules.speed,
         10,
       );
+      emit(w, "bolt", b.x + (b.shotIndex % 2 ? 35 : -35), 176);
       b.nextShot += 6;
     } else {
       projectile(w, "pulse", b.x, 155, 70, 130, 10 * w.rules.speed, 20);
       b.nextShot += b.shotIndex === 2 ? 18 : 12;
     }
-    if (!b.shotIndex) emit(w, "boom", b.x, 155);
+    if (!electric && !b.shotIndex) emit(w, "boom", b.x, 155);
     b.shotIndex++;
     b.burst--;
   }
@@ -133,7 +134,7 @@ function electric(w: World, b: Boss) {
   if (b.action === "pull" && b.age >= b.end) {
     b.action = "field";
     b.end = b.age + 150;
-    emit(w, "shock", b.x);
+    emit(w, "discharge", b.x);
   }
   if (b.action === "field" && b.age >= b.end) {
     b.action = "patrol";
@@ -224,29 +225,40 @@ function laser(w: World, b: Boss) {
 function escort(w: World, b: Boss) {
   if (w.time < w.nextEnemy || b.stage === 1 || b.stage === 4) return;
   const coil = b.stage === 2;
-  const limit = coil ? 1 + b.phase : 2 + b.phase;
+  if (coil) {
+    // The ward is an extra breakable plate, outside permanent family tiers.
+    const e = spawn(w, {
+      family: "gunner",
+      tier: 0,
+      x: 80 + random(w, "spawn", 1191),
+      y: -70,
+    });
+    e.ward = 1;
+    e.protected = true;
+    w.nextEnemy =
+      w.time +
+      Math.round(
+        (280 + random(w, "spawn", 190) - b.phase * 45) * w.rules.density,
+      );
+    return;
+  }
+  const limit = 2 + b.phase;
   if (w.enemies.length < limit) {
     const x = 80 + random(w, "spawn", 1191);
-    const n = !coil && b.phase && w.config.mode !== "Easy" ? 2 : 1;
+    const n = b.phase && w.config.mode !== "Easy" ? 2 : 1;
     queue(
       w,
       "Escort",
       Array.from({ length: n }, (_, i) => ({
         family: "gunner",
-        tier: coil ? 0 : b.phase ? 1 : 0,
+        tier: b.phase ? 1 : 0,
         x: clamp(x + i * (x > 675 ? -160 : 160), 50, 1300),
         y: 0,
       })),
       52,
     );
   }
-  w.nextEnemy =
-    w.time +
-    Math.round(
-      (coil
-        ? 280 + random(w, "spawn", 190) - b.phase * 45
-        : 500 - b.phase * 64) * w.rules.density,
-    );
+  w.nextEnemy = w.time + Math.round((500 - b.phase * 64) * w.rules.density);
 }
 export function bossStep(w: World, b: Boss) {
   savePosition(b);

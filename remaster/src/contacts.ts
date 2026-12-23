@@ -1,5 +1,5 @@
 import type { Box, Enemy, Part, Shot, World, Boss } from "./model.ts";
-import { emit, savePosition } from "./model.ts";
+import { emit, savePosition, approach } from "./model.ts";
 import { hurt, rewardHit } from "./player.ts";
 import { split } from "./enemies.ts";
 import { falloff } from "./hazards.ts";
@@ -37,6 +37,8 @@ function damage(w: World, target: Target, power: number) {
   }
   if ("family" in target) {
     target.hp -= power;
+    if (w.level === 2 && target.hp > 0 && target.tier)
+      emit(w, "plate", target.x, target.y + 35);
     if (target.hp <= 0) {
       w.stats.kills++;
       split(w, target);
@@ -97,7 +99,11 @@ export function contacts(w: World, lastShot = w.uid) {
     savePosition(s);
     if (s.type === "bolt") {
       const steering = w.rules.steering;
-      s.vx = Math.max(-steering, Math.min(steering, w.player.x - s.x));
+      s.vx = approach(
+        s.vx,
+        Math.max(-steering, Math.min(steering, (w.player.x - s.x) * 0.22)),
+        0.48,
+      );
     }
     s.x += s.vx;
     s.y += s.vy;

@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 const dodges = new WeakMap();
 const escapes = new WeakMap();
 // Common aim selection for comparisons. Reads no boss timers.
-export function selectTarget(w) {
+export function selectTarget(w, intercept = false) {
   const p = w.player.x;
   const candidates = w.enemies
     .map((e) => {
@@ -31,16 +31,92 @@ export function selectTarget(w) {
             ? 10
             : 190 - e.y / 2) +
         Math.abs(x - p) * 0.12;
+      // Rehearsed late approaches must not stall on an invulnerable guard
+      // while a column of runners crosses the line.
       return { x, value, needs: e.hp + e.ward - n, guarded: e.guarded };
     })
-    .filter((t) => t.needs > 0)
+    .filter((t) => t.needs > 0 && !(intercept && t.guarded))
     .sort((a, b) => a.value - b.value);
   return candidates[0];
+}
+// Use only visible rounds. Track the moving stream until it has cleared the rail.
+// Wait to boost until the stream is close, leaving fuel for a reversal.
+function crossFire(w, goal) {
+  const x = w.player.x,
+    b = w.boss;
+  const pull = b?.action === "pull",
+    field = b?.action === "field";
+  if (pull || field) {
+    if (!escapes.has(w)) escapes.set(w, b.x < 675 ? 1 : -1);
+    if (field && b.x + 325 >= 1310) escapes.set(w, -1);
+    if (field && b.x - 290 <= 40) escapes.set(w, 1);
+    const dir = escapes.get(w);
+    goal = pull ? (dir > 0 ? 1310 : 40) : b.x + dir * 390;
+  }
+  const near = w.shots.filter(
+    (s) => !s.friendly && s.y < 600 && s.y + s.h + s.vy * 29 > 515,
+  );
+  const usual = {
+    move: Math.abs(x - goal) < 4 ? 0 : Math.sign(goal - x),
+    boost: Math.abs(x - goal) > 160,
+  };
+  if (!near.length) return usual;
+  let best = Infinity,
+    result = usual;
+  // Allow some travel toward the target, followed by a single sustained dodge.
+  for (const before of [usual.move * 6, usual.move * 12, 0, -6, 6])
+    for (const after of [-6, 6, -12, 12])
+      for (const turn of [1, 6, 13, 22]) {
+        let cost = 0,
+          px = x,
+          fuel = w.player.fuel;
+        const shots = near.map((s) => ({ ...s }));
+        for (let i = 1; i <= 42; i++) {
+          const speed = i <= turn ? before : after;
+          const boost = Math.abs(speed) > 6 && fuel >= 2;
+          if (boost) cost += 2;
+          const prev = px;
+          px = clamp(px + Math.sign(speed) * (boost ? 12 : 6), 40, 1310);
+          fuel = boost ? fuel - 2 : Math.min(155, fuel + 0.7);
+          if (pull)
+            px += clamp(b.x - px, -2 * w.rules.speed, 2 * w.rules.speed);
+          cost += Math.abs(px - goal) * 0.015;
+          for (const s of shots) {
+            if (s.y >= 600) continue;
+            if (s.type === "bolt")
+              s.vx += clamp(
+                clamp((px - s.x) * 0.22, -w.rules.steering, w.rules.steering) -
+                  s.vx,
+                -0.48,
+                0.48,
+              );
+            const prevX = s.x;
+            s.x += s.vx;
+            s.y += s.vy;
+            if (s.y + s.h > 520) {
+              const gap =
+                Math.min(Math.abs(s.x - px), Math.abs(prevX - prev)) -
+                40 -
+                s.w / 2;
+              if (gap < 0.1) {
+                cost += 10000 - i * 38;
+                s.y = 600;
+              } else if (gap < 10) cost += 3;
+            }
+          }
+          if (cost >= best) break;
+        }
+        if (cost < best) {
+          best = cost;
+          result = { move: Math.sign(before), boost: Math.abs(before) > 6 };
+        }
+      }
+  return result;
 }
 export function pilot(w, dismantle = false, alternate = false, spec = {}) {
   const p = w.player.x,
     b = w.boss;
-  const target = selectTarget(w);
+  const target = selectTarget(w, spec.intercept);
   let aim = target?.x ?? w.plans[0]?.units[0].x ?? 675,
     shoot = !!target && !target.guarded && Math.abs(p - aim) < (spec.aim ?? 32),
     goal = aim,
@@ -64,6 +140,8 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
     if (!target) goal = lead;
     shoot ||= Math.abs(p - lead) < (b.fort ? 43 : 64);
     burst = Math.abs(p - lead) < 44;
+    if (b.stage === 1 && w.player.ammo <= 1)
+      shoot = !!target && Math.abs(target.x - p) < 32;
     if (b.stage === 1) {
       if (!target) goal = b.x;
       if (b.fireAt - b.age === (spec.lead ?? 8))
@@ -74,25 +152,8 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
       const dodge = dodges.get(w);
       if (dodge && b.age < dodge.until) goal = p + dodge.sign * 140;
     }
-    // The alternate policy commits to a long runway from off-center
-    // charges. It also waits longer to sidestep fortress rounds.
+    // Select the longer escape once per magnetic pull.
     if (b.action === "patrol") escapes.delete(w);
-    if (b.action === "pull" || b.action === "field") {
-      if (!escapes.has(w))
-        escapes.set(w, !alternate ? 0 : b.x < 530 ? 1 : b.x > 835 ? -1 : 0);
-      const side = escapes.get(w);
-      goal = side
-        ? b.action === "pull"
-          ? side > 0
-            ? 1310
-            : 40
-          : b.x + side * 355
-        : b.action === "pull"
-          ? b.x < 675
-            ? 1310
-            : 40
-          : b.x + (b.x < 675 ? 360 : -330);
-    }
     if (b.action === "seek" || b.action === "return")
       goal = clamp(goal, 310, 1040);
     if (b.action === "sweep") {
@@ -103,7 +164,8 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
         shoot ||= Math.abs(p - b.x - dir * 20 * b.scanSpeed) < 79;
     }
   }
-  const lateDodge = alternate && b?.stage === 4;
+  if (w.level === 2) return { ...crossFire(w, goal), fire: shoot };
+  const lateDodge = (alternate || dismantle) && b?.stage === 4;
   const danger = w.shots.filter(
     (s) =>
       !s.friendly &&
@@ -189,18 +251,18 @@ export function rehearsed(w) {
     const spec = [
       {},
       { turn: 12 },
-      { run: 80, beat: 32, aim: 18 },
+      { beat: 32, aim: 18 },
       {},
-      { run: 65, aim: 18 },
+      w.boss ? {} : { intercept: true, dodge: 460 },
     ][w.level];
     return pilot(w, false, w.level === 2, spec);
   }
   const spec = [
     {},
     { lead: 10, turn: 12 },
-    { run: 135, beat: 80, aim: 39 },
-    {},
-    w.boss ? {} : { aim: 27, dodge: 468 },
+    { beat: 80, aim: 39 },
+    w.boss ? {} : { intercept: true, dodge: 460 },
+    w.boss ? {} : { aim: 27, dodge: 468, intercept: true },
   ][w.level];
   return pilot(w, false, true, spec);
 }

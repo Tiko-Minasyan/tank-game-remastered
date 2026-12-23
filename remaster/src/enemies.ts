@@ -19,7 +19,16 @@ export const maxTier = (family: Family, level: number) =>
 const rosters: Family[][] = [
   [],
   ["runner", "runner", "runner", "runner", "runner", "sprinter"],
-  ["runner", "runner", "runner", "sprinter", "gunner", "gunner", "sniper"],
+  // Ordinary Level II draws. Persistent snipers are rare and independent.
+  [
+    ...Array<Family>(11).fill("runner"),
+    ...Array<Family>(4).fill("sprinter"),
+    "gunner",
+    "gunner",
+    "gunner",
+    "gunner",
+    "sniper",
+  ],
   [
     "runner",
     "runner",
@@ -51,7 +60,7 @@ export function armor(w: World, f: Family) {
   const cap = maxTier(f, w.level);
   let tier = 0;
   const chance =
-    w.level === 5 ? Math.min(96, 45 + w.time / 270) : w.level === 2 ? 40 : 37;
+    w.level === 5 ? Math.min(96, 45 + w.time / 270) : w.level === 2 ? 30 : 37;
   while (tier < cap && roll(w, 100) < chance) tier++;
   return tier;
 }
@@ -88,17 +97,18 @@ export function budget(w: World) {
 function count(w: World) {
   return w.enemies.length + w.plans.reduce((n, p) => n + p.units.length, 0);
 }
-export const jumpLimit = 480;
+export const jumpLimit = 480,
+  stationJump = 675;
 export const windup = 49,
   rush = windup + 24;
 export const waveLead = (w: World) =>
-  w.level === 1
+  w.level <= 2
     ? Math.min(90, Math.round(60 * w.rules.lead))
     : Math.round(60 * w.rules.lead);
 function ordinary(w: World) {
   const pool = rosters[Math.min(4, w.level)];
   let f = pool[roll(w, pool.length)];
-  if (w.level < 5) {
+  if (w.level >= 3 && w.level < 5) {
     const ranged = w.enemies.filter((e) => band(e.family));
     if (
       (band(f) &&
@@ -108,11 +118,12 @@ function ordinary(w: World) {
     )
       f = "runner";
   }
-  const bounded = w.level === 1 && w.lastX >= 0;
-  const lo = bounded ? Math.max(40, w.lastX - jumpLimit) : 40;
-  const hi = bounded ? Math.min(1310, w.lastX + jumpLimit) : 1310;
+  const limit = w.level === 2 ? stationJump : jumpLimit;
+  const bounded = w.level <= 2 && w.lastX >= 0;
+  const lo = bounded ? Math.max(40, w.lastX - limit) : 40;
+  const hi = bounded ? Math.min(1310, w.lastX + limit) : 1310;
   let x = lo + roll(w, hi - lo + 1);
-  if (w.lastX >= 0 && w.level > 1 && w.level < 5)
+  if (w.lastX >= 0 && w.level > 2 && w.level < 5)
     x = clamp(x, w.lastX - 1050, w.lastX + 1050);
   w.lastX = x;
   spawn(w, { family: f, tier: armor(w, f), x, y: 0 });
@@ -163,6 +174,22 @@ export function formation(w: World, shape: Shape) {
     }
     return units;
   }
+  if (l === 2) {
+    if (shape === "Triangle") {
+      at("runner", -36, -146, true);
+      at("runner", 36, -146, true);
+      at("runner", 0, -70, true);
+    } else if (shape === "Pincer") {
+      const gap = 170 + roll(w, 110);
+      const center = clamp(x, 40 + gap, 1310 - gap);
+      at("runner", center - x - gap, -70, true);
+      at("sprinter", center - x + gap, -70, true);
+    } else {
+      for (const dx of [-155, 0, 155])
+        at(shape === "Mixed" && !dx ? "sprinter" : "runner", dx, -70, true);
+    }
+    return units;
+  }
   switch (shape) {
     case "Triangle": {
       const rows = l >= 3 && w.waves % 2 === 0 ? 3 : 2;
@@ -202,28 +229,19 @@ export function formation(w: World, shape: Shape) {
   return units;
 }
 export function queue(w: World, name: string, units: Spawn[], wait = 60) {
-  if (count(w) + units.length > budget(w)) return false;
+  if (w.level !== 2 && count(w) + units.length > budget(w)) return false;
   w.plans.push({
     name,
     units,
     due:
-      w.time + (w.level === 1 ? waveLead(w) : Math.round(wait * w.rules.lead)),
+      w.time + (w.level <= 2 ? waveLead(w) : Math.round(wait * w.rules.lead)),
   });
   emit(w, "alarm", units[0]?.x, 30);
   return true;
 }
 export function dueWaves(w: World) {
   for (const plan of w.plans)
-    if (w.time === plan.due)
-      for (const s of plan.units) {
-        const e = spawn(w, s);
-        // The coil guard's extra plate is a one-hit ward. A Level II
-        // gunner has no permanent armor tiers yet.
-        if (w.boss?.stage === 2 && plan.name === "Escort") {
-          e.ward = 1;
-          e.protected = true;
-        }
-      }
+    if (w.time === plan.due) for (const s of plan.units) spawn(w, s);
   w.plans = w.plans.filter((p) => p.due > w.time);
 }
 export function schedule(w: World) {
@@ -232,10 +250,11 @@ export function schedule(w: World) {
   const density = w.rules.density / pressure;
   const fight = w.phase === "fight";
   if (!fight && w.phase !== "alarm" && w.time >= w.nextEnemy) {
-    if (count(w) >= budget(w)) w.nextEnemy = w.time + 15;
+    if (w.level !== 2 && count(w) >= budget(w)) w.nextEnemy = w.time + 15;
     else {
       const f = ordinary(w);
-      const base = f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
+      const base =
+        w.level === 2 ? 90 : f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
       w.nextEnemy = w.time + Math.max(5, Math.round(base * density));
     }
   }
@@ -253,7 +272,9 @@ export function schedule(w: World) {
       const pick = roll(w, 4);
       name =
         pick < 2 ? "Triangle" : pick === 2 && !w.boss?.phase ? "Wall" : "Mixed";
-    } else name = formations[roll(w, available)];
+    } else if (w.level === 2)
+      name = (["Wall", "Mixed", "Mixed", "Pincer"] as const)[roll(w, 4)];
+    else name = formations[roll(w, available)];
     if (queue(w, name, formation(w, name))) {
       w.waves++;
       w.nextWave += Math.max(
@@ -274,6 +295,42 @@ export function split(w: World, e: Enemy) {
       tier: 0,
       small: true,
     });
+}
+// The same pivot and muzzle are used by the simulation and renderer.
+export function aim(e: Enemy, mark: number, x = e.x, y = e.y) {
+  const dy = 556 - (y + 35),
+    dx = mark - x,
+    dist = Math.hypot(dx, dy);
+  const ux = dx / dist,
+    uy = dy / dist,
+    barrel = e.family === "sniper" ? 62 : 42;
+  return { ux, uy, x: x + barrel * ux, y: y + 35 + barrel * uy };
+}
+export const sniperSpeed = 64;
+function stationFire(w: World, e: Enemy) {
+  const sniper = e.family === "sniper";
+  if (!e.wind) e.wind = sniper ? Math.round(85 * w.rules.lead) : 24;
+  if (e.wind > 1) e.mark = w.player.x;
+  if (sniper && e.wind === 10) emit(w, "lock", e.x, e.y);
+  if (--e.wind) return;
+  const a = aim(e, e.mark);
+  const v = (sniper ? sniperSpeed : 7.4) * w.rules.speed;
+  const d = sniper ? 17 : 19;
+  projectile(
+    w,
+    sniper ? "sniper" : "ball",
+    a.x,
+    a.y - d / 2,
+    d,
+    d,
+    v * a.uy,
+    sniper ? 24 : 13,
+    v * a.ux,
+  );
+  emit(w, sniper ? "rifle" : "gun", a.x, a.y);
+  e.delay = Math.round(
+    (sniper ? 155 : e.protected && w.boss?.phase ? 65 : 84) * w.rules.interval,
+  );
 }
 function snipe(w: World, e: Enemy) {
   if (e.wind === 0) {
@@ -315,7 +372,8 @@ export function enemyStep(w: World) {
     }
     if (e.delay > 0) e.delay--;
     if (band(f)) {
-      const stop = f === "gunner" ? 204 : 168;
+      const stop =
+        f === "gunner" ? 204 : w.level === 2 && f === "sniper" ? 44 : 168;
       if (e.y < stop) e.y = Math.min(stop, e.y + 4 * speed);
       else if (f === "drainer")
         e.x = approach(e.x, clamp(w.player.x, 140, 1210), 1.45 * speed);
@@ -324,6 +382,10 @@ export function enemyStep(w: World) {
         if (e.x <= 35 || e.x >= 1315) e.dir *= -1;
       }
       if (e.y >= stop && !e.delay) {
+        if (w.level === 2) {
+          stationFire(w, e);
+          continue;
+        }
         if (f === "sniper") snipe(w, e);
         if (f === "launcher") {
           rocket(w, w.player.x, 78);
@@ -348,12 +410,12 @@ export function enemyStep(w: World) {
     } else {
       let v = e.small ? 3.2 : f === "runner" && !e.tier && !e.formation ? 3 : 2;
       if (f === "sprinter") {
-        const start = w.level === 1 ? windup : 108,
-          go = w.level === 1 ? rush : 150;
+        const start = w.level <= 2 ? windup : 108,
+          go = w.level <= 2 ? rush : 150;
         // A rusher in a wall rolls in alongside its squad before winding up.
         v =
           e.age < start
-            ? w.level === 1 && e.formation
+            ? w.level <= 2 && e.formation
               ? 2
               : 1.35
             : e.age < go
@@ -371,8 +433,7 @@ export function enemyStep(w: World) {
     if (e.y + e.h > 600) {
       e.hp = 0;
       w.stats.breaches++;
-      hurt(w, 50);
-      emit(w, "breach", e.x, 570);
+      hurt(w, 50, false, e.x);
     }
   }
   w.enemies = w.enemies.filter((e) => e.hp > 0);
