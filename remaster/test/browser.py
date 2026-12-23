@@ -38,6 +38,11 @@ with sync_playwright() as pw:
     page.evaluate("document.fonts.ready")
     page.evaluate("events=>{window.recording=events}",run["events"])
     page.evaluate("document.querySelector('#sound').click();document.querySelector('#start').click();anchor()")
+    assert run["marks"]["station"]-run["marks"]["departure"]==300
+    def supplies():
+        return page.evaluate("""() => ['score','ammo','fuel','hull'].map(
+            id=>document.getElementById(id).textContent.trim()
+        )""")
     for key,frame in run["marks"].items():
         score = page.evaluate("n=>replayTo(n)",frame)
         print(key, frame, score, flush=True)
@@ -45,12 +50,34 @@ with sync_playwright() as pw:
             dest=Path(sys.argv[2])
             dest.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=dest/(key+".jpg"),quality=90)
+        if key=="departure":
+            assert page.locator("#skip").is_visible()
+            assert page.locator("#rig").get_attribute("data-level")=="1"
+            before=supplies()
+        if key=="station":
+            after=supplies()
+            assert before[0]==after[0] and before[3]==after[3]
+            assert "10 / 10" in after[1] and "100%" in after[2]
+            assert page.locator("#rig").get_attribute("data-level")=="2"
+            assert not page.locator("#skip").is_visible()
         if key=="clear":
             assert str(run["clearScore"]) in score
             assert page.locator("#title").text_content()=="Campaign clear"
             page.evaluate("document.querySelector('#actions button').click();anchor()")
     assert page.locator("#title").text_content()=="Survival ended"
     assert str(run["score"]) in score
+    # Repeat the same approach. Skip the departure with the documented key.
+    page.reload()
+    page.wait_for_selector("#start:enabled")
+    page.evaluate("events=>{window.recording=events}",run["events"])
+    page.evaluate("document.querySelector('#sound').click();document.querySelector('#start').click();anchor()")
+    tick=run["marks"]["departure"]
+    page.evaluate("n=>replayTo(n)",tick)
+    assert before==supplies()
+    page.keyboard.press("Enter")
+    page.evaluate("n=>replayTo(n)",tick+1)
+    assert after==supplies()
+    assert page.locator("#rig").get_attribute("data-level")=="2"
     assert not errors, errors
     print("Offline playback matched the simulation in Chromium",browser.version)
     browser.close()

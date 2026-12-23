@@ -144,3 +144,42 @@ test("I • same input reaches the boss with the 60s approach and short entrance
   assert.equal(w.boss.fireAt, 70);
   assert.equal(w.nextWave - w.time, 840);
 });
+
+test("I • sound cues track actual shot and wave times without affecting gameplay", async () => {
+  const { cues, musicLevel } = await import("../src/cues.ts");
+  const w = start(config("Normal", 5)),
+    muted = start(config("Normal", 5));
+  let lock = -1,
+    shots = 0,
+    waves = 0,
+    mounts = 0,
+    motor = 0;
+  while (w.level === 1 && w.tick < 8000) {
+    const input = pilot(w);
+    step(w, input);
+    step(muted, input);
+    const sounds = cues(w);
+    const has = (name) => sounds.some(([key]) => key === name);
+    if (w.plans.some((plan) => plan.due - w.time === 75)) {
+      assert.ok(has("warn"));
+      waves++;
+    }
+    if (w.boss && w.events.some((e) => e.kind === "lock")) {
+      assert.ok(has("loader"));
+      lock = w.tick;
+    }
+    if (w.boss && has("main")) {
+      assert.equal(w.tick - lock, 11);
+      shots++;
+    }
+    if (w.boss && has("motor")) motor++;
+    if (w.departure) {
+      assert.ok(musicLevel(w) < 0.17);
+      if (has("install")) mounts++;
+    }
+  }
+  assert.equal(w.level, 2);
+  assert.ok(shots > 20 && motor > 1 && waves >= 4);
+  assert.equal(mounts, 1);
+  assert.deepEqual(w, muted);
+});

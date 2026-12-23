@@ -12,16 +12,20 @@ function moving(strategy) {
     let front;
     for (const e of w.enemies) if (!front || e.y > front.y) front = e;
     const center = front?.x ?? w.boss.x;
-    const span = front ? 30 : 310;
+    // Explore turn distances on seeds 1–20, then compare on fresh seeds.
+    const compact = strategy === "compact" || strategy === "reserve";
+    const span = compact ? (front ? 100 : 265) : front ? 30 : 310;
     if (p >= 1304) dir = -1;
     else if (p <= 46) dir = 1;
-    else if (strategy === "sweep") {
+    else if (strategy === "sweep" || compact) {
       if (p >= center + span) dir = -1;
       else if (p <= center - span) dir = 1;
     }
     const target = selectTarget(w);
+    const allowBoss = strategy !== "reserve" || w.player.ammo > 1;
     const fire =
-      Math.abs(p - w.boss.x) < 64 || (target && Math.abs(target.x - p) < 32);
+      (allowBoss && Math.abs(p - w.boss.x) < (compact ? 37 : 64)) ||
+      (target && Math.abs(target.x - p) < 32);
     return { move: dir, fire };
   };
 }
@@ -51,7 +55,7 @@ const first = Number(process.argv[2] ?? 101),
   count = Number(process.argv[3] ?? 100);
 for (const mode of ["Normal", "Classic"]) {
   for (const practice of [true, false]) {
-    for (const strategy of ["timed", "edges", "sweep"]) {
+    for (const strategy of ["timed", "edges", "sweep", "compact", "reserve"]) {
       const runs = [];
       for (let n = first; n < first + count; n++) {
         const result = fight(mode, n, strategy, practice);
