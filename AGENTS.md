@@ -16,9 +16,9 @@ The owner developed the original game while learning JavaScript. Its high skill 
 - `cd remaster && npm ci && npm test && npm run build` with Node 24. From there, run `python test/ui.py` and `python test/browser.py` with Python Playwright and Chromium installed. The second plays a full keyboard trace in the portable build.
 - `cd remaster && node test/balance.mjs 100` compares the same pilot on the first 100 seeds in each preset. Report its limitations.
 
-- `python3 -m http.server 8000 --bind 127.0.0.1` from the root. Open / for the old game, /concepts/ to compare art and /concepts/lab.html for an experimental duel. The legacy page starts blank. Press Enter and use arrows, Space and later Shift. The original requires jQuery from the Google CDN.
+- `python3 -m http.server 8000 --bind 127.0.0.1` from the root. Open / for the remaster, /original/ for the old game, /concepts/ to compare art and /concepts/lab.html for an experimental duel. The legacy page starts blank. Press Enter and use arrows, Space and later Shift. The original requires jQuery from the Google CDN.
 - `node research/tools/check.cjs` checks deterministic results, contract tests and local links. See research/README.md for individual commands. The original simulation adapter requires the exact JS blob. Use a separate checkout for these tests after migration. Never treat a forced late-boss fixture as an end-to-end win.
-- `git diff --exit-code origin/legacy-2022 -- index.html js img sounds .vscode` verifies baseline parity during pre-production. It is historical evidence, not a ban on future approved remaster changes.
+- `git diff --exit-code origin/legacy-2022 HEAD:original` verifies the entire preserved game. The root index.html forwards to remaster/index.html with query and hash intact.
 
 ## Engineering rules
 

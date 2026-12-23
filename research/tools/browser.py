@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         page.on("pageerror",lambda err: errors.append(str(err)))
         page.route('https://ajax.googleapis.com/**',lambda route: route.abort() if offline else route.fulfill(path=jquery,content_type='application/javascript'))
         # Attach the deterministic clock after jQuery has initialized.
-        page.goto((root/'index.html').as_uri())
+        page.goto((root/'original'/'index.html').as_uri())
         page.wait_for_function('Array.from(document.querySelectorAll("canvas")).length===1',polling=50)
         if not offline:
             page.evaluate('Promise.all([playerImg,backgroundImg,enemy1Img,boss1Img,boss2Img,boss3Img,boss4Img,explosionImg].map(i=>i.decode()))')

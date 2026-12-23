@@ -2,7 +2,7 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Level I review · North Pass** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **remaster/index.html** in a browser. It runs offline. The root page still runs the 2022 original.
+**Level I review · North Pass** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
 
 Play four stages through the modular Juggernaut and keep your victory when you enter bossless Level V. **Practice** jumps straight to any boss or Survival with the appropriate upgrades. Try the Sweeper’s moving opening or disable the Juggernaut’s engines before going for the core. Combat difficulty and retry rules are independent.
 
@@ -28,7 +28,7 @@ The opening now takes place on a frozen railway. Watch the engines for a rush, k
 
 [Download the project ZIP](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **concepts/index.html** for the five full-size illustrations and the original capture. Open **concepts/lab.html** to play a short duel. The gallery and duel work offline. Switch styles during an attack, use ← →, Space and Shift, or the on-screen touch controls. P pauses and R restarts. The duel is a simplified, silent visual experiment.
 
-To run the 2022 game, serve the project root with `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/. The legacy page requires internet access for jQuery. It starts blank. Press Enter, move with the arrows, fire with Space, and boost with Shift from stage two. After death, Enter reloads and a second press starts the next run. Use a 60 Hz display mode for a closer match to the research baseline.
+To run the 2022 game, serve the project root with `python3 -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/original/. The legacy page requires internet access for jQuery. It starts blank. Press Enter, move with the arrows, fire with Space, and boost with Shift from stage two. After death, Enter reloads and a second press starts the next run. Use a 60 Hz display mode for a closer match to the research baseline.
 
 ### Findings about the original
 

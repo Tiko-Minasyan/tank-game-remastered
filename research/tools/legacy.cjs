@@ -3,7 +3,7 @@
 const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto");
-const code = fs.readFileSync(path.join(__dirname, "../../js/main.js"), "utf8");
+const code = fs.readFileSync(path.join(__dirname, "../../original/js/main.js"), "utf8");
 if (
   crypto
     .createHash("sha1")
@@ -11,7 +11,7 @@ if (
     .digest("hex") !== "1fdf839beff0bef81a83617b884bb14e56dbbec8"
 )
   throw Error(
-    "Lab requires the 2022 js/main.js. Use a separate checkout or restore it in a scratch copy.",
+    "Lab requires the 2022 original/js/main.js. Use a separate checkout or restore it in a scratch copy.",
   );
 // Bind implicit globals per trial so runs never share scheduled callbacks.
 const globals =

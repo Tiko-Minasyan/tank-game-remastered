@@ -1,6 +1,6 @@
 # Tank Game Remastered · North Pass review build
 
-Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. In a repository download the root page is the 2022 game. This page is the remaster. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See the [North Pass playtest and measurements](LEVEL_I_REVIEW.md) for the current `level-i-1` rules. Alpha records are separate.
+Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. Opening the repository root launches this same game and preserves URL parameters. The [2022 game](../original/index.html) is in its own directory. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See the [North Pass playtest and measurements](LEVEL_I_REVIEW.md) for the current `level-i-1` rules. Alpha records are separate.
 
 ## Play a run
 

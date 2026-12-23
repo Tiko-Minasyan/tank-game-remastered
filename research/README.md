@@ -1,6 +1,6 @@
 # Legacy lab
 
-All experiments use the exact [2022 program](../js/main.js). The lab refuses a different game blob. The player never needs this directory to play. Use a separate checkout of this research commit after production changes.
+All experiments use the exact [2022 program](../original/js/main.js). The lab refuses a different game blob. The player never needs this directory to play. Use a separate checkout of this research commit after production changes.
 
 ## Reproduce from the repository root
 
