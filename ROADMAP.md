@@ -2,9 +2,9 @@
 
 ## Current position
 
-**Pressure awaits human review.** [I–II follow-up](remaster/PLAYTEST_II_REVIEW.md) doubles ordinary frequency, increases wave sizes and sniper weight, and shares the reviewed units and cues across the campaign. Compare the standard field with the optional 12% expansion. Resolve pressure and phone readability before further encounter design.
+**[Pass A](remaster/PLAYABILITY_REVIEW.md) awaits owner approval.** The owner accepted the wider field and found [Pressure](remaster/PLAYTEST_II_REVIEW.md) too dense. The new build restores room for misses with every I–II formation still present. Check Classic reserves, sniper timing, slow hull recovery and enraged escorts before proceeding. Keep the [Level III rework](LEVEL_III_DESIGN.md) on hold. Once approved, begin with a separate III target and armor budget.
 
-[Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 game in `original/` and legacy branch are intact. The gate table lists the evidence still needed for sign-off. The old Easy 2 fixture still clears and enters Survival. The other three historical fixtures lose on this build. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
+[Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 game in `original/` and legacy branch are intact. The gate table lists the evidence still needed for sign-off. None of the four historical routes clears this build. Easy 2 beats the two reviewed bosses and dies in III. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
 
 ## Dependency order
 

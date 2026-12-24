@@ -1,10 +1,10 @@
-# Tank Game Remastered · Pressure review build
+# Tank Game Remastered · Pass A review build
 
-Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. Opening the repository root launches this same game and preserves URL parameters. The [2022 game](../original/index.html) is in its own directory. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See [Pressure results and field comparison](PLAYTEST_II_REVIEW.md) for current rules `pressure-1` and `pressure-1-wide`. The [Power Station playtest notes](LEVEL_II_REVIEW.md) describe the prior build. [North Pass measurements](LEVEL_I_REVIEW.md) and older records remain separate.
+Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. Opening the repository root launches this same game and preserves URL parameters. The [2022 game](../original/index.html) is in its own directory. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See [Pass A](PLAYABILITY_REVIEW.md) for current rules `playability-a1` and `playability-a1-compact`. [Pressure](PLAYTEST_II_REVIEW.md) and [Power Station](LEVEL_II_REVIEW.md) describe previous builds. [North Pass measurements](LEVEL_I_REVIEW.md) and older records remain separate.
 
 ## Play a run
 
-Choose a combat preset, then choose what happens on death. Changing the preset restores its default retry setting. **Start campaign** begins at I. **Practice → II / Power Station + boss** includes the 90-second approach. The other practice options jump to a boss or Survival at full health with that stage's equipment and full available shield. The entire practice session stays unranked. **Field manual** explains the warnings and module abbreviations.
+Choose a combat preset, then choose what happens on death. Changing the preset explicitly restores its default retry setting. The last preset, retry choice and sound setting survive reload when local storage is available. **Start campaign** begins at I. **Practice → II / Power Station + boss** includes the 90-second approach. The other practice options jump to a boss or Survival at full health with that stage's equipment and full available shield. The entire practice session stays unranked. **Field manual** explains the warnings and module abbreviations.
 
 | Control | Action |
 |---|---|
@@ -12,7 +12,7 @@ Choose a combat preset, then choose what happens on death. Changing the preset r
 | Space | Fire straight up. Hold for sustained fire or let the magazine refill before a wave. |
 | Shift | Boost while moving from Level II. Choose the long side of the rail during the pull. Shock restores fuel. |
 | E | Launch a heavy shell from IV. Hit a cluster or the core beside a live module. |
-| Enter or Skip | Shorten the rail transfer after the Pursuer or Electromagnet. |
+| Enter or Skip | Skip salvage and travel after any boss or shorten the destruction sequence. |
 | M | Toggle game audio. |
 | P or Esc | Pause and resume. Losing focus pauses and clears held controls. |
 
@@ -20,28 +20,28 @@ On a touchscreen play in landscape. Slide between the arrows and use the outer d
 
 ## First-pass rules
 
-The default rail spans a fixed 1350 × 600 world. Add `?field=wide` for the separate 1512 × 672 playtest. The numbers below use the default. Player center ranges from 40 to 1310. At 60 ticks per second, speed is 360 px/s or 720 boosted before impairments. Full traverse takes 212 ticks at normal speed. Fuel capacity is 155. Spending 2 per moving boost tick gives 77 consecutive ticks, insufficient for a full boosted traverse. Recovery is 0.7 per unboosted tick without interference. Holding through exhaustion waits for 12 fuel. Hull starts at 200.
+The default rail spans a fixed 1512 × 672 world. Add `?field=compact` for the previous 1350 × 600 geometry with separate scores. The numbers below use the default. Player center ranges from 40 to 1472. At 60 ticks per second, speed is 360 px/s or 720 boosted before impairments. Full traverse takes 239 ticks at normal speed. Fuel capacity is 155. Spending 2 per moving boost tick gives 77 consecutive ticks, insufficient for a full boosted traverse. Recovery is 0.7 per unboosted tick without interference. Holding through exhaustion waits for 12 fuel. Hull starts at 200.
 
-Regular shells travel at 900 px/s. Recoil is 9 ticks. The ten-round magazine is independent of shots in flight. Reload runs continuously whenever the magazine is below ten. Firing preserves partial progress. The current intervals are 800 ms on I, 600 ms on II, 450 ms on III and 300 ms from IV. The later intervals are provisional. Held fire resumes when a shell is ready. A successful direct hit repairs 0.5 hull plus the ongoing 0.15 hull/s, both scaled by difficulty. Shield charges independently at 1.5/s from III. An enemy hit scores 3, a boss or component hit 1 and a miss costs 1 down to zero. Splash cannot multiply the hit reward.
+Regular shells travel at 900 px/s. Recoil is 9 ticks. The ten-round magazine is independent of shots in flight. Reload runs continuously whenever the magazine is below ten. Firing preserves partial progress. The current intervals are 800 ms on I, 600 ms on II, 450 ms on III and 300 ms from IV. The later intervals are provisional. Held fire resumes when a shell is ready. A successful direct hit repairs 0.2 hull plus the ongoing 0.05 hull/s, both scaled by difficulty. Shield charges independently at 1.5/s from III. An enemy hit scores 3, a boss or component hit 1 and a miss costs 1 down to zero. Splash cannot multiply the hit reward.
 
 | Stage | Approach | Fight and first-pass numbers | Reward |
 |---|---:|---|---|
 | I · Pursuer | 60 s | 60 HP, 30-damage shells, tracking surge. Classic cadence drops from 60 to 45 ticks at 30% HP. Keep intercepting formations. | Boost and 600 ms per shell, down from 800 ms |
-| II · Electromagnet | 90 s | 100 HP, eight partially homing bolts per volley, pull for 200 ticks then discharge for 150. Each contact tick deals 1 hull damage and grants 3 fuel. At 30% HP the volleys, specials and escorts intensify. | 60 charged shield |
+| II · Electromagnet | 90 s | 100 HP, eight partially homing bolts per volley, pull for 200 ticks then discharge for 150. Each contact tick deals 1 hull damage and grants 3 fuel. The first plated gunner enters at tick 140, then every 210–350 reference ticks. At 30% HP volleys and specials intensify, escort delays drop by 34 ticks and 25% of arrivals are pairs. | 60 charged shield |
 | III · Sweeper | 90 s | 100 HP, 20-damage pulses and a moving beam. A continuous beam contact costs 50 once. At 70% and 30% HP add arcs, one then two trap slots and faster sweeps. Classic scan speeds are 60, 90 and 120 px/s. | 300 ms reload, 60 more shield capacity and heavy shell |
 | IV · Juggernaut | 90 s | 150 HP exposed core, two 16 HP engines, two 12 HP doors, four utility bays and four reserves at 13 HP each. Escalates at 75%, 50% and 25%. | Recorded campaign clear. On entry to V, gain 80 shield and raise the cap to 200. |
 | V · Survival | Endless | All ten families. Budget grows by one every 30 s. Increasing armor, speed and spawn pressure. No boss or further permanent upgrades. | One life. Survival loss keeps the campaign clear. |
 
 The first two bosses arrive over 108 ticks. Later approaches end with a 234-tick alarm. A boss kill wins a lethal trade, clears active threats, adds 50 points and repairs up to 60 hull. New levels refill ammunition and fuel. The heavy shell does 7 central damage with 175 px splash falloff, travels at 540 px/s and has a separate 22 s cooldown.
 
-- **Enemy pressure.** Runners and sprinters debut in I, gunners and snipers in II, armed runners, guards, launchers and Drainers in III, splitters and support drones in IV. Each extra normal hit requires a pair of bolted plates. The Electromagnet’s gunners carry one extra plate pair. Later external wards have cyan rings. I–II use a 45-tick base ordinary interval and no crowd limit. II draws 15% snipers. Aimed fire can overlap throughout the campaign. Later stages use a shared budget. Splitter offspring can briefly exceed it.
-- **Damage warnings.** A rocket measures distance from the player's center to the locked location, with zero damage at or beyond the marked radius. Snipers track until late in the windup. Prioritize them if close. A Drainer works within 295 horizontal pixels during its active window. The strongest effect wins. A trap reduces speed to 32% for occupants and lasts 11 seconds. The trap and beam slows do not multiply.
-- **Sweeper.** Cross on the green rail cue after the trailing segments clear. Segments collide at ages 13–22 ticks. The arc gap drifts and must contain the full 80 px vehicle. Late phases add a second arc and reversing scans. Avoid trapping yourself by spending boost before the opening.
+- **Enemy pressure.** Runners and sprinters debut in I, gunners and snipers in II, armed runners, guards, launchers and Drainers in III, splitters and support drones in IV. Each extra normal hit requires a pair of bolted plates. The Electromagnet’s gunners carry one extra plate pair. Later external wards have cyan rings. I–II use a 65-tick base ordinary interval and no crowd limit. II draws 15% snipers. Aimed fire can overlap throughout the campaign. Later stages use a shared budget. Splitter offspring can briefly exceed it.
+- **Damage warnings.** A rocket measures distance from the player's center to the locked location, with zero damage at or beyond the marked radius. Snipers track until late in the windup and release a nonhoming round at 76 px/tick times preset speed. Prioritize them if close. A Drainer works within 295 horizontal pixels during its active window. The strongest effect wins. A trap reduces speed to 32% for occupants and lasts 11 seconds. The trap and beam slows do not multiply.
+- **Sweeper.** Cross on the green rail cue after the trailing segments clear. Segments collide at ages 18–27 ticks. The arc gap drifts and must contain the full 80 px vehicle. Late phases add a second arc and reversing scans. Avoid trapping yourself by spending boost before the opening.
 - **Juggernaut.** Engines affect both travel axes. The chassis stops descending at y = 220 and fires more aggressively. The core stays vulnerable. Doors launch announced squads. Up to three utility modules run for five seconds per power window. Global EM cannot be selected with a rocket or trap module. Live reserves retain damage through swaps. A destroyed module stays gone and leaves at least five seconds of vacancy. Try disabling both engines and compare with an immediate core rush on the same seed.
 
 ### Retries and score
 
-Easy defaults to respawn, Normal to level retry, Hard to two level retries across the campaign and Classic to run-ending death. All four settings can be mixed with any combat preset. Combat changes warning lead, cadence, projectile speed, steering, recovery and density. Boss HP is shared.
+Easy defaults to respawn, Normal to level retry, Hard to two level retries across the campaign and Classic to run-ending death. Any preset can be paired with any policy, including a limit of one, two or three retries. Combat changes warning lead, cadence, projectile speed, steering, recovery and density. Boss HP is shared.
 
 Respawn retains encounter progress and 80% of score rounded down. Loose shots and rockets disappear, hull, fuel and shells refill, shield resets to zero and a 165-tick grace period begins. Level retry restores the level-start player, stats and random streams, less 50 points per attempt with a zero floor. Elapsed run time and deaths persist. Clearing IV deathless adds 500 outside practice. Best score, clear score, survival duration and deathless distinction are local to rules version, difficulty, retry kind and limit. Browser storage restrictions can prevent persistence. There is no network service.
 
@@ -57,7 +57,7 @@ npm run build
 
 The automated tests type-check first and then run TypeScript directly via Node. The build bundles the game with esbuild and embeds the font, its license, the UI and samples from `audio/`. Commit the regenerated `index.html` with source changes. It loads six local textures from `art/`. The ignored `dist/Tank-Game-Remastered.html` also embeds those images and can be copied alone.
 
-For optional browser tests install Python Playwright and Chromium. Pass an optional browser executable path first. The short Pressure smoke test also accepts a screenshot directory second. Reserve the full Easy 2 browser trace for explicit replay work.
+For optional browser tests install Python Playwright and Chromium. Pass an optional browser executable path first. The short Pass A smoke test also accepts a screenshot directory second. Reserve the full Easy 2 browser trace for explicit replay work.
 
 ```sh
 python test/ui.py
@@ -67,13 +67,13 @@ python test/browser.py
 ```
 
 - [World and rules](src/model.ts) own IDs, typed entities, resources, two independent random streams, presets and the scoring rules ID. [Game](src/game.ts) advances one tick, resolves victory and defeat, disarms queues and restores checkpoints. [Clock](src/clock.ts) caps a foreground stall at six ticks and keeps excess elapsed time out of combat. A heavily stalled machine can therefore run behind wall time.
-- [Player](src/player.ts), [enemies](src/enemies.ts), [hazards](src/hazards.ts), [bosses](src/boss.ts) and [fortress](src/fortress.ts) hold the active mechanics. [Contacts](src/contacts.ts) sweeps projectiles against moving rectangles. The Pursuer slug samples the original beat to retain the ten-tick Classic escape. Continuous corner collision took away the last 6 px of that dodge.
+- [Player](src/player.ts), [enemies](src/enemies.ts), [hazards](src/hazards.ts), [bosses](src/boss.ts) and [fortress](src/fortress.ts) hold the active mechanics. [Contacts](src/contacts.ts) sweeps projectiles against moving rectangles. The Pursuer slug samples the original beat. On the wide field an aligned slug reaches the rail after 12 travel ticks, two more than on Compact.
 - [Browser code](src/main.ts) handles controls, storage, menus, resizing, interpolation and events. [Art](src/art.ts), [drawing](src/render.ts) and [audio](src/audio.ts) are presentation only. Edit [the HTML template](src/page.html) and [CSS](src/ui.css) for UI changes. The title artwork, levels and sound are provisional. See [asset notes](../ART_DIRECTION.md).
 - The separate 2022 lab still runs via `node research/tools/check.cjs` from the repository root. Its numbers and replays describe different rules. For the alpha, check [the movement experiment](test/movement.mjs), [campaign tests](test/run.test.mjs) and [browser trace generator](test/trace.mjs) before interpreting a difficulty report.
 
 ## Historical evidence for the previous North Pass build
 
-The following tables predate Twin Coils. See the [current outcomes](PLAYTEST_II_REVIEW.md#verification-and-limits) before interpreting these timings. Large sweeps are optional and deferred by owner request.
+The following tables predate Twin Coils. See the [current outcomes](PLAYABILITY_REVIEW.md#checks-and-limits) before interpreting these timings. Large sweeps are optional and deferred by owner request.
 
 The [pilot](test/pilot.mjs) reads precise positions and state every simulation tick and issues ordinary control inputs. These searched examples run from the first spawn without retries, invulnerability or direct stage entry. Each clears the four bosses and dies in Survival. Clear times exclude time on the result dialog.
 
@@ -103,4 +103,4 @@ The biggest loss of Normal runs still occurs around the Electromagnet. Later bos
 
 ## Next review
 
-Play [Pressure](PLAYTEST_II_REVIEW.md) on Normal. Compare the default field first, then Wide. Keep III on hold until owner feedback.
+Play [Pass A](PLAYABILITY_REVIEW.md) on Normal and Classic. Watch ammunition when waves meet a sniper lock, then compare how much the enraged reinforcements cost in Twin Coils practice. Keep the III rework on hold until owner approval.

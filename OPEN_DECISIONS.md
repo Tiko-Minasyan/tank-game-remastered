@@ -2,9 +2,11 @@
 
 **Updated 2026-12-24, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Levels I and II after the first Twin Coils playtest
+## Pass A awaits owner playtest
 
-The owner found [Twin Coils](remaster/LEVEL_II_REVIEW.md) too easy. [Pressure](remaster/PLAYTEST_II_REVIEW.md) implements [the follow-up](PLAYTEST_II_FOLLOWUP.md). Decide whether the new target count makes each shell matter, whether concurrent sniper locks leave fair choices, and whether to keep the default field or the 12% expansion. Compare the same seed in Power Station practice on desktop and phone. Defer the new III roster, reload interval and Sweeper attacks pending human feedback.
+The owner accepted the 12% expansion after [Pressure](remaster/PLAYTEST_II_REVIEW.md) and reported insufficient shells on Classic. [Pass A](PLAYABILITY_PASS.md) supersedes earlier density, field and recovery trials. [Build measurements and known losses](remaster/PLAYABILITY_REVIEW.md) show what still needs human review. Are there shells to spare during real crossings? Does a distant sniper leave time for a well-read dodge? Does a pair of gunners during enrage change priorities without consuming the whole feed? Check breach and transfer readability on a phone.
+
+Keep [Pass B](LEVEL_III_DESIGN.md) on hold until the owner approves this foundation. At that point, measure III armor and formation demand before changing reload or enemy composition.
 
 ## Approved / delegated choices
 
@@ -27,7 +29,7 @@ These are implementation decisions. Keep them distinct from approved design. See
 
 - **Inputs.** Held fire resumes on refill. Hold Shift while moving. Holding through depletion waits for 12 units before re-engaging. E fires the independent heavy shell. Keyboard and multitouch controls share one intent per tick.
 - **Damage.** A killing shot wins a same-tick trade. Disarm queued attacks and clear escorts at victory. Shock bypasses shield, restores 3 fuel for 1 HP per contact tick and respects the fuel cap. Coil gunners carry a one-hit ward so their permanent tier stays within Level II rules.
-- **Checkpoints.** Two limited retries across the campaign. Level retry restores entry supplies, stats and random streams with a cumulative 50-point penalty per attempt, floored at zero. Respawn clears rounds and rockets, restores hull, ammunition and fuel, grants 165 grace ticks and retains 80% of score rounded down. Survival death always ends the run. A deathless campaign adds 500. Local records are grouped by rule version and settings. Practice is excluded.
+- **Checkpoints.** One to three limited retries across the campaign, with two as the Hard default. Level retry restores entry supplies, stats and random streams with a cumulative 50-point penalty per attempt, floored at zero. Respawn clears rounds and rockets, restores hull, ammunition and fuel, grants 165 grace ticks and retains 80% of score rounded down. Survival death always ends the run. A deathless campaign adds 500. Local records are grouped by rule version and settings. Practice is excluded.
 - **Encounters.** First-pass laser damage and gaps, phase timing, escort caps, module costs, heavy shell values, survival armor and the pressure curve are adjustable. Easy bolt steering is 2.3 px per tick after a matched-seed comparison showed that slower homing rounds could make evasion harder. Check actual players before tuning further.
 - **Engineering and presentation.** Strict TypeScript, Canvas, fixed 60 Hz and an offline HTML build. Temporary rail vehicle, generated title illustration, procedural arena art and synthesized cues. Final art, cross-device support and publication remain open.
 
@@ -48,5 +50,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-22 | Preserve shock-to-fuel recovery, original laser escape, acknowledge incomplete stages III and IV; original assets optional | Owner clarification |
 | 2026-12-22 | Four boss concepts, progression, armor, formations, modulated difficulty, and endless Level V approved; authorize implementation | Owner design discussion and explicit handoff request; [full specification](CAMPAIGN_SPEC.md) |
 | 2026-12-23 | Merge the [first level review](remaster/LEVEL_I_REVIEW.md) into `main`. Keep later reviews open. | Owner requested merge after the Level I handoff and seeded trials |
+| 2026-12-24 | Accept the wider field, reduce early pressure, retune snipers, recovery and escorts, improve damage and travel cues | [Owner feedback and trial values](PLAYABILITY_PASS.md). [Pass A](remaster/PLAYABILITY_REVIEW.md) awaits playtesting. |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
