@@ -2,9 +2,9 @@
 
 ## Current position
 
-**[Pass A](remaster/PLAYABILITY_REVIEW.md) awaits owner approval.** The owner accepted the wider field and found [Pressure](remaster/PLAYTEST_II_REVIEW.md) too dense. The new build restores room for misses with every I–II formation still present. Check Classic reserves, sniper timing, slow hull recovery and enraged escorts before proceeding. Keep the [Level III rework](LEVEL_III_DESIGN.md) on hold. Once approved, begin with a separate III target and armor budget.
+**[Foundry / Pass B](remaster/LEVEL_III_REVIEW.md) is ready for owner play.** The [Level III design](LEVEL_III_DESIGN.md) is implemented alongside closer I waves, formation markings and modest difficulty changes. Next, check missed interceptions in North Pass, III ammunition after a column, whether Drainers force useful target choices, then the sightline to the rotating openings. Compare Sweeper with Twin Coils on the same preset. Record specific overlaps and resources before changing timings.
 
-[Alpha 0.1](remaster/README.md) implements gates 1–7 as a playable first pass under `remaster/`. The 2022 game in `original/` and legacy branch are intact. The gate table lists the evidence still needed for sign-off. None of the four historical routes clears this build. Easy 2 beats the two reviewed bosses and dies in III. Human balance, hazard recognition, real device tests and release clearance are still open. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) remains the design reference.
+The [playable alpha](remaster/README.md) includes all four fights and survival. The two old routes that now clear are Easy 2 and Normal 5. Hard 629 and Classic 302 lose to Pursuer. These are regression examples only. **Wait for owner feedback before starting authored IV–V work.** Human tuning, hardware tests and release clearance remain open.
 
 ## Dependency order
 

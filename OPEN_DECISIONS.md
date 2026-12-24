@@ -2,11 +2,14 @@
 
 **Updated 2026-12-24, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Pass A awaits owner playtest
+## Foundry awaits owner playtest
 
-The owner accepted the 12% expansion after [Pressure](remaster/PLAYTEST_II_REVIEW.md) and reported insufficient shells on Classic. [Pass A](PLAYABILITY_PASS.md) supersedes earlier density, field and recovery trials. [Build measurements and known losses](remaster/PLAYABILITY_REVIEW.md) show what still needs human review. Are there shells to spare during real crossings? Does a distant sniper leave time for a well-read dodge? Does a pair of gunners during enrage change priorities without consuming the whole feed? Check breach and transfer readability on a phone.
+The owner requested [Pass B](LEVEL_III_DESIGN.md). See [measurements and examples](remaster/LEVEL_III_REVIEW.md) for the 500 ms III reload, 70-tick cadence, ring crossings, and new preset factors. [Pass A](remaster/PLAYABILITY_REVIEW.md) remains the earlier reference.
 
-Keep [Pass B](LEVEL_III_DESIGN.md) on hold until the owner approves this foundation. At that point, measure III armor and formation demand before changing reload or enemy composition.
+- Is a full Level I wave reachable without boost when another enemy spawns during its warning? Are gold chevrons legible on a phone?
+- Does Normal leave enough spare shells to change targets when a Drainer, launcher and armored column overlap? Are Hard and Classic noticeably different?
+- Is Sweeper a step up from Twin Coils? Check the last three rings from an edge with low boost. Review trap severity and the gap marker before changing boss HP.
+- Review the IV reload and heavy shell in context later. Hold IV–V redesign pending owner feedback.
 
 ## Approved / delegated choices
 
@@ -50,6 +53,7 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-22 | Preserve shock-to-fuel recovery, original laser escape, acknowledge incomplete stages III and IV; original assets optional | Owner clarification |
 | 2026-12-22 | Four boss concepts, progression, armor, formations, modulated difficulty, and endless Level V approved; authorize implementation | Owner design discussion and explicit handoff request; [full specification](CAMPAIGN_SPEC.md) |
 | 2026-12-23 | Merge the [first level review](remaster/LEVEL_I_REVIEW.md) into `main`. Keep later reviews open. | Owner requested merge after the Level I handoff and seeded trials |
-| 2026-12-24 | Accept the wider field, reduce early pressure, retune snipers, recovery and escorts, improve damage and travel cues | [Owner feedback and trial values](PLAYABILITY_PASS.md). [Pass A](remaster/PLAYABILITY_REVIEW.md) awaits playtesting. |
+| 2026-12-24 | Accept the wider field, reduce early pressure, retune snipers, recovery and escorts, improve damage and travel cues | [Owner feedback and trial values](PLAYABILITY_PASS.md). [Pass A](remaster/PLAYABILITY_REVIEW.md) baseline. |
+| 2026-12-24 | Start III, separate presets slightly, constrain waves in I and distinguish wave units visually | Owner request. [Foundry build](remaster/LEVEL_III_REVIEW.md) has trial numbers pending play. |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
