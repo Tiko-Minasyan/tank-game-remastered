@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rehearsed } from "./pilot.mjs";
-import { replay } from "./replay.mjs";
+import { assertClear, replay } from "./replay.mjs";
 
-// Pin the actual outcomes under playability-a1. Run clear-routes.mjs separately
+// Pin the actual outcomes under sweeper-b1. Run clear-routes.mjs separately
 // to ask which historical controllers still win. No pilot retuning or retries.
 function outcome({ w }) {
   return [
@@ -16,17 +16,18 @@ function outcome({ w }) {
     w.cleared,
   ];
 }
-test("Normal 5 reaches Pursuer with identical inputs at five render rates", () => {
+test("Normal 5 clears the campaign with identical inputs at five render rates", () => {
   const commands = [];
   const baseline = replay("Normal", 5, 60, commands);
+  assertClear(baseline);
   assert.deepEqual(outcome(baseline), [
-    "lost",
-    "fight",
-    1,
-    4631,
-    179,
-    1,
-    false,
+    "over",
+    "survival",
+    5,
+    41821,
+    2853,
+    0,
+    true,
   ]);
   Object.freeze(commands);
   for (const hz of [30, 120, 144, 240]) {
@@ -35,12 +36,13 @@ test("Normal 5 reaches Pursuer with identical inputs at five render rates", () =
     assert.deepEqual(outcome(run), outcome(baseline));
   }
 });
-test("Easy 2 defeats both reviewed bosses, then loses on the III approach", () => {
+test("Easy 2 clears all four bosses with both engines disabled", () => {
   const run = replay("Easy", 2, 60, [], true);
-  assert.deepEqual(outcome(run), ["lost", "approach", 3, 22853, 933, 1, false]);
+  assertClear(run);
+  assert.deepEqual(outcome(run), ["over", "survival", 5, 41030, 2426, 0, true]);
   assert.deepEqual(
     [...new Set(run.states.filter((s) => s[2] === "reward").map((s) => s[1]))],
-    [1, 2],
+    [1, 2, 3, 4],
   );
 });
 test("Hard 629 loses during the Pursuer fight with retries available", () => {
@@ -48,19 +50,19 @@ test("Hard 629 loses during the Pursuer fight with retries available", () => {
     "lost",
     "fight",
     1,
-    6571,
-    257,
+    6604,
+    237,
     1,
     false,
   ]);
 });
-test("Classic 302 ends in the first approach on global death", () => {
+test("Classic 302 ends against Pursuer on global death", () => {
   assert.deepEqual(outcome(replay("Classic", 302, 60, [], false, rehearsed)), [
     "over",
-    "approach",
+    "fight",
     1,
-    1371,
-    51,
+    7127,
+    283,
     1,
     false,
   ]);

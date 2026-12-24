@@ -97,6 +97,15 @@ export class Pass {
     for (const e of w.enemies) {
       if (!reviewedUnit(c, this.assets, w, e, X(e), Y(e)))
         drawEnemy(c, w, e, X(e), Y(e));
+      if (e.formation) {
+        // Painted chevrons on the rear edge remain legible over fitted plates.
+        const x = X(e),
+          y = Y(e) + 7;
+        for (const side of [-1, 1]) {
+          line(c, x + side * 17, y, x, y + 8, "#302217", 9);
+          line(c, x + side * 17, y, x, y + 8, "#ffdd58", 5);
+        }
+      }
     }
     this.fx.draw(c, t, true);
     if (w.departure && age >= 142 && age < 218) {

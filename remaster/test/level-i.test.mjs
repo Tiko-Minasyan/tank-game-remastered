@@ -141,7 +141,7 @@ test("I • same input reaches the boss with the 60s approach and short entrance
   for (let i = 0; i < 108; i++) step(w, pilot(w));
   assert.equal(w.boss.age, 1);
   assert.equal(w.boss.hp, 60);
-  assert.equal(w.boss.fireAt, 70);
+  assert.equal(w.boss.fireAt, 73);
   assert.equal(w.nextWave - w.time, 840);
 });
 

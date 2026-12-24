@@ -1,3 +1,5 @@
+import { incomingCells } from "./pass/transfer.ts";
+import { ease, lateArrivalTicks } from "./game.ts";
 import { plating } from "./pass/units.ts";
 import {
   disk,
@@ -12,8 +14,23 @@ import {
 } from "./art.ts";
 import type { C } from "./art.ts";
 import { CENTER, RAIL, HEIGHT, clamp, stages, WIDTH } from "./model.ts";
-import type { World, Boss, Fortress, Enemy } from "./model.ts";
-import { arcCenter, draining, beamArrival, beamEnd } from "./hazards.ts";
+import type { World, Boss, Fortress, Enemy, Rocket, Arc } from "./model.ts";
+import {
+  arcCenter,
+  draining,
+  beamWidth,
+  beamStep,
+  liveStrip,
+  beamArrival,
+  breakOpen,
+  emitterY,
+  ringAngle,
+  radiusAt,
+  ringWidth,
+  muzzleY,
+  flight,
+  breakRadius,
+} from "./hazards.ts";
 
 function tag(c: C, s: string, x: number, y: number, color = "#ffd372", n = 15) {
   const width = n * 0.62 * s.length + 16;
@@ -39,24 +56,6 @@ function shadow(c: C, x: number, y: number, r: number) {
   c.scale(1, 0.8);
   glow(c, 0, 0, r, "#030810ee");
   c.restore();
-}
-function stripe(
-  c: C,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-) {
-  rect(c, x, y, w, h, color + "44");
-  c.save();
-  c.beginPath();
-  c.rect(x, y, w, h);
-  c.clip();
-  for (let i = -h; i < w; i += 20)
-    line(c, x + i, y + h, x + i + h, y, color + "72", 6);
-  c.restore();
-  boxOutline(c, x, y, w, h, color);
 }
 function bolt(
   c: C,
@@ -91,13 +90,15 @@ export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
   c.save();
   c.translate(x, y + e.h / 2);
   c.scale(e.w / 70, e.h / 70);
-  vehicle(c, e.family, e.age, x, y);
+  const r =
+    e.family === "launcher"
+      ? w.rockets.find((r) => r.source === e.id && !r.origin)
+      : undefined;
+  vehicle(c, e.family, e.age, x, y, e.recoil, r?.port ?? -1, draining(w, e));
   plating(c, e.hp - 1);
   if (e.flash) disk(c, 0, 0, 30, "#ffeacd99");
   c.restore();
   if (e.ward || e.guarded) disk(c, x, y + 32, 44, "#6bdeff24", "#7ffaff", 3);
-  if (e.family === "drainer" && e.age % 270 >= 95)
-    glow(c, x, y + 36, 45, "#db5ef4aa");
 }
 const names = {
   auxiliary: "AUX",
@@ -260,29 +261,52 @@ export function callout(w: World) {
       );
     return "RESERVES  " + f.reserve.length;
   }
+  if (b.action === "align" || b.action === "barrage") return "RING BURST";
   if (b.action === "seek" || b.action === "return")
     return "SWEEP  " + (b.x < CENTER ? "→" : "←");
   if (b.action === "sweep") return b.dir > 0 ? "SWEEP  →" : "←  SWEEP";
   return (
-    "SWEEP" + "  " + Math.ceil(Math.max(0, b.specialAt - b.age) / 60) + "s"
+    (b.phase && b.arcAt < b.specialAt ? "RINGS" : "SWEEP") +
+    "  " +
+    Math.ceil(
+      Math.max(
+        0,
+        (b.phase ? Math.min(b.arcAt, b.specialAt) : b.specialAt) - b.age,
+      ) / 60,
+    ) +
+    "s"
   );
 }
 function renderBoss(c: C, w: World, b: Boss) {
   if (!w.departure && b.stage === 3 && b.action === "sweep") {
-    const crossing =
-      !w.beam.some((s) => s.age > beamArrival && s.age <= beamEnd) &&
-      (b.x - b.gap) * b.dir >= -60 &&
-      (b.x - b.gap) * b.dir <= 110;
-    const zone = crossing ? "#72ffc6" : "#ffd072";
-    line(c, b.gap, RAIL - 76, b.gap, HEIGHT, zone, 3);
-    tag(
-      c,
-      crossing ? (b.dir === 1 ? "← CROSS" : "CROSS →") : "BREAK",
-      b.gap,
-      RAIL - 77,
-      zone,
-      17,
-    );
+    const delta = (b.x - b.gap) * b.dir;
+    // The opening arrives at the rail later than it leaves the cannon.
+    if (delta <= breakRadius + b.scanSpeed * beamArrival) {
+      const crossing = breakOpen(w, b);
+      const zone = crossing ? "#6bffd4" : "#ffd175";
+      for (const d of [-1, 1]) {
+        const x = b.gap + d * breakRadius;
+        line(c, x, RAIL - 16, x, HEIGHT, zone, 4);
+        line(c, x, RAIL - 16, x - d * 19, RAIL - 16, zone, 4);
+      }
+      line(
+        c,
+        b.gap - breakRadius,
+        RAIL - 4,
+        b.gap + breakRadius,
+        RAIL - 4,
+        zone,
+        3,
+      );
+      tag(
+        c,
+        crossing ? (b.dir === 1 ? "← CROSS" : "CROSS →") : "BREAK",
+        b.gap,
+        RAIL - 34,
+        zone,
+        17,
+      );
+    }
   }
   if (b.fort) {
     drawFort(c, w, b, b.fort);
@@ -291,57 +315,144 @@ function renderBoss(c: C, w: World, b: Boss) {
   shadow(c, b.x, 106, 148);
   c.save();
   c.translate(b.x, b.y);
-  sweeperHull(c, b.x);
+  const charging =
+    b.action === "return" ||
+    b.action === "align" ||
+    b.action === "barrage" ||
+    b.action === "sweep";
+  const heat = w.departure
+    ? 0
+    : charging
+      ? 0.88 + 0.12 * Math.sin(w.tick * 0.32)
+      : b.burst
+        ? 1
+        : clamp(1 - (b.fireAt - b.age) / 22, 0, 1);
+  sweeperHull(c, b.x, b.y, w.tick, heat, b.phase);
   if (b.flash) glow(c, 0, 96, 80, "#fff0b988");
+  c.restore();
+}
+function missile(c: C, w: World, r: Rocket) {
+  const y = RAIL + 36,
+    left = r.due - w.tick,
+    progress = 1 - left / (r.due - r.start);
+  const heat = r.origin || left <= 12 ? "#ff522a" : "#ff9952";
+  c.save();
+  c.translate(r.x, y);
+  const g = c.createLinearGradient(-r.radius, 0, r.radius, 0);
+  g.addColorStop(0, "#ff520006");
+  g.addColorStop(0.5, "#ff320069");
+  g.addColorStop(1, "#ff520006");
+  c.fillStyle = g;
+  c.fillRect(-r.radius, -36, 2 * r.radius, 80);
+  for (const d of [-1, 1]) {
+    const x = d * r.radius;
+    line(c, x, -36, x, 43, heat, 3);
+    line(c, x, -36, x - 12 * d, -36, heat, 3);
+    line(c, x, 42, x - 12 * d, 42, heat, 3);
+    line(c, 12 * d, 0, 32 * d, 0, "#ffdcac", 3);
+    line(c, 0, 12 * d, 0, 29 * d, "#ffdcac", 3);
+  }
+  disk(c, 0, 0, 6, heat, "#340f15", 2);
+  c.beginPath();
+  c.ellipse(0, 0, r.radius, 33, 0, 0, Math.PI * 2);
+  c.strokeStyle = heat;
+  c.lineWidth = 2;
+  c.stroke();
+  c.beginPath();
+  c.arc(0, 0, 23, -Math.PI / 2, Math.PI * (2 * progress - 0.5));
+  c.strokeStyle = "#fff4cf";
+  c.lineWidth = 4;
+  c.stroke();
+  c.restore();
+  if (r.origin) {
+    const point = flight(r, w.tick),
+      tail = flight(r, w.tick - 2);
+    line(c, tail.x, tail.y, point.x, point.y, "#ff683389", 9);
+    line(c, tail.x, tail.y, point.x, point.y, "#ffda87", 3);
+    c.save();
+    c.translate(point.x, point.y);
+    c.rotate(-Math.atan2(r.x - r.origin.x, y - r.origin.y));
+    glow(c, 0, -10, 26, "#ff6925fa");
+    polygon(c, [-6, -12, 0, -36, 6, -12], "#fff8bd");
+    polygon(c, [-7, -12, -6, 7, 0, 16, 6, 7, 7, -12], "#ff7031", "#2e1310", 2);
+    rect(c, -4, -6, 8, 10, "#fff3e6");
+    c.restore();
+  } else if (r.source === undefined && left <= 12) {
+    const h = RAIL + 38 - left * 44;
+    line(c, r.x, h - 80, r.x, h, "#ff865f", 7);
+    glow(c, r.x, h, 35, "#ff5423");
+    disk(c, r.x, h, 9, "#fff");
+  }
+}
+function energyRing(c: C, w: World, a: Arc) {
+  // Only announce the next crossing. Show its target from the first
+  // charge frame so an edge escape can start before the ring is emitted.
+  if (a === w.arcs.find((other) => w.tick < other.land + 10)) {
+    const tx = arcCenter(a, a.land),
+      ty = RAIL - 10;
+    for (const d of [-1, 1])
+      line(c, tx + d * 19, ty - 10, tx, ty, "#6bffca", 4);
+    line(c, tx - 38, ty + 5, tx + 38, ty + 5, "#67ffdbaa", 3);
+  }
+  if (w.tick < a.start) {
+    const charge = clamp(1 - (a.start - w.tick) / 38, 0, 1);
+    if (charge > 0) glow(c, a.x, a.y, 34 + charge * 76, "#fa355770");
+    return;
+  }
+  const r = radiusAt(a, w.tick),
+    angle = Math.PI / 2 - ringAngle(a, w.tick);
+  c.save();
+  c.translate(a.x, a.y);
+  c.beginPath();
+  c.arc(0, 0, r, angle + a.half, angle - a.half + Math.PI * 2);
+  for (const [width, color] of [
+    [34, "#ff134033"],
+    [ringWidth, "#ed184e"],
+    [9, "#ff658c"],
+    [3, "#fff7f6"],
+  ] as const) {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  }
+  for (const d of [-1, 1]) {
+    const theta = angle + d * a.half,
+      X = r * Math.cos(theta),
+      Y = r * Math.sin(theta);
+    glow(c, X, Y, 31, "#45ffcebe");
+    disk(c, X, Y, 8, "#d6ffed", "#19bd94", 3);
+  }
   c.restore();
 }
 function marks(c: C, w: World) {
   for (const a of w.traps) {
-    const on = w.tick >= a.start;
-    stripe(c, a.x - a.r, RAIL - 1, a.r * 2, 81, on ? "#b774fd" : "#a69bbc");
-    tag(c, on ? "SLOW" : "TRAP", a.x, RAIL - 12, "#e8caff", 13);
-  }
-  for (const r of w.rockets) {
-    const left = r.due - w.tick;
-    stripe(c, r.x - r.radius, RAIL, 2 * r.radius, 79, "#ff573e");
-    rect(c, r.x - r.radius / 2, RAIL, r.radius, 80, "#ff50375c");
-    disk(c, r.x, RAIL + 37, 26, "#7d080c44", "#ffead0", 2);
-    line(c, r.x - 40, RAIL + 37, r.x + 40, RAIL + 37, "#ffead0", 2);
-    line(c, r.x, RAIL - 4, r.x, RAIL + 79, "#ffead0", 2);
-    tag(c, "IMPACT " + (left / 60).toFixed(1), r.x, RAIL - 46, "#ffa588");
-    if (left <= 12) {
-      const y = RAIL + 38 - left * 44;
-      line(c, r.x, y - 80, r.x, y, "#ff865f", 7);
-      glow(c, r.x, y, 35, "#ff5423");
-      disk(c, r.x, y, 9, "#fff");
+    const on = w.tick >= a.start,
+      color = on ? "#aa78ff" : "#eac6ff";
+    c.save();
+    c.globalAlpha = clamp((a.end - w.tick) / 40, 0.25, 1);
+    for (const d of [-1, 1]) {
+      const x = a.x + a.r * d;
+      line(c, x, RAIL - 4, x, HEIGHT, color, 4);
+      plate(c, x - 8, RAIL - 18, 16, 21, "#332c51", 3);
+      disk(c, x, RAIL - 9, 5, color);
     }
-  }
-  for (const a of w.arcs)
-    if (w.tick >= a.start) {
-      const q = clamp((w.tick - a.start) / (a.land - a.start), 0, 1),
-        x = arcCenter(a, w.tick),
-        y = 110 + q * (RAIL + 9 - 110);
-      const bend = (1 - q) * 170;
-      for (const side of [-1, 1]) {
-        const X = x + side * a.half;
-        c.beginPath();
-        c.moveTo(X, y);
-        c.quadraticCurveTo(
-          X + side * 220,
-          y + bend,
-          side > 0 ? WIDTH : 0,
-          y - bend,
-        );
-        c.strokeStyle = "#f5376f";
-        c.lineWidth = 15;
-        c.stroke();
-        c.strokeStyle = "#ffecf8";
-        c.lineWidth = 5;
-        c.stroke();
-        if (w.tick >= a.land) rect(c, X, RAIL, side * WIDTH, 80, "#ff307965");
+    if (on) {
+      rect(c, a.x - a.r, RAIL, a.r * 2, 80, "#6d22ed49");
+      for (let i = 0; i < 16; i++) {
+        const x =
+          a.x - a.r + (((i * 2 * a.r) / 16 + w.tick * 0.63) % (2 * a.r));
+        line(c, x, RAIL + 5, x - 13, HEIGHT, "#bd99ff70", 3);
       }
-      boxOutline(c, x - a.half, RAIL, 2 * a.half, 78, "#71ffb7");
+      bolt(c, a.x - a.r, RAIL - 7, a.x + a.r, RAIL - 7, w.tick, "#8e44e4");
+    } else if (w.boss) {
+      const b = w.boss;
+      for (const d of [-1, 1])
+        line(c, b.x, emitterY, a.x + d * a.r, RAIL - 10, "#cb97ffa6", 2);
+      line(c, a.x - a.r, RAIL - 7, a.x + a.r, RAIL - 7, color, 2);
     }
+    c.restore();
+  }
+  for (const r of w.rockets) missile(c, w, r);
   // Doors are a local deployment, separate from top-edge formation alerts.
   for (const p of w.plans) {
     if (p.name !== "Deployment") continue;
@@ -367,19 +478,46 @@ function marks(c: C, w: World) {
 export function stageHazards(c: C, w: World) {
   const b = w.boss ?? w.departure?.boss;
   if (b) renderBoss(c, w, b);
+  else if (w.level === 3 && w.phase === "alarm") {
+    // The approaching hull stays above the firing line until the alarm ends.
+    const u = ease(1 - w.timer / lateArrivalTicks);
+    c.save();
+    c.translate(0, -201 * (1 - u));
+    shadow(c, CENTER, 106, 148);
+    c.translate(CENTER, -5);
+    sweeperHull(c, CENTER, -5, w.tick, u * 0.5, 0);
+    incomingCells(c);
+    c.restore();
+  }
   marks(c, w);
 }
 export function stageOverlay(c: C, w: World, sinceEnrage: number) {
   if (w.boss && sinceEnrage < 85) tag(c, "ENRAGED", CENTER, 243, "#ff9161", 24);
   const p = w.player;
-  for (const s of w.beam) {
-    const y = 155 + (s.age - 1) * 15;
-    rect(c, s.x - 50, y, 100, 180, "#fc0a4666");
-    rect(c, s.x - 7, y, 14, 180, "#ffede4");
-    if (s.age > beamArrival) rect(c, s.x - 50, RAIL, 100, 80, "#ff105655");
+  for (const a of w.arcs) energyRing(c, w, a);
+  if (w.beam.length) {
+    // Join only adjacent emissions, leaving actual interruptions open.
+    c.beginPath();
+    for (const [i, s] of w.beam.entries()) {
+      const y = muzzleY + (s.age - 0.5) * beamStep;
+      if (w.beam[i - 1]?.age !== s.age + 1) c.moveTo(s.x, y + beamStep / 2);
+      c.lineTo(s.x, y);
+      if (w.beam[i + 1]?.age !== s.age - 1) c.lineTo(s.x, y - beamStep / 2);
+      if (liveStrip(s.age)) glow(c, s.x, y, 45, "#ff244986");
+    }
+    for (const [width, color] of [
+      [beamWidth + 24, "#ff2a5335"],
+      [beamWidth, "#eb1143"],
+      [20, "#ff7294"],
+      [8, "#fff2f8"],
+    ] as const) {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+    }
   }
   if (p.drain) tag(c, "EM  /  BOOST JAM", p.x, RAIL - 51, "#e7b2ff");
-  if (w.phase === "alarm")
+  if (w.phase === "alarm" && w.level !== 3)
     tag(
       c,
       "WARNING   /   " +

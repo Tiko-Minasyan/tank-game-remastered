@@ -45,7 +45,7 @@ const hint = [
   "",
   "Slip past the cannon beat. Intercept incoming triangles.",
   "Escape toward open track. Shock restores boost fuel.",
-  "Cross the laser during the break at the rail.",
+  "Cross on green. Follow the gaps between the bright ring tips.",
   "Hit the core or disable the engines to buy time.",
   "Endless waves. One life. No boss.",
 ];
@@ -241,11 +241,14 @@ function practice() {
     "Start with the upgrades available at that encounter. Practice runs never affect your records.",
     close,
   );
-  const approach = action("II   /   Power Station + boss", () =>
-    launch(2, true),
-  );
-  approach.className = "station-drill";
-  el("message").append(approach);
+  for (const [level, name] of [
+    [2, "II   /   Power Station + boss"],
+    [3, "III   /   Foundry + boss"],
+  ] as const) {
+    const drill = action(name, () => launch(level, true));
+    drill.className = level === 2 ? "station-drill" : "foundry-drill";
+    el("message").append(drill);
+  }
   for (let i = 1; i <= 5; i++) {
     const btn = action("", () => launch(i));
     btn.className = "pick";
@@ -589,13 +592,21 @@ function hud(w: World) {
             ? "Incoming"
             : w.phase === "reward"
               ? "Sector clear"
-              : "Defend the line",
+              : l === 3
+                ? "Foundry"
+                : "Defend the line",
     );
     text(
       "call",
       b || l === 5
         ? callout(w)
-        : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
+        : w.phase === "alarm"
+          ? stages[l] + "  " + Math.ceil(w.timer / 60) + "s"
+          : w.departure
+            ? l === 3
+              ? "Heavy + shield"
+              : "Fortress down"
+            : stages[l] + "  " + time(Math.max(0, stageDuration[l] - w.time)),
     );
   }
   text("score", w.stats.score.toString().padStart(6, "0") + " PTS");
@@ -653,7 +664,7 @@ function hud(w: World) {
             ? "Fitting shield"
             : age < 186
               ? "Shield online"
-              : "Sector III"
+              : "Sector III   /   Foundry"
         : b
           ? "Twin Coils   " + b.hp + " / " + b.max
           : w.phase === "alarm"
@@ -695,7 +706,9 @@ function hud(w: World) {
       "call",
       age < 75
         ? "+50 PTS"
-        : "+" + (shieldCap(l + 1) - shieldCap(l)) + " SHIELD",
+        : l === 3 && age >= 161
+          ? "FASTER FEED  /  +60 SHIELD"
+          : "+" + (shieldCap(l + 1) - shieldCap(l)) + " SHIELD",
     );
   }
   if (pass.fx.failed) {
@@ -772,7 +785,7 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
-if (!wide) el("build").textContent = "PASS A / COMPACT";
+if (!wide) el("build").textContent = "FOUNDRY / COMPACT";
 restore();
 soundIcon();
 readBest();

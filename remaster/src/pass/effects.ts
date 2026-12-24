@@ -337,6 +337,11 @@ export class Effects {
         this.sparks(t, x, y, 18, 8);
         for (const d of [-1, 1]) this.add("metal", t, x, y, 11, d * 6, -3, 32);
       }
+      if (kind === "launch") {
+        this.add("hot", t, x, y, 42, 0, 0, 9);
+        for (let j = 0; j < 7; j++)
+          this.add("soot", t + j, x, y, 23, noise(t + j) * 4 - 2, -2, 28);
+      }
       if (kind === "bolt" || kind === "shock")
         this.sparks(t, x, y, 8, 6, "ice");
       if (kind === "gun" || kind === "rifle") {

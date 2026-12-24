@@ -49,7 +49,7 @@ function damage(w: World, target: Target, power: number) {
   if ("family" in target) {
     const layers = target.hp - 1;
     target.hp -= power;
-    if (target.hp > 0 && target.tier) strip(w, target, layers);
+    if (target.hp > 0 && layers > 0) strip(w, target, layers);
     if (target.hp <= 0) {
       w.stats.kills++;
       split(w, target);
@@ -134,6 +134,13 @@ export function contacts(w: World, lastShot = w.uid) {
             s.y + s.h > w.player.y &&
             s.y < w.player.y + w.player.h
           : impact(s, w.player) < Infinity;
+      if (s.type === "pulse") {
+        if (hit && w.tick >= (s.nextContact ?? 0)) {
+          hurt(w, s.damage);
+          s.nextContact = w.tick + 6;
+        }
+        return s.y < HEIGHT;
+      }
       if (hit) {
         hurt(w, s.damage);
         return false;

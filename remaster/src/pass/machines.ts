@@ -226,6 +226,17 @@ export function rail(c: C, snow = true) {
     }
 }
 export function round(c: C, s: Shot, x: number, y: number) {
+  if (s.type === "pulse") {
+    const start = Math.max(155, y - s.h / 2),
+      end = y + s.h / 2;
+    if (end > start) {
+      line(c, x, start, x, end, "#ff356263", 27);
+      line(c, x, start, x, end, "#fd144d", s.w);
+      line(c, x, start, x, end, "#ffebf3", 5);
+      glow(c, x, end, 23, "#ff517cba");
+    }
+    return;
+  }
   const player = s.friendly,
     heavy = s.type === "heavy",
     r = s.w * 0.5;
@@ -327,7 +338,13 @@ export function raider(
     [1, "#511f1a"],
   ] as const)
     shell.addColorStop(p, col);
-  c.fillStyle = shell;
+  if (e.formation && e.family === "runner") {
+    const gold = c.createLinearGradient(-9, 0, 9, 0);
+    ["#553811", "#e2a323", "#ffe882", "#b17b14", "#553512"].forEach((v, i) =>
+      gold.addColorStop(i / 4, v),
+    );
+    c.fillStyle = gold;
+  } else c.fillStyle = shell;
   c.beginPath();
   c.roundRect(-9, -20, 18, 35, 6);
   c.fill();

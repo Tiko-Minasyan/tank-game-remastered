@@ -109,10 +109,11 @@ test("laser harms on first overlap only and both passes can be crossed", () => {
     b.dir = dir;
     b.x = CENTER - 200 * dir;
     b.gap = CENTER;
+    b.scanSpeed = 4;
     w.player.x = CENTER + 120 * dir;
     w.nextEnemy = 9999;
     for (let i = 0; i < 360; i++) {
-      step(w, { move: i >= 195 && i < 235 ? -dir : 0 });
+      step(w, { move: i >= 86 && i < 126 ? -dir : 0 });
       assert(!b.contact);
     }
   }
@@ -208,7 +209,7 @@ test("Sweeper phase budgets and openings persist through a return", () => {
     waves = Math.max(waves, w.arcs.length);
   }
   assert.equal(high, 2);
-  assert.equal(waves, 2);
+  assert.equal(waves, 3);
   assert(b.scans >= 3);
 });
 test("electric field includes the visible edge, restores fuel with shield bypass", () => {

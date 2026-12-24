@@ -13,7 +13,7 @@ import {
 } from "./model.ts";
 import type { World, Enemy, Spawn, Family } from "./model.ts";
 import { projectile, hurt } from "./player.ts";
-import { rocket, powered } from "./hazards.ts";
+import { targetRocket, powered } from "./hazards.ts";
 
 export const band = (f: Family) =>
   ["gunner", "sniper", "launcher", "drainer"].includes(f);
@@ -30,16 +30,13 @@ const rosters: Family[][] = [
     ...Array<Family>(3).fill("sniper"),
   ],
   [
-    "runner",
-    "runner",
-    "sprinter",
-    "armed",
-    "armed",
-    "guard",
-    "gunner",
-    "launcher",
-    "drainer",
-    "sniper",
+    ...Array<Family>(30).fill("runner"),
+    ...Array<Family>(12).fill("sprinter"),
+    ...Array<Family>(15).fill("gunner"),
+    ...Array<Family>(12).fill("sniper"),
+    ...Array<Family>(9).fill("armed"),
+    ...Array<Family>(15).fill("launcher"),
+    ...Array<Family>(7).fill("drainer"),
   ],
   [
     "runner",
@@ -72,7 +69,7 @@ export function spawn(w: World, s: Spawn) {
     ...box(clamp(x, size / 2, WIDTH - size / 2), y, size, Math.min(size, 70)),
     id: ++w.uid,
     family: f,
-    hp: tier + 1,
+    hp: tier + (f === "drainer" ? 2 : 1),
     tier,
     age: 0,
     dir: x > CENTER ? -1 : 1,
@@ -86,6 +83,7 @@ export function spawn(w: World, s: Spawn) {
     mark: 0,
     wind: 0,
     recoil: 0,
+    port: 0,
   };
   w.enemies.push(unit);
   return unit;
@@ -109,7 +107,7 @@ export const waveLead = (w: World) =>
 function ordinary(w: World) {
   const pool = rosters[Math.min(4, w.level)];
   let f = pool[roll(w, pool.length)];
-  if (w.level >= 3 && w.level < 5) {
+  if (w.level === 4) {
     // Keep the later support-family rule. Never substitute a runner for
     // a rolled gunner or sniper just because another one is still alive.
     if (
@@ -121,8 +119,11 @@ function ordinary(w: World) {
     if (f === "drone" && w.enemies.length < 2) f = "runner";
   }
   const limit = w.level === 1 ? jumpLimit : stationJump;
-  const lo = w.lastX < 0 ? 40 : Math.max(40, w.lastX - limit);
-  const hi = w.lastX < 0 ? WIDTH - 40 : Math.min(WIDTH - 40, w.lastX + limit);
+  // Honor a telegraphed squad even if another draw occurs before it arrives.
+  const [left, right] = w.waveBounds ?? [40, WIDTH - 40];
+  const lo = w.lastX < 0 ? left : Math.max(left, w.lastX - limit);
+  const hi = w.lastX < 0 ? right : Math.min(right, w.lastX + limit);
+  if (!w.plans.length) w.waveBounds = undefined;
   const x = lo + roll(w, hi - lo + 1);
   w.lastX = x;
   spawn(w, { family: f, tier: armor(w, f), x, y: 0 });
@@ -160,7 +161,43 @@ export function formation(w: World, shape: Shape) {
       formation: true,
     });
   }
-  if (shape === "Triangle") {
+  if (l === 3) {
+    // The six patterns share one legal roster. The upper support arrives last.
+    if (shape === "Triangle") {
+      for (let row = 2; row >= 0; row--)
+        for (let i = 0; i <= row; i++)
+          at("runner", (i - row / 2) * 72, row * 76, true);
+    } else if (shape === "Column") {
+      const n = 4 + roll(w, 2);
+      for (let i = 0; i < n; i++) at("runner", 0, i * 85, true);
+      units[0].tier = Math.max(1, units[0].tier);
+    } else if (shape === "Pincer") {
+      const gap = 150 + roll(w, 95);
+      for (let i = 0, n = 2 + roll(w, 2); i < n; i++)
+        for (const side of [-1, 1])
+          at(
+            i === 0 ? "sprinter" : "runner",
+            side * (gap + i * 88),
+            i * 18,
+            true,
+          );
+    } else if (shape === "Wall" || shape === "Mixed") {
+      const n = 4 + roll(w, 3);
+      for (let i = 0; i < n; i++)
+        at(
+          shape === "Mixed" && i === Math.floor(n / 2) ? "armed" : "runner",
+          (i - (n - 1) / 2) * 104,
+          0,
+          true,
+        );
+    } else {
+      at("runner", -156, 0, true);
+      at("runner", 156, 0, true);
+      at("armed", -54, 78);
+      at("armed", 54, 78);
+      at(roll(w, 2) ? "drainer" : "launcher", 0, 158);
+    }
+  } else if (shape === "Triangle") {
     // 72 px spacing leaves a common firing column for a 15 px shell.
     const rows = l === 1 ? 2 : l === 2 || w.waves % 2 === 0 ? 3 : 2;
     for (let row = rows - 1; row >= 0; row--)
@@ -215,13 +252,29 @@ export function formation(w: World, shape: Shape) {
         break;
     }
   const margin = Math.max(...units.map((s) => Math.abs(s.x))) + 40;
-  const center = margin + roll(w, WIDTH - 2 * margin + 1);
+  // Fit the entire footprint inside the same 480 px reach as a solo spawn.
+  // During the Pursuer fight the last ordinary spawn is stale. Use the rail.
+  const anchor = w.lastX < 0 || w.phase === "fight" ? w.player.x : w.lastX;
+  const reach = jumpLimit - (margin - 40);
+  const low = l === 1 ? Math.ceil(Math.max(margin, anchor - reach)) : margin;
+  const high =
+    l === 1
+      ? Math.floor(Math.min(WIDTH - margin, anchor + reach))
+      : WIDTH - margin;
+  const center = low + roll(w, high - low + 1);
   for (const unit of units) unit.x += center;
   return units;
 }
 export function queue(w: World, name: string, units: Spawn[], wait = 60) {
-  if (!units.length || (w.level > 2 && count(w) + units.length > budget(w)))
+  if (!units.length || (w.level > 3 && count(w) + units.length > budget(w)))
     return false;
+  if (w.level === 1) {
+    const xs = units.map((u) => u.x);
+    w.waveBounds = [
+      Math.max(40, Math.max(...xs) - jumpLimit),
+      Math.min(WIDTH - 40, Math.min(...xs) + jumpLimit),
+    ];
+  }
   w.plans.push({
     name,
     units,
@@ -243,11 +296,19 @@ export function schedule(w: World) {
   const density = w.rules.density / pressure;
   const fight = w.phase === "fight";
   if (!fight && w.phase !== "alarm" && w.time >= w.nextEnemy) {
-    if (w.level > 2 && count(w) >= budget(w)) w.nextEnemy = w.time + 15;
+    if (w.level > 3 && count(w) >= budget(w)) w.nextEnemy = w.time + 15;
     else {
       const f = ordinary(w);
       const base =
-        w.level <= 2 ? 65 : f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
+        w.level <= 2
+          ? 65
+          : w.level === 3
+            ? 70
+            : f === "gunner"
+              ? 48
+              : w.level === 4
+                ? 74
+                : 90;
       w.nextEnemy = w.time + Math.max(5, Math.round(base * density));
     }
   }
@@ -267,6 +328,10 @@ export function schedule(w: World) {
         pick < 2 ? "Triangle" : pick === 2 && !w.boss?.phase ? "Wall" : "Mixed";
     } else if (w.level === 2)
       name = (["Wall", "Mixed", "Mixed", "Pincer"] as const)[roll(w, 4)];
+    else if (w.level === 3)
+      name = (["Column", "Wall", "Mixed", "Pincer", "Assault"] as const)[
+        roll(w, 5)
+      ];
     else name = formations[roll(w, available)];
     if (queue(w, name, formation(w, name))) {
       w.waves++;
@@ -349,22 +414,19 @@ export function enemyStep(w: World) {
     if (e.delay > 0) e.delay--;
     if (e.recoil > 0) e.recoil--;
     if (band(f)) {
-      const stop = f === "gunner" ? 204 : f === "sniper" ? 44 : 168;
+      const stop =
+        f === "gunner" ? 204 : f === "sniper" || f === "launcher" ? 44 : 168;
       if (e.y < stop) e.y = Math.min(stop, e.y + 4 * speed);
       else if (f === "drainer")
         e.x = approach(e.x, clamp(w.player.x, 140, WIDTH - 140), 1.45 * speed);
-      else if (f === "gunner" || f === "launcher") {
-        e.x = clamp(
-          e.x + e.dir * speed * (f === "launcher" ? 1 : 2),
-          35,
-          WIDTH - 35,
-        );
+      else if (f === "gunner") {
+        e.x = clamp(e.x + e.dir * speed * 2, 35, WIDTH - 35);
         if (e.x <= 35 || e.x >= WIDTH - 35) e.dir *= -1;
       }
       if (e.y >= stop && !e.delay) {
         if (f === "gunner" || f === "sniper") aimedFire(w, e);
         if (f === "launcher") {
-          rocket(w, w.player.x, 78);
+          targetRocket(w, e);
           e.delay = Math.round(216 * w.rules.interval);
         }
       }
@@ -390,8 +452,10 @@ export function enemyStep(w: World) {
       }
       e.guarded = f === "guard" && e.age % 136 >= 65 && e.age % 136 < 117;
       e.y += v * speed;
-      if (f === "armed" && !e.delay) {
-        projectile(w, "ball", e.x, e.y + 65, 25, 20, 6 * w.rules.speed, 10);
+      if (f === "armed" && !e.delay && e.y >= 0 && e.y + 70 < RAIL - 155) {
+        projectile(w, "ball", e.x, e.y + 69, 16, 18, 6 * w.rules.speed, 10);
+        emit(w, "gun", e.x, e.y + 69);
+        e.recoil = 10;
         e.delay = Math.round(90 * w.rules.interval);
       }
     }

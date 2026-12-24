@@ -42,6 +42,17 @@ export function cues(w: World) {
   for (const { x, y, kind } of w.events) {
     const pitch = 1 + (((w.tick * 7) % 5) - 2) * 0.04;
     switch (kind) {
+      case "laser":
+        add("zap", 0.48, 1.32, x);
+        break;
+      case "launch":
+        add("cannon", 0.36, 1.28, x);
+        add("motor", 0.38, 1.7, x);
+        break;
+      case "ring":
+        add("zap", 0.73, 0.62, x);
+        add("rumble", 0.42, 1.38, x);
+        break;
       case "alarm":
         add("warn", 0.49, w.phase === "alarm" ? 0.66 : 1.08, x);
         if (w.phase === "alarm") add("motor", 0.46, 0.72);

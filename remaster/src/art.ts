@@ -1,5 +1,6 @@
 import { clamp, CENTER, RAIL, WIDTH, HEIGHT } from "./model.ts";
 import type { Family } from "./model.ts";
+import { tubePort, emitterY, muzzleY } from "./hazards.ts";
 
 export type C = CanvasRenderingContext2D;
 export function rect(
@@ -154,7 +155,16 @@ function tube(c: C, x: number, y: number, w: number, h: number, color: string) {
   rect(c, x - w / 2 - 1, y + h - 6, w + 2, 2, "#839196");
 }
 // Only families without a reviewed sprite use this placeholder chassis.
-export function vehicle(c: C, f: Family, t: number, x: number, y: number) {
+export function vehicle(
+  c: C,
+  f: Family,
+  t: number,
+  x: number,
+  y: number,
+  recoil: number,
+  armedPort: number,
+  active: boolean,
+) {
   const accent = f === "drainer" ? "#e597ff" : "#ff5135";
   const steel =
     f === "guard" ? "#606982" : f === "drainer" ? "#704474" : "#b53e2c";
@@ -178,7 +188,7 @@ export function vehicle(c: C, f: Family, t: number, x: number, y: number) {
     rect(c, -2, -8, 5, 16, "#9ffaff");
     return;
   }
-  const mobile = f === "launcher" || f === "drainer";
+  const mobile = f === "drainer";
   if (mobile) {
     const a = clamp((y - 133) / 35, 0, 1);
     c.rotate(-Math.PI * 0.5 * a * a * (3 - 2 * a));
@@ -197,20 +207,79 @@ export function vehicle(c: C, f: Family, t: number, x: number, y: number) {
   plate(c, -17, -24, 34, 48, steel, 6);
   for (let i = -1; i <= 1; i++) rect(c, i * 8 - 2, -22, 4, 12, "#182024");
   if (f === "armed") {
-    tube(c, 0, 0, 7, 31, "#859297");
+    const kick = 6 * Math.sin((recoil * Math.PI) / 10);
+    for (const side of [-1, 1]) {
+      plate(c, side * 22 - 7, -23, 14, 45, "#8a3324", 3);
+      rect(c, side * 22 - 4, -16, 8, 21, "#dda447");
+      for (let j = 0; j < 3; j++)
+        line(
+          c,
+          side * 22 - 4,
+          j * 6 - 11,
+          side * 22 + 4,
+          j * 6 - 15,
+          "#433936",
+          3,
+        );
+    }
+    tube(c, 0, 0, 11, 34 - kick, "#859297");
+    plate(c, -9, 24 - kick, 18, 10, "#474f51", 2);
+    rect(c, -6, 31 - kick, 12, 4, "#170e0e");
+    if (recoil > 6) glow(c, 0, 34, 28, "#ff8128ee");
     disk(c, 0, -2, 17, "#1a252a", "#0b161c", 2);
     plate(c, -15, -18, 30, 30, steel, 7);
     disk(c, -3, -5, 8, "#3d5258", "#b1b6a6", 1.5);
     rect(c, 8, -14, 4, 22, accent);
     rect(c, -7, 6, 13, 4, accent);
   } else if (f === "drainer") {
-    for (let i = 0; i < 3; i++)
-      disk(c, 0, i * 10 - 11, 8, "#340e54", "#e192ff", 2.5);
-    rect(c, -4, 17, 8, 9, "#f6deff");
+    for (const d of [-1, 1]) {
+      plate(c, d * 19 - 7, -19, 14, 38, "#42264f", 4);
+      for (let j = -14; j < 17; j += 6)
+        line(
+          c,
+          d * 19 - 5,
+          j,
+          d * 19 + 5,
+          j,
+          active ? "#efa5ff" : "#927099",
+          3,
+        );
+    }
+    disk(c, 0, 0, 18, "#251c32", "#ac93b2", 3);
+    for (let i = 0; i < 3; i++) {
+      const a = (i * 2 * Math.PI) / 3 + t * (active ? 0.11 : 0.026);
+      c.beginPath();
+      c.arc(0, 0, 12, a, a + 1.42);
+      c.strokeStyle = active ? "#ef8cff" : "#a966c7";
+      c.lineWidth = 4;
+      c.stroke();
+    }
+    disk(c, 0, 0, 6, active ? "#ffffff" : "#d18fed");
+    if (active) glow(c, 0, 0, 36, "#eb58ffb0");
   } else if (f === "launcher") {
-    for (const i of [-1, 1])
-      for (const j of [-1, 0, 1])
-        disk(c, i * 9, j * 15, 7, "#220f12", "#95989a", 2);
+    // Kick back only after the round clears the tube at its rest position.
+    c.save();
+    c.translate(0, -5 * Math.sin((recoil * Math.PI) / 10));
+    for (const d of [-1, 1]) {
+      plate(c, d * 16 - 13, -32, 26, 47, "#8c5130", 5);
+      line(c, d * 16 - 9, -28, d * 16 + 9, -28, "#ffab46", 3);
+      plate(c, d * 20 - 8, 15, 16, 15, "#76422b", 3);
+    }
+    for (let i = 0; i < 4; i++) {
+      const port = tubePort(i),
+        X = port.x,
+        Y = port.y - 35;
+      disk(c, X, Y, 10, "#080e13", "#a4a5a1", 2);
+      disk(c, X, Y, 7, "#232025", "#54382b", 2);
+      if (i === armedPort) {
+        glow(c, X, Y, 26, "#ff601ac7");
+        disk(c, X, Y, 6, "#ff8d38");
+        disk(c, X, Y, 3, "#fff6ce");
+      } else disk(c, X, Y, 4, "#a84023");
+    }
+    plate(c, -4, -31, 8, 56, "#384147", 2);
+    if (recoil) glow(c, 0, -8, 26, "#ffa85b55");
+    c.restore();
   } else if (f === "splitter") {
     for (const i of [-1, 1]) {
       plate(c, i * 11 - 9, -18, 18, 38, "#d77737");
@@ -229,34 +298,87 @@ export function vehicle(c: C, f: Family, t: number, x: number, y: number) {
       3,
     );
 }
-export function sweeperHull(c: C, x: number) {
-  const steel = "#803749";
-  for (const y of [21, 139]) {
+// The central optical assembly emits rings. The lower barrel emits the scan.
+export function sweeperHull(
+  c: C,
+  x: number,
+  y: number,
+  t: number,
+  charge: number,
+  phase: number,
+) {
+  const steel = phase === 2 ? "#a72c3f" : "#77374b";
+  for (const side of [-1, 1]) {
     c.save();
-    c.translate(0, y);
-    c.rotate(-Math.PI / 2);
-    tracks(c, -14, -72, 28, 144, x);
+    c.scale(side, 1);
+    for (const top of [17, 141]) {
+      c.save();
+      c.translate(34, top);
+      c.rotate(-Math.PI / 2);
+      tracks(c, -13, -36, 26, 72, x * side);
+      c.restore();
+    }
+    plate(c, 4, 15, 54, 137, "#26323a", 9);
+    plate(c, 28, 27, 40, 108, "#4a4147", 7);
+    polygon(
+      c,
+      [39, 26, 65, 39, 74, 76, 70, 124, 52, 157, 41, 135, 32, 67],
+      steel,
+      "#111821",
+      3,
+    );
+    line(c, 39, 30, 62, 41, "#da9a91", 3);
+    plate(c, 44, 56, 20, 66, "#241b28", 4);
+    for (let j = 0; j < 8; j++) {
+      const Y = 62 + j * 7;
+      line(c, 48, Y, 60, Y + 2, j / 9 < charge ? "#ff567e" : "#804453", 4);
+    }
+    for (const Y of [39, 130]) disk(c, 53, Y, 4, "#313237", "#b98b85", 2);
+    polygon(
+      c,
+      [7, 112, 23, 106, 48, 128, 39, 163, 25, 182, 14, 176],
+      "#57303d",
+      "#101923",
+      3,
+    );
+    line(c, 39, 141, 26, 168, "#c69b93", 3);
+    plate(c, 8, 21, 31, 56, "#303942", 6);
+    for (let j = 0; j < 4; j++) rect(c, 15, 28 + j * 7, 17, 3, "#101519");
+    disk(c, 27, 62, 4, phase ? "#ff3737" : "#ffb888");
     c.restore();
   }
-  plate(c, -52, 0, 104, 157, "#242e35", 14);
-  plate(c, -45, 12, 90, 117, steel, 16);
-  polygon(
-    c,
-    [-57, 42, 0, 76, 57, 42, 49, 144, 0, 197, -49, 144],
-    "#ae3e51",
-    "#2c162d",
-    4,
-  );
-  polygon(c, [-28, 82, 0, 109, 28, 82, 0, 176], "#210f28", "#ffb3b6", 3);
-  rect(c, -6, 122, 12, 62, "#ff5c93");
-  glow(c, 0, 161, 38, "#ff496d");
+  plate(c, -16, 14, 32, 154, "#121822", 6);
+  for (const s of [-1, 1]) tube(c, s * 9, 93, 9, 75, "#837e84");
+  plate(c, -19, 135, 38, 25, "#73515f", 4);
+  rect(c, -13, 150, 26, 10, "#2f131d");
+  const Y = emitterY - y;
+  for (const [r, color] of [
+    [41, "#131a23"],
+    [36, "#746775"],
+    [32, "#291c35"],
+    [24, "#100f20"],
+  ] as const)
+    disk(c, 0, Y, r, color, "#080f16", 2);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6 + t * 0.014;
+    c.beginPath();
+    c.arc(0, Y, 28, a, a + 0.37);
+    c.lineWidth = 4;
+    c.strokeStyle = i / 12 <= charge ? "#ffe1f2" : "#b9456b";
+    c.stroke();
+  }
+  disk(c, 0, Y, 17, "#5e102d", "#ff77a8", 2);
+  glow(c, 0, Y, 34 + charge * 51, "#ff215fbd");
+  disk(c, 0, Y, 7 + charge * 6, "#ffeaf2");
+  const m = muzzleY - y;
+  line(c, -8, m, 8, m, "#ff427e", 6);
+  if (charge > 0.05) glow(c, 0, m, 8 + charge * 40, "#ff326ade");
 }
-
 // Static, seeded surface. No gameplay stream or frame rate affects scenery.
 const palettes = [
   ["#596457", "#71735f", "#b6a174"],
   ["#374f59", "#526466", "#90b5b4"],
-  ["#73868b", "#80a0aa", "#e3e4d5"],
+  ["#263438", "#344249", "#bf7e43"],
   ["#4e4240", "#705448", "#db9863"],
   ["#323f4c", "#474755", "#c57962"],
 ];
@@ -331,6 +453,7 @@ export function surface(level: number) {
       rect(c, x + 10, y + 54, 6, 11, trim);
     }
   }
+  if (level === 3) foundry(c);
   const v = c.createLinearGradient(0, 0, 0, RAIL + 30);
   v.addColorStop(0, "#040e18aa");
   v.addColorStop(0.25, "#050e1811");
@@ -339,4 +462,54 @@ export function surface(level: number) {
   c.fillStyle = v;
   c.fillRect(0, 0, WIDTH, RAIL);
   return canvas;
+}
+
+// Cast plates, heat vents and gantries are baked into the arena once.
+function foundry(c: C) {
+  c.save();
+  const vx = CENTER;
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(vx, 0);
+    c.scale(side, 1);
+    for (const x of [vx - 140, vx - 97]) {
+      rect(c, x, 0, 24, RAIL, "#0d1419");
+      rect(c, x + 2, 0, 16, RAIL, "#4c4542");
+      rect(c, x + 3, 0, 4, RAIL, "#a27f61");
+      for (let j = 0; j < RAIL; j += 91)
+        plate(c, x - 3, j, 29, 13, "#45484a", 3);
+    }
+    for (let i = 0; i < 4; i++) {
+      const y = 22 + i * 144;
+      plate(c, vx - 143, y, 111, 112, "#443f39", 9);
+      plate(c, vx - 134, y + 8, 93, 94, "#12191d", 5);
+      for (let j = 0; j < 8; j++) {
+        const top = y + 16 + 10 * j;
+        rect(c, vx - 126, top, 77, 7, "#973118");
+        rect(c, vx - 119, top + 1, 63, 4, "#ffa046");
+        line(c, vx - 126, top + 8, vx - 50, top + 8, "#4d4e4a", 3);
+      }
+      glow(c, vx - 88, y + 57, 101, "#ff6a174e");
+      for (const x of [vx - 130, vx - 48])
+        for (const yy of [y + 6, y + 105]) disk(c, x, yy, 3, "#ad9c83");
+    }
+    for (const x of [153, vx - 185]) {
+      rect(c, x, 0, 13, RAIL, "#11191c9c");
+      rect(c, x + 2, 0, 2, RAIL, "#76817977");
+      for (let j = 3; j < RAIL; j += 29) rect(c, x + 6, j, 5, 14, "#9b805387");
+    }
+    c.restore();
+  }
+  c.translate(vx, RAIL * 0.52);
+  for (const r of [118, 130, 140])
+    disk(c, 0, 0, r, "#00000000", "#b1b8a825", 3);
+  for (let i = 0; i < 24; i++) {
+    line(c, 0, 132, 0, 139, "#d9ad732e", 10);
+    c.rotate(Math.PI / 12);
+  }
+  c.font = "900 115px 'Barlow Condensed',sans-serif";
+  c.textAlign = "center";
+  c.fillStyle = "#d7d8bc20";
+  c.fillText("03", 0, 40);
+  c.restore();
 }

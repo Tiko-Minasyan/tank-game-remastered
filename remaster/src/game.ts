@@ -35,6 +35,7 @@ function disarm(w: World) {
   w.player.boosting = false;
 }
 export const arrivalTicks = 108,
+  lateArrivalTicks = 234,
   departureTicks = 300;
 export function departureTime(w: World) {
   return w.departure ? departureTicks - w.timer : 0;
@@ -71,6 +72,7 @@ function next(w: World) {
   w.nextWave = 900;
   w.waves = 0;
   w.lastX = -1;
+  w.waveBounds = undefined;
   w.attempts = 0;
   Object.assign(w.player, {
     x: CENTER,
@@ -140,6 +142,7 @@ export function continueRun(w: World) {
     w.nextWave = 900;
     w.waves = 0;
     w.lastX = -1;
+    w.waveBounds = undefined;
     w.timer = 0;
     w.phase = "approach";
     if (!w.config.practiceApproach && w.config.practice === w.level)
@@ -170,7 +173,7 @@ export function step(w: World, input: Input = idle) {
   if (w.phase === "survival") w.endlessTicks++;
   if (w.phase === "approach" && w.time >= stageDuration[w.level]) {
     w.phase = "alarm";
-    w.timer = w.level <= 2 ? arrivalTicks : 234;
+    w.timer = w.level <= 2 ? arrivalTicks : lateArrivalTicks;
     emit(w, "alarm");
   } else if (w.phase === "alarm" && !--w.timer) enterBoss(w);
   dueWaves(w);

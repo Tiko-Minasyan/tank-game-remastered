@@ -12,7 +12,14 @@ import type { World, Boss } from "./model.ts";
 import { queue, spawn } from "./enemies.ts";
 import { fortress, fortStep } from "./fortress.ts";
 import { projectile, shock } from "./player.ts";
-import { fieldLeft, fieldRight, trap } from "./hazards.ts";
+import {
+  fieldLeft,
+  fieldRight,
+  trap,
+  rings,
+  muzzleY,
+  breakRadius,
+} from "./hazards.ts";
 
 const gates = [[], [0.3], [0.3], [0.7, 0.3], [0.75, 0.5, 0.25]];
 export function enterBoss(w: World) {
@@ -60,8 +67,10 @@ export function enrage(w: World, b: Boss) {
     b.phase++;
     emit(w, "phase", b.x, b.y);
     if (b.stage === 3) {
-      b.trapAt = b.age + 72;
-      b.arcAt = b.age + 95;
+      b.trapAt = b.age + 35;
+      b.arcAt = b.age + 130;
+      if (b.action === "patrol")
+        b.specialAt = Math.max(b.specialAt, b.arcAt + 1);
     }
     if (b.action === "patrol" && b.stage <= 2)
       b.specialAt = Math.min(b.specialAt, b.age + (b.stage === 2 ? 550 : 180));
@@ -96,7 +105,7 @@ function pursuit(w: World, b: Boss) {
 function burst(w: World, b: Boss) {
   const electric = b.stage === 2;
   if (b.age >= b.fireAt) {
-    b.burst = electric ? 8 : 6;
+    b.burst = electric ? 8 : 5;
     b.shotIndex = 0;
     b.nextShot = b.age;
     b.fireAt = b.age + Math.round((90 - 8 * b.phase) * w.rules.interval);
@@ -116,10 +125,10 @@ function burst(w: World, b: Boss) {
       emit(w, "bolt", b.x + (b.shotIndex % 2 ? 35 : -35), 176);
       b.nextShot += 6;
     } else {
-      projectile(w, "pulse", b.x, 155, 70, 130, 10 * w.rules.speed, 20);
-      b.nextShot += b.shotIndex === 2 ? 18 : 12;
+      projectile(w, "pulse", b.x, muzzleY - 94, 14, 94, 12 * w.rules.speed, 2);
+      emit(w, "laser", b.x, muzzleY);
+      b.nextShot += 10;
     }
-    if (!electric && !b.shotIndex) emit(w, "boom", b.x, 155);
     b.shotIndex++;
     b.burst--;
   }
@@ -156,70 +165,70 @@ function beginScan(w: World, b: Boss) {
   b.action = "sweep";
   b.scans++;
   b.dir = b.x < CENTER ? 1 : -1;
-  b.scanSpeed = [1, 1.5, 2][b.phase] * w.rules.speed;
-  b.gap = 290 + random(w, "combat", WIDTH - 579);
-  emit(w, "charge", b.x);
+  b.scanSpeed = [3.25, 3.65, 4][b.phase] * w.rules.speed;
+  // Keep the crossing away from the edges and any energized floor.
+  const choices: number[] = [];
+  for (let x = 310; x <= WIDTH - 310; x += 40)
+    if (w.traps.every((t) => Math.abs(x - t.x) > t.r + 110)) choices.push(x);
+  b.gap = choices[random(w, "combat", choices.length)] ?? CENTER;
+  emit(w, "charge", b.x, muzzleY);
+}
+function recover(w: World, b: Boss, afterRings: boolean) {
+  b.action = "patrol";
+  b.fireAt = b.age + Math.round(42 * w.rules.interval);
+  b.specialAt = b.age + Math.round((260 - 35 * b.phase) * w.rules.interval);
+  b.arcAt = afterRings
+    ? Infinity
+    : b.age + Math.round((190 - 22 * b.phase) * w.rules.interval);
+  b.trapAt = b.age + 28;
 }
 function laser(w: World, b: Boss) {
-  if (b.phase && b.age >= b.trapAt) {
-    const near = b.action === "sweep" && Math.abs(w.player.x - b.gap) < 165;
-    if (!near) trap(w, w.player.x, b.phase);
-    b.trapAt = b.age + (b.phase === 1 ? 500 : 370);
-  }
+  const pulses = w.shots.some((s) => s.type === "pulse");
   if (b.action === "patrol") {
-    if (b.phase && b.age >= b.arcAt && b.specialAt - b.age > 154) {
-      const center = clamp(
-        w.player.x + random(w, "combat", 421) - 210,
-        200,
-        WIDTH - 200,
-      );
-      for (let i = 0; i < b.phase; i++) {
-        const start = w.tick + i * 80,
-          land = start + Math.round(81 * w.rules.lead);
-        w.arcs.push({
-          start,
-          land,
-          end: land + 24,
-          gap: center,
-          drift: i ? -66 : 66,
-          half: 145,
-          hit: false,
-        });
-      }
-      b.arcAt = b.age + 380;
-      emit(w, "alarm", center);
-    }
-    patrol(b, 4 * w.rules.speed);
-    burst(w, b);
-    if (b.age >= b.specialAt && w.arcs.length === 0) {
-      b.action = "seek";
+    const toRing = b.phase > 0 && b.age >= b.arcAt;
+    const toSweep = b.age >= b.specialAt;
+    if (toRing || toSweep) {
+      b.action = toRing ? "align" : "seek";
       b.burst = 0;
-      emit(w, "charge", b.x);
+      if (!toRing) b.dir = b.x < CENTER ? -1 : 1;
+      emit(w, "charge", b.x, muzzleY);
+      return;
     }
+    if (b.phase && b.age >= b.trapAt) {
+      // Leave a corridor through the middle for the next opening.
+      const x =
+        w.player.x < CENTER
+          ? Math.min(w.player.x, CENTER - 302)
+          : Math.max(w.player.x, CENTER + 302);
+      trap(w, x, b.phase);
+      b.trapAt = b.age + 95;
+    }
+    patrol(b, (5 + 0.45 * b.phase) * w.rules.speed);
+    if (b.fireAt - b.age === 14) emit(w, "lock", b.x);
+    burst(w, b);
+  } else if (b.action === "align") {
+    b.x = approach(b.x, CENTER, 11);
+    if (b.x === CENTER && !pulses && !w.beam.length) {
+      b.action = "barrage";
+      rings(w, b.x, b.phase);
+    }
+  } else if (b.action === "barrage") {
+    if (!w.arcs.length) recover(w, b, true);
   } else if (b.action === "seek") {
-    b.x = approach(b.x, b.dir > 0 ? WIDTH - 90 : 90, 4);
-    if (b.x === 90 || b.x === WIDTH - 90) {
+    const edge = b.dir > 0 ? WIDTH - 90 : 90;
+    b.x = approach(b.x, edge, 11);
+    if (b.x === edge && !pulses) {
       b.action = "return";
-      b.end = b.age + 70;
+      b.end = b.age + Math.round(38 * w.rules.lead);
     }
   } else if (b.action === "return") {
     if (b.age >= b.end) beginScan(w, b);
   } else if (b.action === "sweep") {
     b.x = clamp(b.x + b.dir * b.scanSpeed, 90, WIDTH - 90);
-    const width = b.phase === 2 ? 60 : 50;
-    if (Math.abs(b.x - b.gap) > width) w.beam.push({ x: b.x, age: 0 });
-    if (Math.abs(b.x - b.gap) < b.scanSpeed / 2) emit(w, "break", b.gap);
+    if (Math.abs(b.x - b.gap) > breakRadius) w.beam.push({ x: b.x, age: 0 });
     if (b.x <= 90 || b.x >= WIDTH - 90) {
       b.dir *= -1;
-      if (b.phase === 2 && b.scans % 2 === 1) {
-        b.action = "return";
-        b.end = b.age + 92;
-      } else {
-        b.action = "patrol";
-        b.fireAt = b.age + 58;
-        b.specialAt = b.age + 320;
-        b.arcAt = b.age + 60;
-      }
+      recover(w, b, false);
     }
   }
 }
@@ -254,23 +263,23 @@ function escort(w: World, b: Boss) {
       );
     return;
   }
-  const limit = 2 + b.phase;
-  if (w.enemies.length < limit) {
+  if (b.action === "align" || b.action === "barrage") return;
+  if (w.enemies.length < 3) {
     const x = 80 + random(w, "spawn", WIDTH - 159);
-    const n = b.phase && w.config.mode !== "Easy" ? 2 : 1;
+    const n = b.phase === 2 && w.config.mode !== "Easy" ? 2 : 1;
     queue(
       w,
       "Escort",
       Array.from({ length: n }, (_, i) => ({
         family: "gunner",
-        tier: b.phase ? 1 : 0,
+        tier: b.phase && !i ? 1 : 0,
         x: clamp(x + i * (x > CENTER ? -160 : 160), 50, WIDTH - 50),
         y: -70,
       })),
       52,
     );
   }
-  w.nextEnemy = w.time + Math.round((500 - b.phase * 64) * w.rules.density);
+  w.nextEnemy = w.time + Math.round((400 - b.phase * 30) * w.rules.density);
 }
 export function bossStep(w: World, b: Boss) {
   savePosition(b);

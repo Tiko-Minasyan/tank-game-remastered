@@ -1,4 +1,4 @@
-"""Brief Pass A input checks on the offline build. No pilot or game hooks.
+"""Brief Foundry input checks on the offline build. No pilot or game hooks.
 After npm run build, run python test/pressure.py [chromium] [capture directory].
 """
 from pathlib import Path
@@ -32,7 +32,7 @@ def open_game(browser, drill, seed=5, wide=True, mode="Normal"):
     p.evaluate("document.fonts.ready")
     assert p.locator("#mode").input_value() == "Normal"
     label = p.locator("#build").text_content()
-    assert "PASS A" in label and ("COMPACT" in label) != wide
+    assert "FOUNDRY" in label and ("COMPACT" in label) != wide
     p.locator("#mode").evaluate("""(e, mode) => {
         e.value = mode; e.dispatchEvent(new Event('change'));
     }""", mode)
@@ -42,8 +42,8 @@ def open_game(browser, drill, seed=5, wide=True, mode="Normal"):
 
     if drill:
         click("#practice")
-        if drill == "station":
-            click(".station-drill")
+        if drill in ("station", "foundry"):
+            click("." + drill + "-drill")
         else:
             click(".pick", drill - 1)
     else:
@@ -101,7 +101,7 @@ with sync_playwright() as pw:
         advance(page, tick, name)
         page.close()
     # Idle seed 5. No combat ticks or new hits during destruction.
-    for mode, breach, death in [("Classic", 201, 461), ("Normal", 223, 539)]:
+    for mode, breach, death in [("Classic", 201, 461), ("Normal", 223, 559)]:
         page = open_game(browser, None, mode=mode)
         advance(page, breach + 4, "breach-" + mode)
         assert page.locator("#hull b").text_content() == "150"
@@ -133,6 +133,20 @@ with sync_playwright() as pw:
     page = open_game(browser, "station", mode="Easy")
     advance(page, 225)
     page.close()
+    page = open_game(browser, "foundry")
+    assert page.locator("#name").text_content() == "Foundry"
+    assert page.locator("#shield b").text_content() == "60 / 60"
+    page.keyboard.down("Space")
+    advance(page, 19)
+    page.keyboard.up("Space")
+    advance(page, 31)
+    assert page.locator("#ammo b").text_content() == "8 / 10"
+    advance(page, 320, "foundry")
+    page.close()
+    page = open_game(browser, 3)
+    advance(page, 145, "pulses-iii")
+    advance(page, 470, "scan")
+    page.close()
     browser.close()
     assert not errors, errors
-    print("Pass A offline checks passed, including both fields, armor, breaches, death, skip and retry")
+    print("Foundry offline checks passed, including both fields, armor, breaches, death, skip and retry")

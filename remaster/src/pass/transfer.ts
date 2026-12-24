@@ -39,6 +39,16 @@ function part(c: C, stage: number, live: boolean) {
     line(c, 0, -16, 0, 14, power, 2);
   }
 }
+export function incomingCells(c: C) {
+  const m = mounts[3]!;
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(m.x * side, m.y);
+    c.scale(m.scale, m.scale);
+    part(c, 3, false);
+    c.restore();
+  }
+}
 export function attached(c: C, level: number, age: number) {
   for (let stage = 1; stage <= 4; stage++) {
     if (level < stage) break;

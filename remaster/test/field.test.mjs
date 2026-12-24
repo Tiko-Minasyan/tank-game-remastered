@@ -26,8 +26,8 @@ test(
     assert.deepEqual(
       [WIDTH, HEIGHT, RAIL, RULES],
       wide
-        ? [1512, 672, 592, "playability-a1"]
-        : [1350, 600, 520, "playability-a1-compact"],
+        ? [1512, 672, 592, "sweeper-b1"]
+        : [1350, 600, 520, "sweeper-b1-compact"],
     );
     const w = fresh(),
       p = w.player;
@@ -62,7 +62,8 @@ test(
   },
 );
 test(RULES + " maintains approach bounds and can use both edges", () => {
-  const w = fresh();
+  // Use a deterministic route visiting both edges on both fields.
+  const w = createWorld(config("Normal", 1));
   w.level = 2;
   let count = 0,
     min = Infinity,
@@ -82,7 +83,7 @@ test(RULES + " maintains approach bounds and can use both edges", () => {
     }
     w.enemies = [];
   }
-  assert.equal(count, 69);
+  assert.equal(count, 65);
   assert(min < 100 && max > WIDTH - 100);
 });
 test(
@@ -109,7 +110,7 @@ test(
     bossStep(s, b);
     assert(b.gap >= 290 && b.gap <= WIDTH - 290);
     assert.equal(b.dir, -1);
-    assert.equal(beamArrival, wide ? 18 : 13);
+    assert.equal(beamArrival, wide ? 29 : 24);
     s.beam.push({ x: s.player.x, age: 0 });
     for (let i = 0; i < beamArrival; i++) hazards(s);
     assert.equal(s.player.hp, 200);

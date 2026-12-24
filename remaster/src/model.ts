@@ -7,7 +7,7 @@ export const WIDTH = wide ? 1512 : 1350,
   CENTER = WIDTH / 2,
   RAIL = HEIGHT - 80,
   maxHull = 200,
-  RULES = wide ? "playability-a1" : "playability-a1-compact";
+  RULES = wide ? "sweeper-b1" : "sweeper-b1-compact";
 export const stages = [
   "",
   "Pursuer",
@@ -30,29 +30,29 @@ type Preset = {
 export const presets = {
   Easy: {
     retry: "respawn",
-    interval: 1.36,
+    interval: 1.48,
     lead: 1.55,
-    speed: 0.77,
-    recovery: 1.45,
-    density: 1.55,
+    speed: 0.74,
+    recovery: 1.62,
+    density: 1.68,
     steering: 2.3,
   },
   Normal: {
     retry: "level",
-    interval: 1.16,
+    interval: 1.21,
     lead: 1.25,
     speed: 0.9,
-    recovery: 1.15,
-    density: 1.21,
+    recovery: 1.23,
+    density: 1.29,
     steering: 3,
   },
   Hard: {
     retry: "limited",
-    interval: 1.06,
+    interval: 1.09,
     lead: 1.1,
-    speed: 0.97,
-    recovery: 1.05,
-    density: 1.08,
+    speed: 0.96,
+    recovery: 1.1,
+    density: 1.12,
     steering: 3,
   },
   Classic: {
@@ -99,6 +99,9 @@ export const clamp = (x: number, lo: number, hi: number) =>
 export const approach = (x: number, target: number, amount: number) =>
   x + clamp(target - x, -amount, amount);
 export type Cue =
+  | "laser"
+  | "ring"
+  | "launch"
   | "shot"
   | "load"
   | "hit"
@@ -145,7 +148,7 @@ export const debut = {
   gunner: 2,
   sniper: 2,
   armed: 3,
-  guard: 3,
+  guard: 4,
   launcher: 3,
   drainer: 3,
   splitter: 4,
@@ -177,6 +180,7 @@ export type Enemy = Box & {
   mark: number;
   wind: number;
   recoil: number;
+  port: number;
 };
 export type Formation = { name: string; units: Spawn[]; due: number };
 export type Round =
@@ -188,8 +192,13 @@ export type Shot = Box & {
   vy: number;
   damage: number;
   friendly: boolean;
+  nextContact?: number;
 };
 export type Rocket = {
+  source?: number;
+  port?: number;
+  launch?: number;
+  origin?: { x: number; y: number };
   x: number;
   y: number;
   radius: number;
@@ -203,6 +212,9 @@ export type Arc = {
   land: number;
   end: number;
   gap: number;
+  x: number;
+  y: number;
+  speed: number;
   drift: number;
   half: number;
   hit: boolean;
@@ -255,7 +267,16 @@ export type Boss = Box & {
   flash: number;
   fireAt: number;
   specialAt: number;
-  action: "patrol" | "surge" | "pull" | "field" | "seek" | "sweep" | "return";
+  action:
+    | "patrol"
+    | "surge"
+    | "pull"
+    | "field"
+    | "seek"
+    | "sweep"
+    | "return"
+    | "align"
+    | "barrage";
   end: number;
   burst: number;
   nextShot: number;
@@ -315,6 +336,7 @@ export type World = {
   combat: number;
   nextEnemy: number;
   lastX: number;
+  waveBounds?: [number, number];
   nextWave: number;
   waves: number;
   enemies: Enemy[];
@@ -337,7 +359,7 @@ export function emit(w: World, kind: Cue, x = w.player.x, y = RAIL + 20) {
 export const shieldCap = (level: number) =>
   level < 3 ? 0 : maxHull * (level === 3 ? 0.3 : level === 4 ? 0.6 : 1);
 export const reload = (level: number) =>
-  level < 2 ? 48 : level === 2 ? 36 : level === 3 ? 27 : 18;
+  level < 2 ? 48 : level === 2 ? 36 : level === 3 ? 30 : 18;
 export const specialCooldown = 1320;
 export const stageDuration = [0, 3600, 5400, 5400, 5400, Infinity];
 export function checkpoint(w: World): Checkpoint {
