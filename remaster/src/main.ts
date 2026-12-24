@@ -500,6 +500,11 @@ function touch(id: number, key?: string) {
   for (const b of buttons)
     b.classList.toggle("down", [...touches.values()].includes(b.dataset.key!));
 }
+// iOS can select a button label on repeated taps even with pointer capture.
+// Gameplay uses pointer events, so suppress native gestures only on this pad.
+const pad = el("buttons");
+for (const event of ["touchstart", "selectstart", "contextmenu", "dblclick"])
+  pad.addEventListener(event, (e) => e.preventDefault(), { passive: false });
 for (const b of buttons) {
   b.onpointerdown = (e) => {
     e.preventDefault();

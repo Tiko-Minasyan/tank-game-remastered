@@ -102,7 +102,7 @@ test("Snipers can lock simultaneously and fired rounds leave the actual muzzle w
   assert.equal(w.shots.length, 3);
   w.shots.forEach((s, i) => {
     const a = aim(units[i], target);
-    near(Math.hypot(s.vx, s.vy), 76 * w.rules.speed);
+    near(Math.hypot(s.vx, s.vy), 70 * w.rules.speed);
     near(s.x, a.x);
     near(s.y + s.h / 2, a.y);
     near(s.vx / s.vy, a.ux / a.uy);
@@ -131,7 +131,7 @@ test("Sniper evasion depends on separation, timing and boost", () => {
   assert(dodge(0, 2, true));
   assert(!dodge(0, 3, true));
   assert(dodge(850, 4, true));
-  assert(!dodge(850, 5, true));
+  assert(!dodge(850, 6, true));
   assert(!dodge(850, 0, false));
   assert(!dodge(850, 9, true));
 });

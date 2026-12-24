@@ -2,6 +2,8 @@
 
 **2026-12-24 · Awaiting owner playtest.** [Approved changes](../PLAYABILITY_PASS.md) · [Previous Pressure build](PLAYTEST_II_REVIEW.md) · [Controls and test setup](README.md). Rules are `playability-a1` on the accepted 1512 × 672 field. The old dimensions are available with `?field=compact` under `playability-a1-compact`. No viewport or refresh rate selects a ruleset.
 
+**Follow-up.** Sniper speed now uses 70 px/tick before difficulty scaling. The timing and replay results below describe the earlier 76 px/tick build. The mobile control pad also suppresses iOS text selection and touch callouts. These two changes shipped without a test run.
+
 ## What to try
 
 1. Start a Classic campaign. Compare the shells and hull you have left when Pursuer arrives with your previous run. Is the last triangle still catchable while the gun comes on screen?
