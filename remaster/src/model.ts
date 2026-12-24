@@ -1,13 +1,13 @@
-// Opt-in field trial. Choose once at load, never from screen size or refresh.
+// The former compact field remains available for comparison. Choose once at load, never from screen size or refresh.
 export const wide =
-  typeof location !== "undefined" &&
-  new URLSearchParams(location.search).get("field") === "wide";
+  typeof location === "undefined" ||
+  new URLSearchParams(location.search).get("field") !== "compact";
 export const WIDTH = wide ? 1512 : 1350,
   HEIGHT = (WIDTH * 4) / 9,
   CENTER = WIDTH / 2,
   RAIL = HEIGHT - 80,
   maxHull = 200,
-  RULES = wide ? "pressure-1-wide" : "pressure-1";
+  RULES = wide ? "playability-a1" : "playability-a1-compact";
 export const stages = [
   "",
   "Pursuer",

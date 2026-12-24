@@ -247,7 +247,7 @@ export function schedule(w: World) {
     else {
       const f = ordinary(w);
       const base =
-        w.level <= 2 ? 45 : f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
+        w.level <= 2 ? 65 : f === "gunner" ? 48 : w.level === 4 ? 74 : 90;
       w.nextEnemy = w.time + Math.max(5, Math.round(base * density));
     }
   }
@@ -299,7 +299,7 @@ export function aim(e: Enemy, mark: number, x = e.x, y = e.y) {
     barrel = e.family === "sniper" ? 62 : 42;
   return { ux, uy, x: x + barrel * ux, y: y + 35 + barrel * uy };
 }
-export const sniperSpeed = 64;
+export const sniperSpeed = 76;
 function aimedFire(w: World, e: Enemy) {
   const sniper = e.family === "sniper";
   if (!e.wind) e.wind = sniper ? Math.round(85 * w.rules.lead) : 24;

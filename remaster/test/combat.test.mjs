@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { config, createWorld, debut } from "../src/model.ts";
+import { CENTER, HEIGHT, config, createWorld, debut } from "../src/model.ts";
 import {
   armor,
   spawn,
@@ -72,11 +72,11 @@ test("later snipers share the high band, late lock and simultaneous release", ()
     w.tick++;
     enemyStep(w);
   }
-  assert.equal(e.mark, 670);
+  assert.equal(e.mark, CENTER - 5);
   w.player.x = 1000;
   enemyStep(w);
   enemyStep(w);
-  assert.equal(e.mark, 670);
+  assert.equal(e.mark, CENTER - 5);
   assert.equal(e.y, 44);
   assert.equal(w.shots.length, 2);
 });
@@ -101,7 +101,7 @@ test("simultaneous contacts and heavy explosion resolve once per target", () => 
 test("no tunnelling and no adjacent projectile skipped", () => {
   const w = setup();
   for (let i = 0; i < 2; i++)
-    projectile(w, "sniper", 670, 350, 17, 19, 300, 24);
+    projectile(w, "sniper", w.player.x, 350, 17, 19, 300, 24);
   contacts(w);
   assert.equal(w.player.hp, 152);
   assert.equal(w.shots.length, 0);
@@ -121,7 +121,7 @@ test("drone protection has one charge and cannot form a shield loop", () => {
 test("a breach cannot be healed away with an ordinary hit on the lethal tick", () => {
   const w = setup();
   w.player.hp = 1;
-  add(w, "runner", 400, 530);
+  add(w, "runner", 400, HEIGHT - 70);
   add(w, "runner", 600, 350);
   projectile(w, "shell", 600, 428, 15, 32, -15, 1);
   enemyStep(w);

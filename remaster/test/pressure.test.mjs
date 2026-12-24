@@ -5,6 +5,7 @@ import {
   createWorld,
   idle,
   presets,
+  reload,
   stageDuration,
   WIDTH,
 } from "../src/model.ts";
@@ -56,7 +57,7 @@ test("Both approaches deliver every scheduled spawn and formation at all presets
   for (const [mode, preset] of Object.entries(presets))
     for (const level of [1, 2]) {
       const { times, waves, roster, sizes, cost } = census(mode, level);
-      const interval = Math.round(45 * preset.density),
+      const interval = Math.round(65 * preset.density),
         waveInterval = Math.round(900 * preset.density);
       const due = (start, delta, limit) =>
         Array.from(
@@ -67,8 +68,23 @@ test("Both approaches deliver every scheduled spawn and formation at all presets
       assert.deepEqual(waves, due(900, waveInterval, stageDuration[level]));
       assert(sizes.every((n) => n >= level + 2 && n <= level + 4));
       if (level === 2) assert(roster.sniper > 3);
+      // A full starting magazine and an active loader from tick one.
+      const supply =
+        10 + Math.floor((stageDuration[level] - 1) / reload(level));
+      const waveUnits = sizes.reduce((sum, n) => sum + n, 0);
+      const plates = cost - waveUnits - times.length;
+      assert(
+        cost < supply,
+        "seed 5 should leave a reserve after waves and plates",
+      );
       if (process.env.CENSUS)
-        console.log(mode, level, interval, times.length, roster, sizes, cost);
+        console.log(mode, level, interval, times.length, roster, sizes, {
+          waveUnits,
+          plates,
+          cost,
+          supply,
+          spare: supply - cost,
+        });
     }
 });
 test("No formation stacks vehicles or truncates a wing at an edge", () => {

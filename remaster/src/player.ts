@@ -57,8 +57,10 @@ export function hurt(
   const overflow = amount - taken;
   if (overflow <= 0) return;
   p.hp = Math.max(0, p.hp - overflow);
-  if (breachX !== undefined) emit(w, "breach", breachX, RAIL + 62);
-  else {
+  if (breachX !== undefined) {
+    p.hurt = 16;
+    emit(w, "breach", breachX, RAIL + 62);
+  } else {
     if (!p.hurt) emit(w, "hurt");
     p.hurt = 9;
   }
@@ -73,7 +75,7 @@ export function shock(w: World) {
 export function rewardHit(w: World, boss: boolean) {
   const p = w.player;
   w.stats.score += boss ? 1 : 3;
-  if (p.hp > 0) p.hp = Math.min(maxHull, p.hp + 0.5 * w.rules.recovery);
+  if (p.hp > 0) p.hp = Math.min(maxHull, p.hp + 0.2 * w.rules.recovery);
 }
 export function playerStep(w: World, input: Input) {
   const p = w.player;
@@ -88,7 +90,7 @@ export function playerStep(w: World, input: Input) {
     emit(w, "load");
   }
   if (p.shieldPulse > 0) p.shieldPulse--;
-  p.hp = Math.min(maxHull, p.hp + (0.15 / 60) * w.rules.recovery);
+  p.hp = Math.min(maxHull, p.hp + (0.05 / 60) * w.rules.recovery);
   const cap = shieldCap(w.level);
   if (cap > 0) p.shield = Math.min(cap, p.shield + 1.5 / 60);
   if (!input.boost || p.fuel >= 12) p.exhausted = false;

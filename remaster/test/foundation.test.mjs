@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Clock } from "../src/clock.ts";
-import { config, createWorld, random } from "../src/model.ts";
+import { CENTER, config, createWorld, random } from "../src/model.ts";
 import { playerStep, shock } from "../src/player.ts";
 const world = () => createWorld(config("Classic", 7));
 test("fixed time, jitter cap, suspension and separate random streams", () => {
@@ -10,7 +10,7 @@ test("fixed time, jitter cap, suspension and separate random streams", () => {
       w = world();
     for (let i = 0; i <= hz; i++)
       c.frame((1000 * i) / hz, () => playerStep(w, { move: 1 }));
-    assert.equal(w.player.x, 1030);
+    assert.equal(w.player.x, CENTER - 5 + 360);
     c.reset();
     c.frame(3000, () => assert.fail());
     let n = 0;

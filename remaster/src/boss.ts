@@ -227,19 +227,30 @@ function escort(w: World, b: Boss) {
   if (w.time < w.nextEnemy || b.stage === 1 || b.stage === 4) return;
   const coil = b.stage === 2;
   if (coil) {
-    // The ward is an extra breakable plate, outside permanent family tiers.
-    const e = spawn(w, {
-      family: "gunner",
-      tier: 0,
-      x: 80 + random(w, "spawn", WIDTH - 159),
-      y: -70,
-    });
-    e.ward = 1;
-    e.protected = true;
+    // Keep the initial arrival at tick 140. A pair enters in parallel lanes
+    // on the same side of center so they cannot immediately cross or stack.
+    const pair = b.phase > 0 && random(w, "spawn", 4) === 0;
+    const gap = 164;
+    const x = 80 + random(w, "spawn", WIDTH - 159);
+    const lead = pair
+      ? x < CENTER
+        ? Math.min(x, CENTER - gap - 1)
+        : Math.max(x, CENTER + gap + 1)
+      : x;
+    for (let i = 0; i < (pair ? 2 : 1); i++) {
+      const e = spawn(w, {
+        family: "gunner",
+        tier: 0,
+        x: lead + i * (lead < CENTER ? gap : -gap),
+        y: -70,
+      });
+      e.ward = 1;
+      e.protected = true;
+    }
     w.nextEnemy =
       w.time +
       Math.round(
-        (280 + random(w, "spawn", 190) - b.phase * 45) * w.rules.density,
+        (210 + random(w, "spawn", 141) - b.phase * 34) * w.rules.density,
       );
     return;
   }

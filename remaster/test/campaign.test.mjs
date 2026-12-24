@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { start, continueRun, step } from "../src/game.ts";
-import { config, box } from "../src/model.ts";
+import { CENTER, RAIL, config, box } from "../src/model.ts";
 import { projectile } from "../src/player.ts";
 import { fortStep, advanceLimit, incompatible } from "../src/fortress.ts";
-import { hazards } from "../src/hazards.ts";
+import { beamArrival, hazards } from "../src/hazards.ts";
 const practice = (l) => start({ ...config("Classic"), practice: l });
 function hit(w, x, y, damage = 1) {
   projectile(w, "shell", x, y, 15, 32, -15, damage);
@@ -24,7 +24,7 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
     for (let i = 0; i < (level <= 2 ? 108 : 234); i++) step(w);
     assert.equal(w.boss.stage, level);
     w.player.hp = 1;
-    projectile(w, "slug", w.player.x, 505, 35, 50, 30, 30);
+    projectile(w, "slug", w.player.x, RAIL - 15, 35, 50, 30, 30);
     w.rockets.push({
       x: w.player.x,
       due: w.tick + 1,
@@ -77,7 +77,7 @@ test("retries roll back or penalize, limited ends, global never silently continu
     w.checkpoint.stats.score = 250;
     w.stats.score = 500;
     const kill = () => {
-      projectile(w, "ball", w.player.x, 510, 25, 20, 15, 999);
+      projectile(w, "ball", w.player.x, RAIL - 10, 25, 20, 15, 999);
       step(w);
     };
     kill();
@@ -96,7 +96,7 @@ test("retries roll back or penalize, limited ends, global never silently continu
 test("laser harms on first overlap only and both passes can be crossed", () => {
   const z = practice(3);
   z.player.shield = 0;
-  z.beam = [{ x: 670, age: 12 }];
+  z.beam = [{ x: z.player.x, age: beamArrival - 1 }];
   hazards(z);
   assert.equal(z.player.hp, 200);
   hazards(z);
@@ -107,9 +107,9 @@ test("laser harms on first overlap only and both passes can be crossed", () => {
       b = w.boss;
     b.action = "sweep";
     b.dir = dir;
-    b.x = 675 - 200 * dir;
-    b.gap = 675;
-    w.player.x = 675 + 120 * dir;
+    b.x = CENTER - 200 * dir;
+    b.gap = CENTER;
+    w.player.x = CENTER + 120 * dir;
     w.nextEnemy = 9999;
     for (let i = 0; i < 360; i++) {
       step(w, { move: i >= 195 && i < 235 ? -dir : 0 });
@@ -159,12 +159,12 @@ test("tank with fewer engines advances slower, parts retain HP and finite reserv
   assert.equal(lost.size, 8);
   assert.equal(f.reserve.length, 0);
   assert.equal(b.y, advanceLimit);
-  assert(b.y + b.h < 520);
+  assert(b.y + b.h < RAIL);
 });
 test("flash and movement are independent of damage, no repeated heavy damage to core", () => {
   const w = practice(4),
     b = w.boss;
-  Object.assign(w.player, box(b.x, 520, 80, 80));
+  Object.assign(w.player, box(b.x, RAIL, 80, 80));
   projectile(w, "heavy", b.x, 173, 28, 42, -9, 7);
   step(w);
   assert.equal(b.hp, 143);
@@ -172,16 +172,16 @@ test("flash and movement are independent of damage, no repeated heavy damage to 
   assert.equal(w.stats.hits, 1);
   assert(b.fort.bays.some((p) => p.hp < p.max));
 });
-test("Pursuer projectile starts at muzzle and has ten ticks of flight from alignment", () => {
+test("Pursuer projectile starts at muzzle and has twelve ticks of flight from alignment", () => {
   const w = practice(1);
   for (let i = 0; i < 60; i++) step(w);
   assert.equal(w.shots[0].y, 195);
-  for (let i = 0; i < 9; i++) step(w);
+  for (let i = 0; i < 11; i++) step(w);
   assert.equal(w.player.hp, 200);
   step(w);
   assert.equal(w.player.hp, 170);
 });
-test("a full-speed dodge from the Pursuer's muzzle cue still clears at tick ten", () => {
+test("a full-speed dodge from the Pursuer's muzzle cue still clears at tick twelve", () => {
   for (const move of [-1, 1]) {
     const w = practice(1);
     for (let i = 0; i < 60; i++) step(w);
@@ -193,7 +193,7 @@ test("Sweeper phase budgets and openings persist through a return", () => {
   const w = practice(3),
     b = w.boss;
   w.player.grace = 5000;
-  hit(w, 675, 197, 30);
+  hit(w, CENTER, 197, 30);
   let high = 0;
   for (let i = 0; i < 520; i++) {
     step(w);

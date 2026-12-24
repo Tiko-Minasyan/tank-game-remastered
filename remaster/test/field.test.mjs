@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 const wide = process.env.FIELD_TEST !== "standard";
-globalThis.location = { search: wide ? "?seed=5&field=wide" : "?seed=5" };
+globalThis.location = { search: wide ? "?seed=5" : "?seed=5&field=compact" };
 const { CENTER, WIDTH, HEIGHT, RAIL, RULES, createWorld, config, idle } =
   await import("../src/model.ts");
 const { playerStep } = await import("../src/player.ts");
@@ -26,8 +26,8 @@ test(
     assert.deepEqual(
       [WIDTH, HEIGHT, RAIL, RULES],
       wide
-        ? [1512, 672, 592, "pressure-1-wide"]
-        : [1350, 600, 520, "pressure-1"],
+        ? [1512, 672, 592, "playability-a1"]
+        : [1350, 600, 520, "playability-a1-compact"],
     );
     const w = fresh(),
       p = w.player;
@@ -82,7 +82,7 @@ test(RULES + " maintains approach bounds and can use both edges", () => {
     }
     w.enemies = [];
   }
-  assert.equal(count, 100);
+  assert.equal(count, 69);
   assert(min < 100 && max > WIDTH - 100);
 });
 test(

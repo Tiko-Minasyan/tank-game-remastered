@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rehearsed } from "./pilot.mjs";
-import { replay, assertClear } from "./replay.mjs";
+import { replay } from "./replay.mjs";
 
-// Pin the actual outcomes under pressure-1. Run clear-routes.mjs separately
+// Pin the actual outcomes under playability-a1. Run clear-routes.mjs separately
 // to ask which historical controllers still win. No pilot retuning or retries.
 function outcome({ w }) {
   return [
@@ -16,15 +16,15 @@ function outcome({ w }) {
     w.cleared,
   ];
 }
-test("Normal 5 reaches Sweeper with identical inputs at five render rates", () => {
+test("Normal 5 reaches Pursuer with identical inputs at five render rates", () => {
   const commands = [];
   const baseline = replay("Normal", 5, 60, commands);
   assert.deepEqual(outcome(baseline), [
     "lost",
     "fight",
-    3,
-    26599,
-    1448,
+    1,
+    4631,
+    179,
     1,
     false,
   ]);
@@ -35,15 +35,21 @@ test("Normal 5 reaches Sweeper with identical inputs at five render rates", () =
     assert.deepEqual(outcome(run), outcome(baseline));
   }
 });
-test("Easy 2 dismantles both engines and clears the full campaign", () =>
-  assertClear(replay("Easy", 2, 60, [], true)));
-test("Hard 629 loses during the station approach with retries available", () => {
+test("Easy 2 defeats both reviewed bosses, then loses on the III approach", () => {
+  const run = replay("Easy", 2, 60, [], true);
+  assert.deepEqual(outcome(run), ["lost", "approach", 3, 22853, 933, 1, false]);
+  assert.deepEqual(
+    [...new Set(run.states.filter((s) => s[2] === "reward").map((s) => s[1]))],
+    [1, 2],
+  );
+});
+test("Hard 629 loses during the Pursuer fight with retries available", () => {
   assert.deepEqual(outcome(replay("Hard", 629, 60, [], false, rehearsed)), [
     "lost",
-    "approach",
-    2,
-    9504,
-    563,
+    "fight",
+    1,
+    6571,
+    257,
     1,
     false,
   ]);
@@ -53,8 +59,8 @@ test("Classic 302 ends in the first approach on global death", () => {
     "over",
     "approach",
     1,
-    3000,
-    203,
+    1371,
+    51,
     1,
     false,
   ]);

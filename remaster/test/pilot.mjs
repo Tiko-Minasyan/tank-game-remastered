@@ -1,6 +1,14 @@
 // Reads visible state, returns player commands. Never writes to the simulation.
 import { start, step, continueRun } from "../src/game.ts";
-import { config, clamp, stageDuration } from "../src/model.ts";
+import {
+  CENTER,
+  WIDTH,
+  HEIGHT,
+  RAIL,
+  config,
+  clamp,
+  stageDuration,
+} from "../src/model.ts";
 import { band } from "../src/enemies.ts";
 import { arcCenter } from "../src/hazards.ts";
 import { pathToFileURL } from "node:url";
@@ -47,14 +55,14 @@ function crossFire(w, goal) {
   const pull = b?.action === "pull",
     field = b?.action === "field";
   if (pull || field) {
-    if (!escapes.has(w)) escapes.set(w, b.x < 675 ? 1 : -1);
-    if (field && b.x + 325 >= 1310) escapes.set(w, -1);
+    if (!escapes.has(w)) escapes.set(w, b.x < CENTER ? 1 : -1);
+    if (field && b.x + 325 >= WIDTH - 40) escapes.set(w, -1);
     if (field && b.x - 290 <= 40) escapes.set(w, 1);
     const dir = escapes.get(w);
-    goal = pull ? (dir > 0 ? 1310 : 40) : b.x + dir * 390;
+    goal = pull ? (dir > 0 ? WIDTH - 40 : 40) : b.x + dir * 390;
   }
   const near = w.shots.filter(
-    (s) => !s.friendly && s.y < 600 && s.y + s.h + s.vy * 29 > 515,
+    (s) => !s.friendly && s.y < HEIGHT && s.y + s.h + s.vy * 29 > RAIL - 5,
   );
   const usual = {
     move: Math.abs(x - goal) < 4 ? 0 : Math.sign(goal - x),
@@ -76,13 +84,13 @@ function crossFire(w, goal) {
           const boost = Math.abs(speed) > 6 && fuel >= 2;
           if (boost) cost += 2;
           const prev = px;
-          px = clamp(px + Math.sign(speed) * (boost ? 12 : 6), 40, 1310);
+          px = clamp(px + Math.sign(speed) * (boost ? 12 : 6), 40, WIDTH - 40);
           fuel = boost ? fuel - 2 : Math.min(155, fuel + 0.7);
           if (pull)
             px += clamp(b.x - px, -2 * w.rules.speed, 2 * w.rules.speed);
           cost += Math.abs(px - goal) * 0.015;
           for (const s of shots) {
-            if (s.y >= 600) continue;
+            if (s.y >= HEIGHT) continue;
             if (s.type === "bolt")
               s.vx += clamp(
                 clamp((px - s.x) * 0.22, -w.rules.steering, w.rules.steering) -
@@ -93,14 +101,14 @@ function crossFire(w, goal) {
             const prevX = s.x;
             s.x += s.vx;
             s.y += s.vy;
-            if (s.y + s.h > 520) {
+            if (s.y + s.h > RAIL) {
               const gap =
                 Math.min(Math.abs(s.x - px), Math.abs(prevX - prev)) -
                 40 -
                 s.w / 2;
               if (gap < 0.1) {
                 cost += 10000 - i * 38;
-                s.y = 600;
+                s.y = HEIGHT;
               } else if (gap < 10) cost += 3;
             }
           }
@@ -117,12 +125,12 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
   const p = w.player.x,
     b = w.boss;
   const target = selectTarget(w, spec.intercept);
-  let aim = target?.x ?? w.plans[0]?.units[0].x ?? 675,
+  let aim = target?.x ?? w.plans[0]?.units[0].x ?? CENTER,
     shoot = !!target && !target.guarded && Math.abs(p - aim) < (spec.aim ?? 32),
     goal = aim,
     burst = false;
   const time = w.time;
-  if (!target && !b && w.level === 1) goal = 675;
+  if (!target && !b && w.level === 1) goal = CENTER;
   if (b) {
     const dir = b.dir;
     let lead =
@@ -131,7 +139,7 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
         (b.stage === 1
           ? 0
           : b.stage === 4
-            ? ((490 - b.y - 171) / 15) * 2.5
+            ? ((RAIL - 30 - b.y - 171) / 15) * 2.5
             : (spec.beat ?? 70) * w.rules.speed);
     if (dismantle && b.fort) {
       const engine = b.fort.fixed.find((m) => m.name === "engine" && m.hp > 0);
@@ -146,7 +154,7 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
       if (!target) goal = b.x;
       if (b.fireAt - b.age === (spec.lead ?? 8))
         dodges.set(w, {
-          sign: p >= 675 ? -1 : 1,
+          sign: p >= CENTER ? -1 : 1,
           until: b.fireAt + (spec.turn ?? 16),
         });
       const dodge = dodges.get(w);
@@ -155,7 +163,7 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
     // Select the longer escape once per magnetic pull.
     if (b.action === "patrol") escapes.delete(w);
     if (b.action === "seek" || b.action === "return")
-      goal = clamp(goal, 310, 1040);
+      goal = clamp(goal, 310, WIDTH - 310);
     if (b.action === "sweep") {
       const side = (b.x - b.gap) * b.dir < 0 ? dir : -dir;
       const safety = side === dir ? 93 : 159;
@@ -169,8 +177,8 @@ export function pilot(w, dismantle = false, alternate = false, spec = {}) {
   const danger = w.shots.filter(
     (s) =>
       !s.friendly &&
-      s.y + s.h > (lateDodge ? 420 : (spec.dodge ?? 363)) &&
-      s.y < 600 &&
+      s.y + s.h - (RAIL - 520) > (lateDodge ? 420 : (spec.dodge ?? 363)) &&
+      s.y < HEIGHT &&
       Math.abs(s.x - p) < (s.w + 80) / 2 + (lateDodge ? 20 : 38),
   );
   if (

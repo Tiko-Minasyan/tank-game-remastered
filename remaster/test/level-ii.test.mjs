@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { config, createWorld, idle, shieldCap } from "../src/model.ts";
+import { RAIL, config, createWorld, idle, shieldCap } from "../src/model.ts";
 import { start, step, continueRun } from "../src/game.ts";
 import { hurt, playerStep, rewardHit, projectile } from "../src/player.ts";
 import {
@@ -102,6 +102,7 @@ test("Snipers can lock simultaneously and fired rounds leave the actual muzzle w
   assert.equal(w.shots.length, 3);
   w.shots.forEach((s, i) => {
     const a = aim(units[i], target);
+    near(Math.hypot(s.vx, s.vy), 76 * w.rules.speed);
     near(s.x, a.x);
     near(s.y + s.h / 2, a.y);
     near(s.vx / s.vy, a.ux / a.uy);
@@ -123,14 +124,14 @@ test("Sniper evasion depends on separation, timing and boost", () => {
     e.wind = 2;
     step(w);
     step(w);
-    for (let i = 0; i < 30 && w.shots.length; i++)
+    for (let i = 0; i < 40 && w.shots.length; i++)
       step(w, { move: i < wait ? 0 : 1, boost });
     return w.player.hp === 200;
   };
   assert(dodge(0, 2, true));
   assert(!dodge(0, 3, true));
-  assert(dodge(850, 5, true));
-  assert(!dodge(850, 6, true));
+  assert(dodge(850, 4, true));
+  assert(!dodge(850, 5, true));
   assert(!dodge(850, 0, false));
   assert(!dodge(850, 9, true));
 });
@@ -184,13 +185,14 @@ test("Shield absorbs exact fractions at the point of impact. Hull receives only 
     p = w.player;
   hurt(w, 50, false, 98);
   assert.deepEqual([p.hp, p.shield, p.hurt, p.shieldPulse], [200, 10, 0, 0]);
-  assert.deepEqual(w.events, [{ kind: "absorb", x: 98, y: 583 }]);
+  assert.deepEqual(w.events, [{ kind: "absorb", x: 98, y: RAIL + 63 }]);
   playerStep(w, idle);
   hurt(w, 50, false, 1270);
   near(p.hp, 160.025);
   assert.equal(p.shield, 0);
   assert.equal(w.events.at(-1).kind, "breach");
   assert.equal(w.events.at(-1).x, 1270);
+  assert(p.hurt > 0);
   playerStep(w, idle);
   near(p.shield, 0.025);
   const hp = p.hp;
@@ -207,9 +209,9 @@ test("Shield is a flat 1.5/s at every tier. Hit repair and passive hull repair a
       w.level = level;
       w.player.hp = 80;
       for (let i = 0; i < 60; i++) playerStep(w, idle);
-      near(w.player.hp, 80 + 0.15 * w.rules.recovery);
+      near(w.player.hp, 80 + 0.05 * w.rules.recovery);
       rewardHit(w, true);
-      near(w.player.hp, 80 + 0.65 * w.rules.recovery);
+      near(w.player.hp, 80 + 0.25 * w.rules.recovery);
       near(w.player.shield, level < 3 ? 0 : 1.5);
     }
 });
@@ -222,7 +224,7 @@ test("Each clear repairs 60 once and only the new shield capacity arrives charge
       core = b.fort?.fixed[0] ?? b;
     projectile(w, "shell", b.x, core.y + core.h + 2, 15, 32, -15, 200);
     step(w);
-    const hp = 135 + (0.5 + 0.15 / 60) * w.rules.recovery;
+    const hp = 135 + (0.2 + 0.05 / 60) * w.rules.recovery;
     near(w.player.hp, hp);
     const charge = w.player.shield;
     const skipped = structuredClone(w);
@@ -233,5 +235,42 @@ test("Each clear repairs 60 once and only the new shield capacity arrives charge
     near(w.player.hp, hp);
     near(w.player.shield, charge + shieldCap(level + 1) - shieldCap(level));
     if (level <= 2) assert.deepEqual(w.checkpoint, skipped.checkpoint);
+  }
+});
+
+test("Twin Coils escort delays follow preset and phase, pairs stay separated and unannounced", () => {
+  for (const mode of ["Easy", "Normal", "Hard", "Classic"]) {
+    const w = start({ ...config(mode, 5), practice: 2 });
+    const b = w.boss;
+    assert.equal(w.nextEnemy, 140);
+    for (const phase of [0, 1]) {
+      b.phase = phase;
+      const sizes = new Set();
+      // Jump only the escort timer. No combat pilot, active escorts or gunfire.
+      for (let i = 0; i < 12; i++) {
+        w.time = w.nextEnemy;
+        w.enemies = [];
+        w.events = [];
+        bossStep(w, b);
+        const delay = w.nextEnemy - w.time;
+        assert(
+          delay >= Math.round((210 - 34 * phase) * w.rules.density) &&
+            delay <= Math.round((350 - 34 * phase) * w.rules.density),
+        );
+        assert(!w.events.some((e) => e.kind === "alarm"));
+        const [a, c] = w.enemies;
+        sizes.add(w.enemies.length);
+        assert(
+          w.enemies.every(
+            (e) => e.family === "gunner" && e.y === -70 && e.ward === 1,
+          ),
+        );
+        if (c) {
+          assert(Math.abs(a.x - c.x) >= 160);
+          assert.equal(a.dir, c.dir);
+        }
+      }
+      assert.deepEqual([...sizes].sort(), phase ? [1, 2] : [1]);
+    }
   }
 });
