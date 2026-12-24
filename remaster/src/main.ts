@@ -93,8 +93,44 @@ function save(w: World) {
     /* Private browsing can disable storage. */
   }
 }
+const preferenceKey = "tank-settings-v1";
 function settings(seed = 1): Config {
-  return { ...config(mode.value as Mode, seed), retry: retry.value as Retry };
+  const c = config(mode.value as Mode, seed);
+  const [policy, amount] = retry.value.split("-");
+  return {
+    ...c,
+    retry: policy as Retry,
+    limit: amount ? Number(amount) : c.limit,
+  };
+}
+function remember() {
+  const { mode, retry, limit } = settings();
+  try {
+    localStorage.setItem(
+      preferenceKey,
+      JSON.stringify({ mode, retry, limit, sound: audio.enabled }),
+    );
+  } catch {
+    /* Storage is optional. */
+  }
+}
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(preferenceKey) ?? "null");
+    if (!saved || typeof saved !== "object") return;
+    if (typeof saved.mode === "string" && Object.hasOwn(presets, saved.mode))
+      mode.value = saved.mode;
+    const option =
+      saved.retry === "limited" && (saved.limit === 1 || saved.limit === 3)
+        ? "limited-" + saved.limit
+        : saved.retry;
+    retry.value = Array.from(retry.options).some((o) => o.value === option)
+      ? option
+      : presets[mode.value as Mode].retry;
+    if (typeof saved.sound === "boolean") audio.enabled = saved.sound;
+  } catch {
+    /* Keep safe defaults even when storage or JSON is unavailable. */
+  }
 }
 function readBest() {
   const d = record(settings());
@@ -107,9 +143,13 @@ function readBest() {
 }
 mode.onchange = () => {
   retry.value = presets[mode.value as Mode].retry;
+  remember();
   readBest();
 };
-retry.onchange = readBest;
+retry.onchange = () => {
+  remember();
+  readBest();
+};
 const taps = new Set<string>();
 function resetInput() {
   taps.clear();
@@ -263,7 +303,7 @@ function pause() {
   );
   const detail = document.createElement("p");
   detail.textContent =
-    (wide ? "Wide · Seed " : "Seed ") +
+    (wide ? "Seed " : "Compact · Seed ") +
     w.config.seed +
     "  ·  " +
     w.stats.score +
@@ -284,7 +324,6 @@ function results(w: World) {
     practiceMode = !!w.config.practice;
   const win = w.cleared;
   audio.stopMusic();
-  save(w);
   const title = clear
     ? "Campaign clear"
     : win || w.level === 5
@@ -365,6 +404,11 @@ function sound() {
     audio.stop();
     audio.pause();
   }
+  remember();
+  soundIcon();
+}
+function soundIcon() {
+  el("sound").title = audio.enabled ? "Mute sound" : "Enable sound";
   el("waves").setAttribute(
     "d",
     audio.enabled
@@ -414,7 +458,9 @@ const playKeys = [
 ];
 window.addEventListener("keydown", (e) => {
   if (screen) {
-    if (e.code === "KeyP" && screen === "pause" && !e.repeat) resume();
+    if (e.code === "Enter" && e.repeat && screen === "result")
+      e.preventDefault();
+    else if (e.code === "KeyP" && screen === "pause" && !e.repeat) resume();
     else if (e.code === "Enter" && screen === "result" && e.target === dialog) {
       e.preventDefault();
       el("actions").querySelector("button")?.click();
@@ -429,7 +475,7 @@ window.addEventListener("keydown", (e) => {
     sound();
     return;
   }
-  if (e.code === "Enter" && world.departure) {
+  if (e.code === "Enter" && (world.departure || pass.fx.failed)) {
     e.preventDefault();
     if (!e.repeat) taps.add("Skip");
     return;
@@ -557,7 +603,7 @@ function hud(w: World) {
           ? 1
           : w.time / stageDuration[l],
   );
-  el("skip").hidden = !w.departure;
+  el("skip").hidden = !!screen || !(w.departure || pass.fx.failed);
   if (l === 1) {
     const age = departureTime(w);
     text(
@@ -627,9 +673,33 @@ function hud(w: World) {
   const fraction = (p.hp + 1e-8) % 1;
   el("fraction").style.width = pct(p.hp >= 200 ? 0 : fraction);
   el("fraction").style.opacity = p.hp >= 200 ? "0" : "1";
-  const installed = l === 2 && departureTime(w) >= 161;
-  const cap = shieldCap(installed ? 3 : l),
-    charge = installed ? cap : p.shield;
+  if (l > 2 && w.departure) {
+    const reward = l === 3 ? "Heavy shell" : "Survival armor";
+    const age = departureTime(w);
+    text(
+      "name",
+      age < 75
+        ? stages[l] + " destroyed"
+        : age < 161
+          ? "Fitting " + reward
+          : age < 186
+            ? reward + " online"
+            : "Sector " + numerals[l + 1],
+    );
+    text(
+      "call",
+      age < 75
+        ? "+50 PTS"
+        : "+" + (shieldCap(l + 1) - shieldCap(l)) + " SHIELD",
+    );
+  }
+  if (pass.fx.failed) {
+    text("name", "Hull destroyed");
+    text("call", "");
+  }
+  const installed = departureTime(w) >= 161;
+  const cap = shieldCap(installed ? l + 1 : l),
+    charge = p.shield + cap - shieldCap(l);
   resource(
     "shield",
     Math.floor(charge + 1e-8) + " / " + cap,
@@ -651,36 +721,55 @@ function hud(w: World) {
     "heavy",
     p.heavy ? Math.ceil(p.heavy / 60) + "s" : "Ready",
     1 - p.heavy / specialCooldown,
-    l < 4,
+    l < 4 && !(l === 3 && installed),
   );
   for (const b of buttons)
     b.disabled =
-      b.dataset.key === "KeyE"
+      !!w.departure ||
+      pass.fx.failed ||
+      (b.dataset.key === "KeyE"
         ? l < 4
-        : b.dataset.key!.startsWith("Boost") && l < 2;
+        : b.dataset.key!.startsWith("Boost") && l < 2);
 }
 function frame(ms: number) {
   const w = world;
   if (w && !paused && !screen) {
     const alpha = clock.frame(ms, () => {
       if (screen) return;
+      if (pass.fx.failed) {
+        // Drive the destruction sequence on a separate clock. Never step
+        // combat, retry logic or score timers after the lethal tick.
+        const skip = taps.has("Skip");
+        taps.clear();
+        const done = pass.fx.failureStep(w, skip);
+        if (!skip) audio.failure(pass.fx.failureAge, w.player.x);
+        if (done) results(w);
+        return;
+      }
       const previous = w.level;
       step(w, input());
-      if (w.level !== previous) pass.fx.reset();
+      if (w.level !== previous) {
+        pass.fx.reset();
+        resetInput();
+      }
       taps.clear();
       pass.fx.update(w);
       audio.update(w);
-      if (["over", "lost", "clear"].includes(w.phase)) results(w);
+      if (w.phase === "over" || w.phase === "lost") {
+        save(w);
+        resetInput();
+        audio.stopMusic();
+      } else if (w.phase === "clear") results(w);
+      else if (w.clearTick === w.tick && w.cleared) save(w);
     });
     pass.draw(ctx, w, alpha);
     hud(w);
   }
   requestAnimationFrame(frame);
 }
-if (wide) {
-  el("build").textContent = "PRESSURE / WIDE +12%";
-  document.querySelector(".sub")!.textContent = "REMASTERED · WIDE";
-}
+if (!wide) el("build").textContent = "PASS A / COMPACT";
+restore();
+soundIcon();
 readBest();
 pass
   .ready()

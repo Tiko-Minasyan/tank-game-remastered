@@ -114,6 +114,7 @@ export type Cue =
   | "shock"
   | "blast"
   | "break"
+  | "failure"
   | "breach"
   | "absorb"
   | "bolt"
@@ -121,7 +122,7 @@ export type Cue =
   | "rifle"
   | "gun"
   | "plate";
-export type Effect = { kind: Cue; x: number; y: number };
+export type Effect = { kind: Cue; x: number; y: number; gunnerLayer?: number };
 export type Player = Box & {
   hp: number;
   shield: number;
@@ -298,7 +299,7 @@ export type World = {
   level: number;
   time: number;
   timer: number;
-  departure?: { wreck: number; start: number };
+  departure?: { wreck: number; start: number; height: number; boss: Boss };
   uid: number;
   player: Player;
   stats: Stats;

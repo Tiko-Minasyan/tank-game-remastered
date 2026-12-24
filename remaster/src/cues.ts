@@ -85,8 +85,14 @@ export function cues(w: World) {
       case "destroy":
         if (w.phase !== "reward") add("explode", 0.51, pitch * 1.49, x);
         break;
+      case "failure":
+        add("armor", 0.76, 0.66, x);
+        add("explode", 0.9, 0.82, x);
+        add("rumble", 0.58, 0.78, x);
+        break;
       case "breach":
-        add("explode", 0.66, 1.1, x);
+        add("explode", 0.85, 0.86, x);
+        add("rumble", 0.36, 1.1, x);
         break;
       case "boom":
         add(

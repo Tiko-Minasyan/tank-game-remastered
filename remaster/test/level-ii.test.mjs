@@ -215,7 +215,7 @@ test("Shield is a flat 1.5/s at every tier. Hit repair and passive hull repair a
       near(w.player.shield, level < 3 ? 0 : 1.5);
     }
 });
-test("Each clear repairs 60 once and only the new shield capacity arrives charged. Skipping II is equivalent", () => {
+test("Each clear repairs 60 once and only the new shield capacity arrives charged. Skipping any transfer is equivalent", () => {
   for (const level of [1, 2, 3, 4]) {
     const w = drill(level);
     w.player.hp = 75;
@@ -228,13 +228,25 @@ test("Each clear repairs 60 once and only the new shield capacity arrives charge
     near(w.player.hp, hp);
     const charge = w.player.shield;
     const skipped = structuredClone(w);
-    if (level <= 2) step(skipped, { move: 0, skip: true });
-    if (level === 4) continueRun(w);
-    else while (w.phase === "reward") step(w);
+    assert.equal(w.departure.boss.x, b.x);
+    step(skipped, { move: 0, skip: true });
+    for (let t = 0; t < 300; t++)
+      step(w, { move: 1, fire: true, boost: true, heavy: true });
+    if (level === 4) {
+      assert.equal(w.phase, "clear");
+      assert.equal(skipped.phase, "clear");
+      assert.equal(w.clearScore, skipped.clearScore);
+      continueRun(w);
+      continueRun(skipped);
+    }
     assert.equal(w.level, level + 1);
+    assert.deepEqual(
+      [w.player.ammo, w.player.fuel, w.player.heavy],
+      [10, 155, 0],
+    );
     near(w.player.hp, hp);
     near(w.player.shield, charge + shieldCap(level + 1) - shieldCap(level));
-    if (level <= 2) assert.deepEqual(w.checkpoint, skipped.checkpoint);
+    assert.deepEqual(w.checkpoint, skipped.checkpoint);
   }
 });
 

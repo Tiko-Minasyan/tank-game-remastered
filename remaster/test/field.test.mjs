@@ -2,7 +2,7 @@
 // importing the actual game, just as the browser does on initial load.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-const wide = process.env.FIELD_TEST !== "standard";
+const wide = process.env.FIELD_TEST !== "compact";
 globalThis.location = { search: wide ? "?seed=5" : "?seed=5&field=compact" };
 const { CENTER, WIDTH, HEIGHT, RAIL, RULES, createWorld, config, idle } =
   await import("../src/model.ts");

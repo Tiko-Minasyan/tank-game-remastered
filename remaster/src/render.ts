@@ -268,7 +268,7 @@ export function callout(w: World) {
   );
 }
 function renderBoss(c: C, w: World, b: Boss) {
-  if (b.stage === 3 && b.action === "sweep") {
+  if (!w.departure && b.stage === 3 && b.action === "sweep") {
     const crossing =
       !w.beam.some((s) => s.age > beamArrival && s.age <= beamEnd) &&
       (b.x - b.gap) * b.dir >= -60 &&
@@ -365,7 +365,8 @@ function marks(c: C, w: World) {
   }
 }
 export function stageHazards(c: C, w: World) {
-  if (w.boss) renderBoss(c, w, w.boss);
+  const b = w.boss ?? w.departure?.boss;
+  if (b) renderBoss(c, w, b);
   marks(c, w);
 }
 export function stageOverlay(c: C, w: World, sinceEnrage: number) {
@@ -390,28 +391,4 @@ export function stageOverlay(c: C, w: World, sinceEnrage: number) {
       "#ff9a5b",
       27,
     );
-  if (w.phase === "reward") {
-    rect(c, 0, 0, WIDTH, HEIGHT, "#061418bb");
-    label(
-      c,
-      stages[w.level].toUpperCase() + " DESTROYED",
-      CENTER,
-      251,
-      36,
-      "#ffbc58",
-    );
-    label(
-      c,
-      [
-        "",
-        "BOOST ONLINE   /   600 MS RELOAD",
-        "REGENERATING SHIELD ONLINE",
-        "HEAVY SHELL ONLINE   /   300 MS RELOAD",
-      ][w.level],
-      CENTER,
-      314,
-      23,
-    );
-    label(c, "+50 PTS    UP TO 60 HULL", CENTER, 369, 18, "#95cdbd");
-  }
 }

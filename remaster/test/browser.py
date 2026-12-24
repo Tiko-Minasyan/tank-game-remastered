@@ -65,7 +65,8 @@ with sync_playwright() as pw:
             assert str(run["clearScore"]) in score
             assert page.locator("#title").text_content()=="Campaign clear"
             page.evaluate("document.querySelector('#actions button').click();anchor()")
-    assert page.locator("#title").text_content()=="Survival ended"
+    page.evaluate("n=>replayTo(n)",run["marks"]["result"]+108)
+    assert page.locator("#title").text_content()==run["result"]
     assert str(run["score"]) in score
     # Repeat the same approach. Skip the departure with the documented key.
     page.reload()

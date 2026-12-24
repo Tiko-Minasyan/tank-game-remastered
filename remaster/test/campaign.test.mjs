@@ -36,10 +36,10 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
     lethal(w);
     assert.equal(w.shots.length + w.enemies.length + w.rockets.length, 0);
     assert(w.player.hp > 0);
-    if (level < 4) {
-      for (let i = 0; i < (level <= 2 ? 300 : 180); i++) step(w);
-      assert.equal(w.level, level + 1);
-    }
+    assert.equal(w.phase, "reward");
+    if (level === 4) assert(w.cleared && w.clearTick === w.tick);
+    for (let i = 0; i < 300; i++) step(w);
+    if (level < 4) assert.equal(w.level, level + 1);
   }
   assert.equal(w.phase, "clear");
   assert(w.cleared);

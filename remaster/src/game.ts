@@ -50,10 +50,10 @@ function win(w: World) {
   w.player.hp = Math.min(maxHull, w.player.hp + maxHull * 0.3);
   w.stats.score += 50;
   w.phase = "reward";
-  w.timer = w.level <= 2 ? departureTicks : 180;
-  if (w.level <= 2) w.departure = { wreck: b.x, start: w.player.x };
+  w.timer = departureTicks;
+  // The inert wreck is available to the renderer only. No live boss remains.
+  w.departure = { wreck: b.x, height: b.y, start: w.player.x, boss: b };
   if (w.level === 4) {
-    w.phase = "clear";
     if (!w.deaths && !w.config.practice) w.stats.score += 500;
     w.cleared = true;
     w.clearScore = w.stats.score;
@@ -92,6 +92,13 @@ function next(w: World) {
     w.player.shield + (cap - shieldCap(w.level - 1)),
   );
   w.checkpoint = checkpoint(w);
+}
+function finishTransfer(w: World) {
+  if (w.level === 4) {
+    w.phase = "clear";
+    w.timer = 0;
+    w.player.x = w.player.px = CENTER;
+  } else next(w);
 }
 export function continueRun(w: World) {
   if (w.phase === "clear") {
@@ -147,7 +154,7 @@ export function step(w: World, input: Input = idle) {
   if (w.phase === "reward") {
     if (w.departure) {
       if (input.skip) {
-        next(w);
+        finishTransfer(w);
         return;
       }
       const p = w.player;
@@ -156,7 +163,7 @@ export function step(w: World, input: Input = idle) {
         w.departure.start +
         (CENTER - w.departure.start) * ease((departureTime(w) + 1 - 95) / 90);
     }
-    if (--w.timer === 0) next(w);
+    if (--w.timer === 0) finishTransfer(w);
     return;
   }
   w.time++;
@@ -192,6 +199,6 @@ export function step(w: World, input: Input = idle) {
       (w.config.retry === "limited" && !w.retries)
         ? "over"
         : "lost";
-    emit(w, "destroy", w.player.x, RAIL + 35);
+    emit(w, "failure", w.player.x, RAIL + 35);
   }
 }

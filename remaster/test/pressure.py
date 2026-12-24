@@ -1,4 +1,4 @@
-"""Brief Normal input checks on the offline build. No pilot or game hooks.
+"""Brief Pass A input checks on the offline build. No pilot or game hooks.
 After npm run build, run python test/pressure.py [chromium] [capture directory].
 """
 from pathlib import Path
@@ -12,7 +12,7 @@ if dest:
 errors = []
 
 
-def open_game(browser, drill, seed=5, wide=False):
+def open_game(browser, drill, seed=5, wide=True, mode="Normal"):
     p = browser.new_page(viewport={"width": 1120, "height": 620}, offline=True)
     p.on("pageerror", lambda error: errors.append(str(error)))
     p.add_init_script("""
@@ -27,11 +27,15 @@ def open_game(browser, drill, seed=5, wide=False):
         };
     """)
     path = root / "dist/Tank-Game-Remastered.html"
-    p.goto(path.as_uri() + f"?seed={seed}" + ("&field=wide" if wide else ""))
+    p.goto(path.as_uri() + f"?seed={seed}" + ("" if wide else "&field=compact"))
     p.wait_for_function("!document.querySelector('#start').disabled", polling=50)
     p.evaluate("document.fonts.ready")
     assert p.locator("#mode").input_value() == "Normal"
-    assert ("WIDE" in p.locator("#build").text_content()) == wide
+    label = p.locator("#build").text_content()
+    assert "PASS A" in label and ("COMPACT" in label) != wide
+    p.locator("#mode").evaluate("""(e, mode) => {
+        e.value = mode; e.dispatchEvent(new Event('change'));
+    }""", mode)
 
     def click(selector, i=0):
         p.locator(selector).nth(i).evaluate("b => b.click()")
@@ -60,7 +64,7 @@ def advance(p, tick, frame=None):
 with sync_playwright() as pw:
     options = {"executable_path": sys.argv[1]} if len(sys.argv) > 1 else {}
     browser = pw.chromium.launch(**options, args=["--mute-audio"])
-    for drill, wide, empty, refill in [(None, False, 91, 97),
+    for drill, wide, empty, refill in [(None, True, 91, 97),
                                       ("station", False, 100, 109),
                                       ("station", True, 100, 109)]:
         page = open_game(browser, drill, wide=wide)
@@ -74,20 +78,20 @@ with sync_playwright() as pw:
         advance(page, refill)
         assert ammo.text_content() == "1 / 10"
         if drill:
-            advance(page, 318, "pressure-wide" if wide else "pressure")
-            advance(page, 327, "travel-wide" if wide else "travel")
+            advance(page, 390, "pressure-wide" if wide else "pressure")
+            advance(page, 399, "travel-wide" if wide else "travel")
         page.close()
 
     page = open_game(browser, "station", seed=3)
     page.keyboard.down("ArrowRight")
-    advance(page, 33)
+    advance(page, 37)
     page.keyboard.up("ArrowRight")
     advance(page, 64)
     page.keyboard.down("Space")
     advance(page, 65)
     page.keyboard.up("Space")
     advance(page, 80, "plated")
-    advance(page, 88, "stripped")
+    advance(page, 92, "stripped")
     assert int(page.locator("#score").text_content().split()[0]) == 3
     page.close()
 
@@ -96,6 +100,39 @@ with sync_playwright() as pw:
         page = open_game(browser, drill)
         advance(page, tick, name)
         page.close()
+    # Idle seed 5. No combat ticks or new hits during destruction.
+    for mode, breach, death in [("Classic", 201, 461), ("Normal", 223, 539)]:
+        page = open_game(browser, None, mode=mode)
+        advance(page, breach + 4, "breach-" + mode)
+        assert page.locator("#hull b").text_content() == "150"
+        advance(page, death)
+        assert page.locator("#skip").is_visible()
+        frozen = lambda: [page.locator("#" + i).text_content()
+                          for i in ["stage", "ammo", "score", "hull"]]
+        before = frozen()
+        page.keyboard.down("Space")
+        advance(page, death + 38, "death-" + mode)
+        page.keyboard.up("Space")
+        assert before == frozen()
+        if mode == "Classic":
+            page.keyboard.press("Enter")
+            advance(page, death + 39)
+            assert page.locator("#title").text_content() == "Run over"
+        else:
+            advance(page, death + 107)
+            assert not page.locator("dialog").is_visible()
+            advance(page, death + 108)
+            assert page.locator("#title").text_content() == "Hull destroyed"
+            assert page.locator("#actions button").first.text_content().startswith("Retry level")
+            page.locator("#actions button").first.evaluate("b=>b.click()")
+            assert page.locator("#hull b").text_content() == "200"
+            assert page.locator("#ammo b").text_content() == "10 / 10"
+            assert not page.locator("#skip").is_visible()
+        assert page.locator("dt", has_text="Deaths").evaluate("e=>e.nextElementSibling.textContent") == "1"
+        page.close()
+    page = open_game(browser, "station", mode="Easy")
+    advance(page, 225)
+    page.close()
     browser.close()
     assert not errors, errors
-    print("Normal portable checks passed on both fields, including HUD depletion, refill and an armor hit")
+    print("Pass A offline checks passed, including both fields, armor, breaches, death, skip and retry")

@@ -156,6 +156,19 @@ test("All reviewed families keep their timing and shot geometry after the statio
     assert.equal(round.vx, vx);
   }
 });
+test("Gunner hits release the fitted skirt on both patrol headings", () => {
+  for (const x of [300, 1100]) {
+    const w = createWorld(config());
+    w.level = 2;
+    const g = spawn(w, { family: "gunner", x, y: 204, tier: 0 });
+    g.ward = 1;
+    projectile(w, "shell", x, 279, 15, 32, -15, 1);
+    contacts(w);
+    assert.equal(g.ward, 0);
+    assert.equal(g.hp, 1);
+    assert.equal(w.events.find((e) => e.kind === "plate").gunnerLayer, 1);
+  }
+});
 test("Every armor hit strips one layer through the final tier", () => {
   const w = createWorld(config());
   w.level = 5;

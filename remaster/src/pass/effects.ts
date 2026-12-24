@@ -2,7 +2,7 @@ import { line, glow, disk, polygon } from "../art.ts";
 import type { C } from "../art.ts";
 import { WIDTH, HEIGHT, RAIL, clamp } from "../model.ts";
 import type { World } from "../model.ts";
-import { departureTime } from "../game.ts";
+import { departureTime, ease } from "../game.ts";
 import { rush, windup } from "../enemies.ts";
 
 export const noise = (i: number) => {
@@ -10,6 +10,10 @@ export const noise = (i: number) => {
   return v - Math.floor(v);
 };
 export const tau = Math.PI * 2;
+// Share the exact pivot and plate angles between the chassis and its debris.
+export const gunnerTurn = (top: number) =>
+  -Math.PI * 0.5 * ease((top - 165) / 39);
+export const skirtAngle = (layer: number) => (2 - layer) * Math.PI * 0.5;
 export function layer(width: number, height: number) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -80,7 +84,39 @@ export class Effects {
   private debris: Particle[] = [];
   ground = layer(WIDTH, HEIGHT);
   shake = 0;
+  failureAge = -1;
+  get failed() {
+    return this.failureAge >= 0;
+  }
+  failureStep(w: World, skip: boolean) {
+    const age = (this.failureAge = skip ? 108 : this.failureAge + 1);
+    const t = w.tick + age,
+      x = w.player.x;
+    this.shake *= 0.84;
+    if (age === 15 || age === 33)
+      this.blast(
+        t,
+        x + (age === 15 ? -22 : 12),
+        RAIL + 23,
+        age === 33 ? 96 : 45,
+      );
+    if (age < 96 && age % 3 === 0) {
+      this.add(
+        "soot",
+        t,
+        x + noise(age) * 46 - 23,
+        RAIL + 21,
+        52 + noise(t) * 26,
+        -1.1,
+        -3,
+        79,
+      );
+      this.add("flare", t, x + noise(t) * 44 - 22, RAIL + 31, 23, 0, -1.8, 21);
+    }
+    return age >= 108;
+  }
   reset() {
+    this.failureAge = -1;
     this.lastFire = this.lastBoss = this.lastPhase = -500;
     this.debris = [];
     this.ground.clearRect(0, 0, WIDTH, HEIGHT);
@@ -206,12 +242,13 @@ export class Effects {
     this.debris = this.debris.filter((d) => t - d.t < d.life);
     if (w.departure) {
       const a = departureTime(w),
-        x = w.departure.wreck;
+        x = w.departure.wreck,
+        Y = w.departure.height;
       if (a === 15 || a === 31 || a === 44)
-        this.blast(t, x + (a === 31 ? 47 : -38), a === 31 ? 46 : 100, 53);
-      if (a === 61) this.blast(t, x, 69, 119);
-      if (a < 186 && t % 2 === 0)
-        this.add("soot", t, x + noise(t) * 86 - 43, 83, 72, -1, -1.24, 77);
+        this.blast(t, x + (a === 31 ? 47 : -38), Y + (a === 31 ? 46 : 100), 53);
+      if (a === 61) this.blast(t, x, Y + 69, 119);
+      if (a < 112 && t % 2 === 0)
+        this.add("soot", t, x + noise(t) * 86 - 43, Y + 83, 72, -1, -1.24, 77);
       if (a === 151 || a === 161) {
         this.sparks(
           t,
@@ -282,10 +319,16 @@ export class Effects {
         }
     }
     for (const e of w.events) {
-      const { x, y, kind } = e;
+      const { kind } = e;
+      let { x, y } = e;
+      if (e.gunnerLayer) {
+        const a = gunnerTurn(y - 35) + skirtAngle(e.gunnerLayer);
+        x -= 24 * Math.sin(a);
+        y += 24 * Math.cos(a);
+      }
       if (kind === "absorb" && y > RAIL + 40) {
         this.sparks(t, x, y, 15, 7, "ice");
-        this.add("shield", t, x, y, 58, 0, 0, 23);
+        this.add("shield", t, x, y, 99, 0, -1, 28);
       }
       if (kind === "plate") {
         for (const d of [-1, 1]) this.add("shard", t, x, y, 12, d * 5, -4, 29);
@@ -321,7 +364,27 @@ export class Effects {
         this.sparks(t, x, RAIL + 28, 20, 9);
         this.add("ring", t, x, RAIL + 35, 68, 0, 0, 14);
       }
-      if (kind === "destroy" || kind === "breach") this.blast(t, x, y, 50);
+      if (kind === "failure") {
+        this.failureAge = 0;
+        this.blast(t, x, y, 62);
+        for (const side of [-1, 1])
+          this.add("shard", t, x + side * 28, y, 16, side * 4, -11, 70);
+      }
+      if (kind === "destroy") this.blast(t, x, y, 50);
+      if (kind === "breach") {
+        this.blast(t, x, y, 103);
+        for (let j = 0; j < 7; j++)
+          this.add(
+            "flare",
+            t + j * 1.5,
+            x + noise(t + j) * 58 - 29,
+            y - 14,
+            48,
+            noise(j) - 0.5,
+            -5,
+            21,
+          );
+      }
       if (kind === "blast") this.blast(t, x, y, 67);
     }
     if (t === this.lastFire) {

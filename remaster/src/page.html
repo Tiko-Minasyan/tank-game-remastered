@@ -25,13 +25,13 @@
   <p class="intro">Hold the line. Destroy four bosses.<br>Survive the counterattack.</p>
   <div class="fields">
    <label>Difficulty<select id="mode" aria-label="Difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Classic</option></select></label>
-   <label>On death<select id="retry" aria-label="On death"><option value="respawn">Respawn</option><option value="level" selected>Retry level</option><option value="limited">2 retries</option><option value="global">Run ends</option></select></label>
+   <label>On death<select id="retry" aria-label="On death"><option value="respawn">Respawn</option><option value="level" selected>Retry level</option><option value="limited-1">1 retry</option><option value="limited">2 retries</option><option value="limited-3">3 retries</option><option value="global">Run ends</option></select></label>
   </div>
   <button class="primary" id="start" disabled>Start campaign <span>→</span></button>
   <div class="secondary"><button id="practice" disabled>Practice</button><button id="brief">Field manual</button></div>
   <div id="record"></div>
  </section>
- <div id="build">I + II &nbsp; / &nbsp; PRESSURE</div>
+ <div id="build">I + II &nbsp; / &nbsp; PASS A</div>
 </main>
 <nav>
 <button id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg></button>
@@ -47,7 +47,7 @@
   <div id="target"><div class="row"><b id="name"></b><span id="call"></span></div><div class="bar"><i id="targetBar"></i></div></div>
   <div id="score"></div>
  </header>
- <canvas width="1350" height="600" aria-label="Defend the bottom line. Move left and right and fire upward."></canvas>
+ <canvas width="1512" height="672" aria-label="Defend the bottom line. Move left and right and fire upward."></canvas>
  <button id="skip" hidden>Skip &nbsp; ↵</button>
  <footer>
   <div class="resource" id="hull"><div class="row">Hull <b></b></div><div class="bar"><div id="fraction"></div><i></i></div></div>
@@ -67,7 +67,7 @@
  <section id="actions"></section>
 </dialog>
 <template id="manual">
- <p>Orange engines flare as sprinters accelerate. The bar at the top edge marks the width of an incoming formation. The thin line above Hull shows recovery toward the next point. Press Enter or tap Skip during departure.</p>
+ <p>Orange engines flare as sprinters accelerate. The bar at the top edge marks the width of an incoming formation. The thin line above Hull shows recovery toward the next point. Press Enter or tap Skip to skip salvage, travel or destruction.</p>
  <p>Protect the entire rail. Each breach costs <strong>50</strong> hull or shield, wherever you stand. Your cannon fires straight up. Line up more than one target before you commit your shells.</p>
  <dl><dt>← → or A / D</dt><dd>Move along the rail.</dd><dt>Space</dt><dd>Fire. Hold to resume as each shell loads. Your loader keeps working while you fire. Each shell takes 0.8 s in I and 0.6 s in II.</dd><dt>Shift</dt><dd>Boost after Level I. Release to save fuel.</dd><dt>E</dt><dd>Fire an explosive shell after Level III. Recharges in 22 seconds.</dd><dt>M</dt><dd>Toggle sound.</dd><dt>P or Esc</dt><dd>Pause and resume. On a phone, slide across the arrows to steer. The outer double arrows boost after Level I. Hold Fire with your other thumb.</dd></dl>
  <h3>Read the field</h3>
@@ -80,8 +80,8 @@
  <p><strong>IV · Juggernaut</strong> advances until it reaches its final stand. Shoot the core directly or disable the outer engines to buy time. Amber bays are about to power up. Cyan bays are active. Destroyed parts cannot return, but reserves can replace them.</p>
  <dl><dt>ENG / BAY</dt><dd>Engine / deployment door</dd><dt>MSL / AIM</dt><dd>Rockets / guidance</dd><dt>AUX / EMP</dt><dd>Extra cannon / interference</dd><dt>WARD / DEF</dt><dd>Escort / module protection</dd><dt>SLOW / HST</dt><dd>Slow field / escort speed</dd></dl>
  <h3>Keep the streak</h3>
- <p>Accurate shots repair hull. Each defeated boss repairs up to 60 hull. From III, shield recharges continuously at 1.5 per second. Normal hits earn 3 points, boss hits earn 1, misses cost 1. Boss kills add 50. Clear all four without dying for a 500-point bonus.</p>
- <p>Respawning costs 20% of your score. Retrying a level restores its starting score less 50 per attempt. Limited retries allow two across the run. Survival always ends on death. Practice runs are unranked.</p>
+ <p>Accurate shots slowly repair hull. Each defeated boss repairs up to 60 hull. From III, shield recharges continuously at 1.5 per second. Normal hits earn 3 points, boss hits earn 1, misses cost 1. Boss kills add 50. Clear all four without dying for a 500-point bonus.</p>
+ <p>Respawning costs 20% of your score. Retrying a level restores its starting score less 50 per attempt. Limited retries give you one, two or three attempts after a loss, shared across the run. Survival always ends on death. Practice runs are unranked.</p>
 </template>
 <script>/*GAME*/</script>
 </body>

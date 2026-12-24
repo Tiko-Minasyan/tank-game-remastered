@@ -1,3 +1,4 @@
+import { attached } from "./transfer.ts";
 import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate } from "../art.ts";
 import type { World, Enemy, Shot } from "../model.ts";
@@ -139,22 +140,9 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
   tile(307, 115, 185, 346, 0);
   tile(229, 6, 78, 455, 10 * recoil);
   lamp(c, 0.5, 4 + 10 * recoil, 3.8, "#27f3ff");
-  // Two independent boost pods and the new feed assembly latch in sequence.
   const age = departureTime(w);
-  if (w.level > 1 || age >= 100) {
-    for (const side of [-1, 1]) {
-      const k = w.level > 1 ? 1 : ease((age - (side < 0 ? 100 : 110)) / 51);
-      const dx = side * (42 + (1 - k) * 168);
-      c.save();
-      c.globalAlpha = clamp(4 * k, 0, 1);
-      plate(c, dx - 10, -23, 20, 46, "#224252", 4);
-      plate(c, dx - 8, -19, 16, 38, "#a2b5b6", 3);
-      rect(c, dx - 5, -15, 10, 30, "#192733");
-      for (let y = -11; y <= 12; y += 7)
-        line(c, dx - 4, y, dx + 4, y, k === 1 ? "#70faff" : "#728593", 4);
-      if (k === 1) glow(c, dx, 0, 24, "#00eaff77");
-      c.restore();
-    }
+  attached(c, w.level, age);
+  if (w.level > 1 || age >= 120) {
     const k = w.level > 1 ? 1 : ease((age - 120) / 40);
     if (k > 0) {
       c.save();
@@ -166,15 +154,14 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
     }
   }
   if (p.grace > 0) disk(c, 0, 0, 50, "#ffffff20", "#fff", 2);
-  const installing = w.level === 2 && age >= 161;
-  const cap = shieldCap(installing ? 3 : w.level);
+  const installing = age >= 161;
+  const cap = shieldCap(installing ? w.level + 1 : w.level);
   if (cap) {
-    const charge = installing ? ease((age - 161) / 22) : p.shield / cap;
+    const charge =
+      (p.shield + (cap - shieldCap(w.level)) * ease((age - 161) / 22)) / cap;
     const pulse = p.shieldPulse / 10;
-    for (const d of [-1, 1]) {
-      disk(c, 35 * d, 11, 9, "#183143", "#ba8154", 2);
-      if (charge > 0) lamp(c, 35 * d, 11, 2 + charge * 4, "#48f4ff");
-    }
+    if (charge > 0)
+      for (const d of [-1, 1]) lamp(c, 35 * d, 11, 2 + charge * 4, "#48f4ff");
     if (charge > 0 || pulse) {
       c.save();
       c.globalAlpha = Math.min(1, 0.13 + charge * 0.7 + pulse);

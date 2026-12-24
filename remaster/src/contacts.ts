@@ -27,23 +27,29 @@ export function impact(s: Shot, target: Box) {
     : Infinity;
 }
 type Target = Enemy | Part | Boss;
+function strip(w: World, e: Enemy, layer: number) {
+  if (e.family === "gunner") {
+    w.events.push({
+      kind: "plate",
+      x: e.x,
+      y: e.y + e.h / 2,
+      gunnerLayer: layer,
+    });
+  } else emit(w, "plate", e.x, e.y + e.h * 0.68);
+}
 function damage(w: World, target: Target, power: number) {
   if ("guarded" in target && target.guarded) return;
   if ("ward" in target && target.ward > 0) {
     target.ward--;
     power--;
-    emit(
-      w,
-      "family" in target ? "plate" : "break",
-      target.x,
-      target.y + target.h / 2,
-    );
+    if ("family" in target && w.level === 2) strip(w, target, 1);
+    else emit(w, "break", target.x, target.y + target.h / 2);
     if (power <= 0) return;
   }
   if ("family" in target) {
+    const layers = target.hp - 1;
     target.hp -= power;
-    if (target.hp > 0 && target.tier)
-      emit(w, "plate", target.x, target.y + target.h * 0.68);
+    if (target.hp > 0 && target.tier) strip(w, target, layers);
     if (target.hp <= 0) {
       w.stats.kills++;
       split(w, target);

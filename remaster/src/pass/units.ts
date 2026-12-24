@@ -1,7 +1,7 @@
 import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate } from "../art.ts";
 import { aim } from "../enemies.ts";
-import { ease } from "../game.ts";
+import { gunnerTurn, skirtAngle } from "./effects.ts";
 import { RAIL, clamp } from "../model.ts";
 import type { Enemy, World } from "../model.ts";
 import { lamp, raider, sprite, slats } from "./machines.ts";
@@ -65,10 +65,9 @@ export function plating(c: C, layers: number) {
 // firing line and reverses in gear. Its turret has its own world bearing.
 function gunner(c: C, x: number, y: number, layers: number) {
   c.save();
-  const turn = ease((y - 165) / 39);
-  c.rotate(-Math.PI * 0.5 * turn);
+  c.rotate(gunnerTurn(y));
   // The contact run travels back one pixel per pixel of forward motion.
-  const distance = -(turn === 1 ? x : y);
+  const distance = -(y >= 204 ? x : y);
   plate(c, -29, -30, 58, 60, "#2d3030", 8);
   for (const d of [-1, 1]) {
     const X = 26 * d;
@@ -106,7 +105,25 @@ function gunner(c: C, x: number, y: number, layers: number) {
   plate(c, -11, -31, 22, 12, "#362727", 3);
   for (let j = -7; j <= 7; j += 4) rect(c, j, -29, 2, 7, "#897464");
   disk(c, 0, 0, 21, "#5d5148", "#131719", 2);
-  plating(c, layers);
+  // A strafe turns the tracked chassis right. Its local left skirt
+  // (-X) now faces the rail. Bolt the first layer there rather than
+  // on the nose. Additional tiers protect the ends and opposite skirt.
+  for (let i = 0; i < layers; i++) {
+    c.save();
+    c.rotate(skirtAngle(i + 1));
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      plate(c, 2, 18, 25, 13, "#4c463e", 3, "#17191c");
+      polygon(c, [3, 20, 24, 20, 26, 24, 24, 28, 3, 28], "#a2987f");
+      line(c, 4, 20, 23, 20, "#dacbb2", 1.6);
+      line(c, 6, 27, 10, 21, "#b15823", 3);
+      disk(c, 20, 24, 2.4, "#312a20");
+      disk(c, 19.5, 23.5, 1, "#f7dca4");
+      c.restore();
+    }
+    c.restore();
+  }
   c.restore();
 }
 

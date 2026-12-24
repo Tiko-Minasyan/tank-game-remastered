@@ -1,3 +1,4 @@
+import { CENTER } from "./model.ts";
 import type { World } from "./model.ts";
 import { samples, cues, musicLevel, musicTrack } from "./cues.ts";
 import type { Sample } from "./cues.ts";
@@ -49,8 +50,8 @@ export class Mixer {
     // A final shell can interrupt either special before its sample ends.
     if (
       this.special &&
-      w.boss?.action !== "pull" &&
-      w.boss?.action !== "field"
+      (w.phase !== "fight" ||
+        (w.boss?.action !== "pull" && w.boss?.action !== "field"))
     ) {
       this.special.stop();
       this.special = undefined;
@@ -90,6 +91,16 @@ export class Mixer {
     this.active.add(s);
     s.onended = () => this.active.delete(s);
     s.start();
+  }
+  failure(age: number, x: number) {
+    if (!this.enabled) return;
+    if (age === 15 || age === 33)
+      this.play(
+        "explode",
+        age === 33 ? 0.91 : 0.5,
+        age === 33 ? 0.67 : 1.35,
+        (x - CENTER) / 900,
+      );
   }
   stopMusic() {
     this.track?.stop();

@@ -263,16 +263,4 @@ export function coils(
     if (b?.flash) glow(c, 0, 110, 101, "#ffdda694");
   }
   c.restore();
-  if (d && age >= 76 && age < 161) {
-    for (const dir of [-1, 1]) {
-      const u = ease((age - 76) / (dir < 0 ? 75 : 85)),
-        X = x + (w.player.x - x) * u + dir * (35 + 54 * Math.sin(u * Math.PI)),
-        Y = 86 + (RAIL + 44 - 86) * u;
-      glow(c, X, Y, 40, "#23ddffc2");
-      const r = 17 - u * 9;
-      disk(c, X, Y, r, "#1c3039", "#ed9550", 3);
-      disk(c, X, Y, r * 0.63, "#165371", "#9ae9ff", 2);
-      lamp(c, X, Y, r * 0.32, "#59eaff");
-    }
-  }
 }
