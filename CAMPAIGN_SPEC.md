@@ -2,7 +2,7 @@
 
 **Owner-approved design, 2026-12-22 (Yerevan).** This is the current creative source of truth for the remaster. It consolidates the separate design discussion and supersedes earlier gameplay proposals where they conflict. The original 2022 game remains preserved unchanged; measured legacy behavior is documented in [GAME_DESIGN.md](GAME_DESIGN.md), [BALANCING_ANALYSIS.md](BALANCING_ANALYSIS.md), and [BOSSES.md](BOSSES.md). Only the first two original levels were finished. These are implementation requirements, not claims that the remaster is already implemented.
 
-**Latest owner review, 2026-12-24:** the Pressure doubling overshot the ammunition budget. [PLAYABILITY_PASS.md](PLAYABILITY_PASS.md) is the immediate corrective task (65-tick trial spawn interval on I–II, accepted 1512 × 672 wide field, slightly faster sniper shot, slower consistent hull recovery and presentation/lifecycle fixes). After human playtest, follow [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md), the approved Level III roster and Sweeper redesign. Shield bearer debuts in IV, not III. These newer handoffs take precedence over [PLAYTEST_II_FOLLOWUP.md](PLAYTEST_II_FOLLOWUP.md), [LEVEL_I_DESIGN.md](LEVEL_I_DESIGN.md) and [LEVEL_II_DESIGN.md](LEVEL_II_DESIGN.md) on changed points; preserve their underlying encounter concepts and reward rules. Work in separate passes, not all at once.
+**Latest owner review, 2026-12-27:** [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) is the immediate corrective pass after human play of Foundry. Rename Classic to Nightmare, stagger hard-to-intercept broad/pincer waves, remove Level II formation armor, fix early presentation/feedback, add an Electromagnet shield, increase Sweeper contact damage and sweep speed, vary real circular gaps without projected safe-position hints, replace Sweeper escorts with double-armored Drainers, and increase rocket launcher fire cadence. Preserve existing ordinary spawn rates and all approved player rewards/recovery. [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md), [PLAYABILITY_PASS.md](PLAYABILITY_PASS.md), and earlier handoffs remain underlying design; [Foundry review](remaster/LEVEL_III_REVIEW.md) documents the previous playable baseline. Do not start the authored Level IV rework before owner review of this pass.
 
 **Status language:** Requirements below are settled concepts; a "first test" or "provisional" value is a starting point, not a balance commitment. The owner granted discretion over detailed design and vetoes to protect playability. Do not reopen the four boss concepts, order, or basic reward progression based on old research notes. Revisit only with actual playtest evidence and record any changes in [OPEN_DECISIONS.md](OPEN_DECISIONS.md).
 
@@ -103,6 +103,8 @@ Keep the completed tracking boss: fast, predictable single shell, periodic accel
 
 ### II — Electromagnet / Twin Coils (position)
 
+The pre-IV trial adds a real coil-powered shield (85 hull + 15 shield; slow shield recovery) without intentionally raising overall difficulty. See [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) for shield feedback, overflow and physical salvage. Level II ordinary waves now have no extra armor; Boss II's plated escorts remain.
+
 [Pass A](PLAYABILITY_PASS.md) trials ~25% shorter escort spawn delay and occasional paired reinforcements during the enrage. Preserve the core pull/discharge and shock-to-fuel mechanic.
 
 Keep original patrol, partially homing eight-projectile electrical volley, armored strafe-gunner escorts, pull then damaging electrical field. **Shock increases fuel while damaging the player, intentionally**; clamp to tank capacity and allow boost-assisted escape. Telegraph actual field bounds, pull direction, charge/lock/discharge with coherent graphics and cues. Preserve recoverable mistakes and runway choice.
@@ -112,15 +114,15 @@ Keep original patrol, partially homing eight-projectile electrical volley, armor
 
 ### III — Sweeper (planning, terrain and timing)
 
-Use [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md) for the now-approved detailed rework after Pass A. Regular attacks are real, frequent low-contact-damage laser pulses rather than rectangular blocks. A convincing sweep with a genuine crossing opportunity moves much faster (180–240 logical px/s initial trial). Persistent slow traps have visible energy sources and ~50% wider actual ground coverage initially. Circular rings expand from the boss center with a moving angular gap and actual reachable crossings on the horizontal defense rail; regular boss attacks are suspended throughout a ring barrage.
+Use [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md) for the approved design implemented in Foundry, with the newer [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) taking precedence. Real laser pulses do periodic overlap damage (new trial 6 HP/100 ms); a faster sweep (300/360/420 logical px/s trial by phase) and expanding circular rings deal repeated contact damage (9/8 HP per 50 ms respectively), not a one-off hit. No projected markers showing the safe position; the actual visible beam interruption or moving angular gap must be readable, match collision and create reachable crossings along the horizontal rail. Ring gaps vary instead of alternating a tiny fixed offset. Suspend regular boss attacks throughout circular barrages. Use double-armored Drainer escorts (three normal hits; authored exception) and preserve their nonstacking range-limited effects.
 
 | HP phase | Behavior |
 |---|---|
 | 100–70% | Laser pulses, faster basic sweep |
-| 70–30% (enrage I) | Two successive circular waves (trial), up to one slowing trap, upgraded escorts |
-| 30–0% (enrage II) | Three successive waves (trial), up to two slowing traps, stronger escorts and more aggressive special timing |
+| 70–30% (enrage I) | Two successive circular waves, up to one slowing trap, upgraded escorts |
+| 30–0% (enrage II) | Three successive waves, up to two slowing traps, greater escort pressure and faster specials |
 
-New families for III: armed runners, more frequent high-band rocket launchers, two-hit nonstacking drainers. Shield bearers are deferred to IV. Reward: explosive heavy shell special, faster reload (exact post-III interval deferred to IV review), expanded shield capacity to 60% maximum hull, and normal 30% hull clear repair. No recovery-rate increase. Physically salvage and install hardware; visually redeploy to another base.
+New families for III: armed runners, more frequent high-band rocket launchers, two-hit nonstacking drainers. Shield bearers are deferred to IV. Armored waves begin in III rather than II. Reward: explosive heavy shell special, faster reload (exact post-III interval deferred to IV review), expanded shield capacity to 60% maximum hull, and normal 30% hull clear repair. No recovery-rate increase. Physically salvage and install hardware; visually redeploy to another base.
 
 ### IV — Juggernaut (modular descending fortress)
 
@@ -156,9 +158,9 @@ Combat difficulty and retry policy are independently configurable. Initial mode 
 | Easy | Respawn during current encounter |
 | Normal | Restart current level |
 | Hard | Limited level restarts |
-| Classic | Whole campaign restarts on death |
+| Nightmare (formerly Classic) | Whole campaign restarts on death |
 
-Expose custom policy selection including global restart, respawn, level restart and limited restarts; define limit/restore details in config, not hardcoded. Preserve unlock/progression rules correctly. For respawn, resume encounter without restoring score exploits; choose safe respawn grace/reset care during implementation. For level restart, restore the start-of-level snapshot (earned abilities and baseline resources, seed policy), not all earned points from failed attempts. If retries are limited and spent, end run. Classic is hardest original-style continuous campaign, not original bugs. Difficulty primarily adjusts encounter behavior, density, cadence, warnings, reaction windows, aggressiveness, resource recovery, and phase/escort pressure; avoid HP multipliers as the sole difficulty axis. Establish a reference rule version first, then tune presets.
+Expose custom policy selection including global restart, respawn, level restart and limited restarts; define limit/restore details in config, not hardcoded. Preserve unlock/progression rules correctly. For respawn, resume encounter without restoring score exploits; choose safe respawn grace/reset care during implementation. For level restart, restore the start-of-level snapshot (earned abilities and baseline resources, seed policy), not all earned points from failed attempts. If retries are limited and spent, end run. Nightmare is hardest original-style continuous campaign, not original bugs. Difficulty primarily adjusts encounter behavior, density, cadence, warnings, reaction windows, aggressiveness, resource recovery, and phase/escort pressure; avoid HP multipliers as the sole difficulty axis. Establish a reference rule version first, then tune presets.
 
 Keep scoring and accuracy meaningful, reward deathless campaigns and survival. On a death, score must not simply carry over unchanged: respawn reduces score or disqualifies continued clean scoring, level retry rolls back score to level start with an additional penalty (initial policy; prevent score farming), no-death completion earns meaningful bonus/distinction. Decide floor/penalty and save behavior during tuning. Track deaths/retries, campaign completion separately from endless score, config/rule version, difficulty and retry policy; do not compare incompatible records. Preserve original scoring baseline as reference (hit points, misses, healing, boss awards) but correct accidental explosion counts/duplication. Local records are sufficient; online score service not needed. Pause, restart, clear/failed outcomes, UI and input must be coherent.
 
