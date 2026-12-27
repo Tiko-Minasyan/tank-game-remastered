@@ -56,14 +56,14 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
 test("all enrage signals fire once per threshold", () => {
   for (const [l, points] of [
     [1, [18]],
-    [2, [30]],
+    [2, [25.5]],
     [3, [70, 30]],
     [4, [112, 75, 37]],
   ]) {
     const w = practice(l),
       b = w.boss;
     for (const hp of points) {
-      hit(w, b.x, b.fort ? 167 : 196, b.hp - hp);
+      hit(w, b.x, b.fort ? 167 : 196, b.hp + b.shield - hp);
       assert.equal(w.events.filter((e) => e.kind === "phase").length, 1);
       step(w);
       assert(!w.events.some((e) => e.kind === "phase"));
@@ -93,7 +93,7 @@ test("retries roll back or penalize, limited ends, global never silently continu
     }
   }
 });
-test("laser harms on first overlap only and both passes can be crossed", () => {
+test("laser damage is rate-limited and both passes can be crossed", () => {
   const z = practice(3);
   z.player.shield = 0;
   z.beam = [{ x: z.player.x, age: beamArrival - 1 }];
@@ -101,7 +101,7 @@ test("laser harms on first overlap only and both passes can be crossed", () => {
   assert.equal(z.player.hp, 200);
   hazards(z);
   hazards(z);
-  assert.equal(z.player.hp, 150);
+  assert.equal(z.player.hp, 191);
   for (const dir of [-1, 1]) {
     const w = practice(3),
       b = w.boss;
@@ -109,11 +109,11 @@ test("laser harms on first overlap only and both passes can be crossed", () => {
     b.dir = dir;
     b.x = CENTER - 200 * dir;
     b.gap = CENTER;
-    b.scanSpeed = 4;
+    b.scanSpeed = 5;
     w.player.x = CENTER + 120 * dir;
     w.nextEnemy = 9999;
     for (let i = 0; i < 360; i++) {
-      step(w, { move: i >= 86 && i < 126 ? -dir : 0 });
+      step(w, { move: i >= 60 && i < 100 ? -dir : 0 });
       assert(!b.contact);
     }
   }

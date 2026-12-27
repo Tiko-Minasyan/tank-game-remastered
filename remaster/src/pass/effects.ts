@@ -117,7 +117,7 @@ export class Effects {
   }
   reset() {
     this.failureAge = -1;
-    this.lastFire = this.lastBoss = this.lastPhase = -500;
+    this.lastFire = this.lastPhase = -500;
     this.debris = [];
     this.ground.clearRect(0, 0, WIDTH, HEIGHT);
     this.shake = 0;
@@ -222,7 +222,6 @@ export class Effects {
     this.add("hot", t, x, y, r * 2, 0, 0, 12);
   }
   lastFire = -500;
-  lastBoss = -500;
   lastPhase = -500;
   update(w: World) {
     const t = w.tick,
@@ -326,9 +325,18 @@ export class Effects {
         x -= 24 * Math.sin(a);
         y += 24 * Math.cos(a);
       }
-      if (kind === "absorb" && y > RAIL + 40) {
+      if (kind === "absorb" && (y > RAIL + 40 || y < RAIL)) {
         this.sparks(t, x, y, 15, 7, "ice");
-        this.add("shield", t, x, y, 99, 0, -1, 28);
+        this.add(
+          "shield",
+          t,
+          x,
+          y,
+          y < RAIL ? 51 : 99,
+          0,
+          -1,
+          y < RAIL ? 14 : 28,
+        );
       }
       if (kind === "plate") {
         for (const d of [-1, 1]) this.add("shard", t, x, y, 12, d * 5, -4, 29);
@@ -351,7 +359,6 @@ export class Effects {
       if (kind === "discharge") this.shake = 6;
       if (kind === "shot") this.lastFire = t;
       if (kind === "boom" && y !== RAIL + 20) {
-        this.lastBoss = t;
         this.add("muzzle", t, x, y, 56, 0, 1, 7);
         this.add("soot", t, x, y, 37, -0.85, 1.1, 31);
         this.shake = 3.6;

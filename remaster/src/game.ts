@@ -7,6 +7,7 @@ import {
   emit,
   idle,
   stageDuration,
+  firstSpawn,
   maxHull,
   shieldCap,
 } from "./model.ts";
@@ -68,7 +69,7 @@ function next(w: World) {
   w.phase = w.level === 5 ? "survival" : "approach";
   w.time = 0;
   w.timer = 0;
-  w.nextEnemy = 1;
+  w.nextEnemy = firstSpawn(w.level);
   w.nextWave = 900;
   w.waves = 0;
   w.lastX = -1;
@@ -138,7 +139,7 @@ export function continueRun(w: World) {
     w.combat = cp.combat;
     w.player = { ...cp.player };
     w.time = 0;
-    w.nextEnemy = 1;
+    w.nextEnemy = firstSpawn(w.level);
     w.nextWave = 900;
     w.waves = 0;
     w.lastX = -1;

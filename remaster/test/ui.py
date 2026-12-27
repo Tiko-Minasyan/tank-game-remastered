@@ -28,6 +28,7 @@ with sync_playwright() as pw:
         page.reload()
         page.wait_for_selector("#start:enabled")
         expect(page.locator("#mode")).to_have_value("Classic")
+        expect(page.locator("#mode option:checked")).to_have_text("Nightmare")
         expect(page.locator("#retry")).to_have_value("limited-3")
         expect(page.locator("#sound")).to_have_attribute("aria-label", "Enable sound")
         page.locator("#mode").select_option("Hard")
@@ -51,6 +52,7 @@ with sync_playwright() as pw:
         else:
             page.keyboard.press("p")
         expect(page.locator("#title")).to_have_text("Paused")
+        expect(page.locator("dialog")).to_contain_text("Nightmare")
         # Stay paused for longer than the HUD timer's display precision.
         state = page.locator("#stage").text_content()
         page.wait_for_timeout(1100)
@@ -58,6 +60,7 @@ with sync_playwright() as pw:
         page.get_by_text("Resume").click()
         page.evaluate("window.dispatchEvent(new Event('blur'))")
         expect(page.locator("#title")).to_have_text("Paused")
+        expect(page.locator("dialog")).to_contain_text("Nightmare")
         page.get_by_text("Restart practice").click()
         expect(page.locator("#heavy b")).to_have_text("Ready")
         page.keyboard.press("Escape")

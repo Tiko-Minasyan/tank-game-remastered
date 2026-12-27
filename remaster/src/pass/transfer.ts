@@ -39,13 +39,13 @@ function part(c: C, stage: number, live: boolean) {
     line(c, 0, -16, 0, 14, power, 2);
   }
 }
-export function incomingCells(c: C) {
-  const m = mounts[3]!;
+export function incomingCells(c: C, stage: 1 | 3) {
+  const m = mounts[stage]!;
   for (const side of [-1, 1]) {
     c.save();
     c.translate(m.x * side, m.y);
     c.scale(m.scale, m.scale);
-    part(c, 3, false);
+    part(c, stage, false);
     c.restore();
   }
 }

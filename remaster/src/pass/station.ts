@@ -2,7 +2,7 @@ import type { C } from "../art.ts";
 import { line, rect, disk, glow, plate } from "../art.ts";
 import { fieldLeft, fieldRight } from "../hazards.ts";
 import { arrivalTicks, departureTime, ease } from "../game.ts";
-import { WIDTH, HEIGHT, RAIL, CENTER, clamp } from "../model.ts";
+import { WIDTH, HEIGHT, RAIL, CENTER, clamp, coilCapacity } from "../model.ts";
 import type { Shot, World } from "../model.ts";
 import { noise, tau } from "./effects.ts";
 import { lamp } from "./machines.ts";
@@ -234,6 +234,27 @@ export function coils(
       glow(c, noise(j) * 117 - 58, 35 + noise(j + 9) * 95, 59, "#0c0a0ae2");
     for (const X of [-35, 35]) lamp(c, X, 86, 2 + noise(t + X) * 3, "#ff5012");
   } else {
+    const charge = (b?.shield ?? coilCapacity) / coilCapacity;
+    const hit = (b?.shieldFlash ?? 0) / 10;
+    // A tight, curved envelope distinct from the tall discharge columns.
+    if (charge || hit) {
+      c.save();
+      c.globalAlpha = clamp(Math.sqrt(charge) * 0.86 + hit, 0, 1);
+      c.beginPath();
+      c.ellipse(0, 94, 81 + hit * 5, 101 + hit * 6, 0, 0, tau);
+      c.fillStyle = "#46eaff15";
+      c.fill();
+      for (const [width, color] of [
+        [10, "#347dff63"],
+        [4, "#18c4ff"],
+        [1.8, "#ceffff"],
+      ] as const) {
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.stroke();
+      }
+      c.restore();
+    }
     for (const s of [-1, 1]) {
       const X = s * 35,
         y = 86;
@@ -245,7 +266,18 @@ export function coils(
         line(c, 19, -6, 19, 5, b?.phase ? "#ff4d17" : "#ffbc65", 2.5);
       }
       c.restore();
-      lamp(c, X, y, 4 + heat * 8, "#33ebff");
+      lamp(
+        c,
+        X,
+        y,
+        3 + charge * 5 + heat * 5 + hit * 6,
+        charge || heat ? "#33ebff" : "#335675",
+      );
+      c.beginPath();
+      c.arc(X, y, 24, -Math.PI / 2, tau * charge - Math.PI / 2);
+      c.lineWidth = 3;
+      c.strokeStyle = "#93f6ff";
+      c.stroke();
       if (heat) glow(c, X, y, heat * 58, "#70dfffdb");
       if (b?.phase) {
         for (let i = 0; i < 3; i++)

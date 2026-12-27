@@ -17,6 +17,7 @@ import {
   spawn,
   dueWaves,
   schedule,
+  waveLead,
 } from "../src/enemies.ts";
 import { contacts } from "../src/contacts.ts";
 import { playerStep, projectile } from "../src/player.ts";
@@ -31,15 +32,15 @@ export function census(mode, level) {
     sizes = [];
   let cost = 0,
     previous = -1;
-  for (w.time = 1; w.time <= stageDuration[level]; w.time++) {
+  for (w.time = 1; w.time <= stageDuration[level] + 210; w.time++) {
     if (w.time === stageDuration[level]) w.phase = "alarm";
+    for (const p of w.plans)
+      if (p.due === w.time) {
+        waves.push(w.time);
+        sizes.push(p.units.length);
+      }
     const before = w.enemies.length;
     dueWaves(w);
-    const n = w.enemies.length - before;
-    if (n) {
-      waves.push(w.time);
-      sizes.push(n);
-    }
     schedule(w);
     for (const e of w.enemies.slice(before)) {
       cost += e.hp;
@@ -51,6 +52,11 @@ export function census(mode, level) {
       roster[e.family] = (roster[e.family] ?? 0) + 1;
     }
   }
+  assert.equal(w.plans.length, 0);
+  assert.equal(
+    w.enemies.filter((e) => e.formation).length,
+    sizes.reduce((a, b) => a + b, 0),
+  );
   return { times, waves, roster, sizes, cost };
 }
 test("Both approaches deliver every scheduled spawn and formation at all presets despite crowding", () => {
@@ -64,8 +70,15 @@ test("Both approaches deliver every scheduled spawn and formation at all presets
           { length: Math.floor((limit - start) / delta) + 1 },
           (_, i) => start + i * delta,
         );
-      assert.deepEqual(times, due(1, interval, stageDuration[level] - 1));
-      assert.deepEqual(waves, due(900, waveInterval, stageDuration[level]));
+      assert.deepEqual(times, due(75, interval, stageDuration[level] - 1));
+      assert.deepEqual(
+        waves,
+        due(
+          900,
+          waveInterval,
+          stageDuration[level] - 1 + waveLead(createWorld(config(mode))),
+        ),
+      );
       assert(sizes.every((n) => n >= level + 2 && n <= level + 4));
       if (level === 2) assert(roster.sniper > 3);
       // A full starting magazine and an active loader from tick one.
@@ -196,5 +209,45 @@ test("Rapid fire drains a real 10-round magazine and keeps the feed running", ()
     assert.equal(w.stats.fired, 10 + Math.floor((empty - 1) / period));
     for (let t = 0; t < period; t++) playerStep(w, idle);
     assert.equal(w.player.ammo, 1);
+  }
+});
+
+test("Broad waves stagger real entries, wind-ups and line crossings with one warning", () => {
+  for (const shape of ["Wall", "Mixed", "Pincer"]) {
+    const w = createWorld(config("Classic", 5));
+    w.level = shape === "Pincer" ? 3 : 2;
+    const units = formation(w, shape);
+    queue(w, shape, units);
+    const arrivals = new Map(),
+      lost = new Map(),
+      windups = [];
+    for (w.time = 1; w.time <= 560; w.time++) {
+      dueWaves(w);
+      const before = [...w.enemies];
+      for (const e of before) if (!e.age) arrivals.set(e.x, w.time);
+      enemyStep(w);
+      for (const e of before) {
+        if (!e.hp) lost.set(e.x, w.time);
+        if (e.family === "sprinter" && e.age === 49) windups.push(e.y);
+      }
+    }
+    assert.equal(w.events.filter((e) => e.kind === "alarm").length, 1);
+    assert.equal(lost.size, units.length);
+    assert(windups.every((y) => y > 0));
+    if (shape === "Pincer") {
+      const tips = units.filter((s) => s.family === "sprinter");
+      assert.equal(tips.length, 2);
+      for (const map of [arrivals, lost])
+        assert.equal(Math.abs(map.get(tips[0].x) - map.get(tips[1].x)), 66);
+    } else {
+      const times = [...arrivals.values()];
+      for (let i = 1; i < times.length; i++)
+        assert.equal(times[i] - times[i - 1], 21);
+      if (shape === "Wall")
+        assert.deepEqual(
+          [...lost.values()],
+          times.map((t) => t + 336),
+        );
+    }
   }
 });

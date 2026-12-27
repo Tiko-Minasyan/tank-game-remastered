@@ -6,6 +6,7 @@ import { hurt, playerStep, rewardHit, projectile } from "../src/player.ts";
 import {
   aim,
   formation,
+  queue,
   enemyStep,
   spawn,
   schedule,
@@ -54,7 +55,7 @@ test("Station formations enter from above and ordinary draws stay in reach even 
   const w = drill(2, true);
   for (const shape of ["Wall", "Triangle", "Mixed", "Pincer"]) {
     const pack = formation(w, shape);
-    assert(pack.every((e) => e.y <= -70 && e.formation));
+    assert(pack.every((e) => e.y <= -70 && e.formation && e.tier === 0));
     if (shape === "Pincer") assert(pack[1].x - pack[0].x >= 340);
   }
   for (let i = 0; i < 80; i++) {
@@ -184,7 +185,7 @@ test("Shield absorbs exact fractions at the point of impact. Hull receives only 
   const w = drill(3),
     p = w.player;
   hurt(w, 50, false, 98);
-  assert.deepEqual([p.hp, p.shield, p.hurt, p.shieldPulse], [200, 10, 0, 0]);
+  assert.deepEqual([p.hp, p.shield, p.hurt, p.shieldPulse], [200, 10, 0, 10]);
   assert.deepEqual(w.events, [{ kind: "absorb", x: 98, y: RAIL + 63 }]);
   playerStep(w, idle);
   hurt(w, 50, false, 1270);
@@ -285,4 +286,81 @@ test("Twin Coils escort delays follow preset and phase, pairs stay separated and
       assert.deepEqual([...sizes].sort(), phase ? [1, 2] : [1]);
     }
   }
+});
+
+test("Pursuer exposes the narrow barrel first, then its full hull", () => {
+  for (const [offset, y] of [
+    [0, 193],
+    [45, 122],
+    [78, 91],
+  ]) {
+    const w = drill(1),
+      b = w.boss;
+    w.player.x = b.x;
+    projectile(w, "shell", b.x + offset, 200, 15, 32, -15, 1);
+    for (let i = 0; i < 10 && b.hp === 60; i++) step(w);
+    const hit = w.events.find((e) => e.kind === "hit");
+    assert.equal(b.hp, 59);
+    assert.equal(hit.y, y);
+    assert(Math.abs(hit.x - b.x) <= 73);
+  }
+  const w = drill(1),
+    b = w.boss;
+  w.player.x = b.x;
+  b.fireAt = 1;
+  step(w);
+  projectile(w, "shell", b.x, 194, 15, 32, -15, 1);
+  step(w);
+  assert.equal(b.hp, 60);
+  step(w);
+  assert.equal(b.hp, 59);
+});
+test("Twin Coils spends shield first, carries overflow and enrages at 30% hull", () => {
+  const w = drill(),
+    b = w.boss;
+  assert.deepEqual([b.hp, b.max, b.shield], [85, 85, 15]);
+  const fire = (power) => {
+    projectile(w, "shell", b.x, 196, 15, 32, -15, power);
+    step(w);
+  };
+  fire(15);
+  assert.equal(b.hp, 85);
+  assert.equal(b.shield, 0);
+  assert(w.events.some((e) => e.kind === "absorb"));
+  b.specialAt = b.age + 1;
+  for (let i = 0; i < 60; i++) step(w);
+  near(b.shield, 0.25);
+  fire(1);
+  near(b.hp, 84.25 + 1 / 240);
+  assert.equal(b.shield, 0);
+  fire(58);
+  assert.equal(b.phase, 0);
+  fire(1);
+  assert.equal(b.phase, 1);
+  assert(b.hp < 25.5);
+});
+
+test("The first draw waits 75 ticks after entry and level retry. A late wave survives the alarm", () => {
+  const w = drill(2, true);
+  for (let n = 0; n < 2; n++) {
+    for (let i = 0; i < 74; i++) step(w);
+    assert.equal(w.enemies.length, 0);
+    step(w);
+    assert.equal(w.enemies.length, 1);
+    if (!n) {
+      hurt(w, 500);
+      w.phase = "lost";
+      continueRun(w);
+    }
+  }
+  w.time = 5398;
+  w.nextEnemy = Infinity;
+  w.nextWave = Infinity;
+  w.enemies = [];
+  const squad = formation(w, "Wall");
+  queue(w, "Wall", squad);
+  for (let t = 0; t < 200; t++) step(w);
+  assert(!w.plans.length);
+  assert.equal(w.enemies.filter((e) => e.formation).length, squad.length);
+  assert(w.enemies.every((e) => e.tier === 0));
 });

@@ -7,7 +7,7 @@ export const WIDTH = wide ? 1512 : 1350,
   CENTER = WIDTH / 2,
   RAIL = HEIGHT - 80,
   maxHull = 200,
-  RULES = wide ? "sweeper-b1" : "sweeper-b1-compact";
+  RULES = wide ? "pre-iv-1" : "pre-iv-1-compact";
 export const stages = [
   "",
   "Pursuer",
@@ -55,6 +55,7 @@ export const presets = {
     density: 1.12,
     steering: 3,
   },
+  // Stable storage key for the preset now displayed as Nightmare.
   Classic: {
     retry: "global",
     interval: 1,
@@ -66,6 +67,8 @@ export const presets = {
   },
 } satisfies Record<string, Preset>;
 export type Mode = keyof typeof presets;
+export const modeLabel = (mode: Mode) =>
+  mode === "Classic" ? "Nightmare" : mode;
 export type Config = {
   mode: Mode;
   retry: Retry;
@@ -99,6 +102,7 @@ export const clamp = (x: number, lo: number, hi: number) =>
 export const approach = (x: number, target: number, amount: number) =>
   x + clamp(target - x, -amount, amount);
 export type Cue =
+  | "cutoff"
   | "laser"
   | "ring"
   | "launch"
@@ -162,6 +166,8 @@ export type Spawn = {
   tier: number;
   small?: boolean;
   formation?: boolean;
+  entryDelay?: number;
+  drainerEscort?: boolean;
 };
 export type Enemy = Box & {
   id: number;
@@ -217,7 +223,8 @@ export type Arc = {
   speed: number;
   drift: number;
   half: number;
-  hit: boolean;
+  nextContact?: number;
+  curve: number;
 };
 export type Segment = { x: number; age: number };
 export const modules = [
@@ -284,6 +291,11 @@ export type Boss = Box & {
   gap: number;
   scanSpeed: number;
   contact: boolean;
+  nextBeamHit?: number;
+  shield: number;
+  shieldFlash: number;
+  kick: number;
+  previousKick: number;
   scans: number;
   arcAt: number;
   trapAt: number;
@@ -356,6 +368,8 @@ export function random(w: World, stream: "spawn" | "combat", n: number) {
 export function emit(w: World, kind: Cue, x = w.player.x, y = RAIL + 20) {
   w.events.push({ kind, x, y });
 }
+export const firstSpawn = (level: number) => (level === 5 ? 1 : 75);
+export const coilCapacity = 15;
 export const shieldCap = (level: number) =>
   level < 3 ? 0 : maxHull * (level === 3 ? 0.3 : level === 4 ? 0.6 : 1);
 export const reload = (level: number) =>
@@ -414,7 +428,7 @@ export function createWorld(c: Config = config()): World {
     endlessTicks: 0,
     spawn,
     combat,
-    nextEnemy: 1,
+    nextEnemy: firstSpawn(level),
     lastX: -1,
     nextWave: 900,
     waves: 0,

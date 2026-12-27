@@ -26,8 +26,8 @@ test(
     assert.deepEqual(
       [WIDTH, HEIGHT, RAIL, RULES],
       wide
-        ? [1512, 672, 592, "sweeper-b1"]
-        : [1350, 600, 520, "sweeper-b1-compact"],
+        ? [1512, 672, 592, "pre-iv-1"]
+        : [1350, 600, 520, "pre-iv-1-compact"],
     );
     const w = fresh(),
       p = w.player;
@@ -83,7 +83,7 @@ test(RULES + " maintains approach bounds and can use both edges", () => {
     }
     w.enemies = [];
   }
-  assert.equal(count, 65);
+  assert.equal(count, 64);
   assert(min < 100 && max > WIDTH - 100);
 });
 test(
@@ -115,10 +115,10 @@ test(
     for (let i = 0; i < beamArrival; i++) hazards(s);
     assert.equal(s.player.hp, 200);
     hazards(s);
-    assert.equal(s.player.hp, 150);
+    assert.equal(s.player.hp, 191);
     for (let i = 0; i < 10; i++) hazards(s);
     assert.equal(s.beam.length, 0);
-    assert.equal(s.player.hp, 150);
+    assert.equal(s.player.hp, 191);
     b.x = 90.5;
     bossStep(s, b);
     assert.equal(b.x, 90);

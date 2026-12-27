@@ -24,9 +24,9 @@ import { playerStep, projectile } from "../src/player.ts";
 import { contacts } from "../src/contacts.ts";
 import {
   arcCenter,
-  breakOpen,
   hazards,
   liveStrip,
+  ringContact,
   rings,
   status,
   trap,
@@ -70,14 +70,19 @@ test("I • whole wave respects the ordinary jump, including intervening and fol
           );
         check(x);
         assert(queue(w, name, units));
-        w.time = 1;
-        schedule(w);
-        if (!boss) check(w.lastX);
-        w.time = w.plans[0].due;
-        dueWaves(w);
+        w.nextEnemy = 1;
+        for (w.time = 1; w.plans.length && w.time <= 200; w.time++) {
+          dueWaves(w);
+          schedule(w);
+          if (!boss) check(w.lastX);
+        }
+        assert.equal(w.plans.length, 0);
         assert.deepEqual(
-          w.enemies.filter((e) => e.formation).map((e) => e.x),
-          units.map((u) => u.x),
+          w.enemies
+            .filter((e) => e.formation)
+            .map((e) => e.x)
+            .sort(),
+          units.map((u) => u.x).sort(),
         );
         if (!boss) {
           w.time = w.nextEnemy;
@@ -93,7 +98,7 @@ test("III • 90 seconds on seed 5 includes full waves, base plates and all accu
   for (const mode of Object.keys(presets)) {
     const w = createWorld(config(mode, 5));
     w.level = 3;
-    for (w.time = 1; w.time <= 5400; w.time++) {
+    for (w.time = 1; w.time <= 5634; w.time++) {
       if (w.time === 5400) w.phase = "alarm";
       dueWaves(w);
       schedule(w);
@@ -132,10 +137,10 @@ test("III • 90 seconds on seed 5 includes full waves, base plates and all accu
     }
   }
   assert.deepEqual(costs, [
-    ["Easy", 46, 16, 89],
-    ["Normal", 60, 22, 118],
-    ["Hard", 70, 29, 135],
-    ["Classic", 78, 33, 157],
+    ["Easy", 46, 22, 97],
+    ["Normal", 60, 21, 114],
+    ["Hard", 69, 25, 131],
+    ["Classic", 77, 33, 147],
   ]);
   assert.deepEqual([maxTier("guard", 4), maxTier("guard", 5)], [0, 1]);
 });
@@ -167,13 +172,16 @@ test("III • launcher dies on the firing tick or leaves a real rocket with a fi
   }
   const w = drill(true),
     e = spawn(w, { family: "launcher", x: 860, y: 44, tier: 0 });
-  const ports = [];
-  for (let i = 0; i < 700; i++) {
+  const ports = [],
+    times = [];
+  for (let i = 0; i < 420; i++) {
     step(w);
     const r = w.rockets[0];
+    if (r?.launch === w.tick) times.push(w.tick);
     if (r?.launch === w.tick)
       ports.push({ x: r.origin.x - e.x, y: r.origin.y - e.y });
   }
+  assert.deepEqual(times, [48, 168, 288, 408]);
   assert.deepEqual(ports, [0, 1, 2, 3].map(tubePort));
 });
 
@@ -211,7 +219,11 @@ test("III • multiple two-hit Drainers slow once, block recharge and release on
 
 test("Sweeper • a pulse keeps moving and only ticks after six frames of overlap", () => {
   const w = drill();
-  projectile(w, "pulse", w.player.x, RAIL - 88, 14, 94, 12, 2);
+  w.boss.fireAt = 1;
+  bossStep(w, w.boss);
+  const pulse = w.shots[0];
+  pulse.y = RAIL - 88;
+  pulse.x = w.player.x;
   const hits = [];
   for (w.tick = 1; w.tick <= 24; w.tick++) {
     const before = w.player.shield;
@@ -220,14 +232,14 @@ test("Sweeper • a pulse keeps moving and only ticks after six frames of overla
       hits.push([w.tick, before - w.player.shield]);
   }
   assert.deepEqual(hits, [
-    [1, 2],
-    [7, 2],
-    [13, 2],
+    [1, 6],
+    [7, 6],
+    [13, 6],
   ]);
   assert.equal(w.shots.length, 0);
 });
 
-test("Sweeper • crossing indication and audio follow trailing energy, including edge breaks", () => {
+test("Sweeper • actual beam clears long enough to cross without boost both ways", () => {
   for (const phase of [0, 1, 2])
     for (const dir of [-1, 1]) {
       const w = drill(),
@@ -236,82 +248,123 @@ test("Sweeper • crossing indication and audio follow trailing energy, includin
       b.action = "return";
       b.phase = phase;
       bossStep(w, b);
+      assert.equal(b.scanSpeed, 5 + phase);
       b.gap = dir > 0 ? 310 : WIDTH - 310;
-      w.player.x = b.gap + 120 * dir;
-      let opened = 0,
-        frames = 0,
-        live = false;
-      for (let i = 0; i < 185; i++) {
-        step(w, { ...idle, move: opened && frames <= 40 ? -dir : 0 });
-        const green = breakOpen(w, b);
-        if (w.beam.some((s) => liveStrip(s.age))) live = true;
-        if (green) {
-          assert(live);
-          frames++;
-        }
-        if (w.events.some((e) => e.kind === "break")) {
-          assert(green);
-          assert.equal(frames, 1);
-          opened++;
-        }
+      w.player.x = b.gap + 90 * dir;
+      let gap = 0,
+        live = false,
+        resumed = false;
+      for (let i = 0; i < 160; i++) {
+        step(w, { move: gap && gap <= 30 ? -dir : 0 });
+        if (w.beam.some((s) => liveStrip(s.age))) {
+          if (gap) resumed = true;
+          live = true;
+        } else if (live && !resumed) gap++;
         assert(!b.contact);
       }
-      assert.equal(opened, 1);
-      assert(frames >= 48);
-      assert.equal(w.player.x, b.gap - 120 * dir);
+      assert(resumed && gap >= 36);
+      assert.equal(w.player.x, b.gap - 90 * dir);
     }
 });
 
-test("Sweeper • rotating openings admit walking from center and an early boosted escape from a trapped edge", () => {
-  for (const phase of [1, 2])
-    for (const dir of [-1, 1])
-      for (const route of ["walk", "escape", "stationary"]) {
-        const w = drill(),
+test("Sweeper • independent rings and a multi-strip beam damage only at the contact cadence", () => {
+  const w = drill(),
+    p = w.player;
+  for (w.tick = 1; w.tick <= 18; w.tick++) {
+    w.beam = [0, 1, 2, 3].map((i) => ({ x: p.x + i, age: 29 + i }));
+    hazards(w);
+  }
+  assert.equal(p.shield, 6);
+  w.tick++;
+  w.beam = [];
+  hazards(w);
+  assert(!w.boss.contact);
+  w.tick++;
+  w.beam = [{ x: p.x, age: 29 }];
+  hazards(w);
+  assert.deepEqual([p.shield, p.hp], [0, 197]);
+  const z = drill();
+  rings(z, CENTER, 2);
+  const a = z.arcs[0];
+  z.arcs = [a];
+  z.player.x = CENTER - Math.sign(a.gap) * 290;
+  let hits = 0,
+    last = -3;
+  for (z.tick = a.start; z.tick < a.end; z.tick++) {
+    const shield = z.player.shield;
+    const touch = ringContact(a, z.tick, z.player.x);
+    hazards(z);
+    if (shield !== z.player.shield) {
+      assert(touch);
+      if (hits) assert.equal(z.tick - last, 3);
+      assert.equal(shield - z.player.shield, 8);
+      last = z.tick;
+      hits++;
+    }
+  }
+  assert(hits >= 3);
+});
+
+test("Sweeper • seeded openings stay traversable with empty boost, traps and a live link", () => {
+  const positions = new Set(),
+    spins = new Set();
+  for (const seed of [5, 302, 1001])
+    for (const phase of [1, 2])
+      for (const slowed of [false, true]) {
+        const w = start({ ...config("Classic", seed), practice: 3 }),
           p = w.player;
-        w.boss.dir = dir;
-        const boost = route === "escape";
-        p.x = boost ? (dir > 0 ? 40 : WIDTH - 40) : CENTER;
-        if (boost)
-          w.traps = [
-            { x: dir > 0 ? 142 : WIDTH - 142, r: 142, start: 0, end: 660 },
-          ];
+        p.x = CENTER;
+        p.fuel = 0;
+        if (slowed) {
+          w.traps = [-1, 1]
+            .slice(0, phase)
+            .map((dir) => ({
+              x: CENTER + dir * 302,
+              r: 142,
+              start: 0,
+              end: 660,
+            }));
+          spawn(w, { family: "drainer", x: CENTER, y: 168, tier: 0 });
+        }
         rings(w, CENTER, phase);
         const seq = [...w.arcs];
         assert.equal(seq.length, phase + 1);
-        assert(
-          Math.abs(
-            arcCenter(seq[0], seq[0].start) - arcCenter(seq[0], seq[0].land),
-          ) > 200,
-        );
+        for (let i = 0; i < seq.length; i++) {
+          const a = seq[i],
+            x = arcCenter(a, a.land);
+          if (i)
+            assert(
+              Math.abs(x - arcCenter(seq[i - 1], seq[i - 1].land)) <= 300.01,
+            );
+          assert(w.traps.every((t) => Math.abs(t.x - x) > t.r));
+          positions.add(Math.round(x - CENTER));
+          spins.add(Math.sign(a.drift));
+        }
         for (w.tick = 1; w.tick <= seq.at(-1).end; w.tick++) {
           status(w);
-          if (boost && w.tick === 1) assert.equal(p.speed, 0.35);
-          const a = seq.find((a) => w.tick <= a.land + 14) ?? seq.at(-1),
+          const a = seq.find((a) => w.tick <= a.land + 15) ?? seq.at(-1),
             delta = arcCenter(a, a.land) - p.x;
           playerStep(w, {
-            ...idle,
             move:
-              route === "stationary" || Math.abs(delta) <= 3
-                ? 0
-                : Math.sign(delta),
-            boost: boost && Math.abs(delta) > 12,
+              w.tick > a.start + 12 && Math.abs(delta) > 3
+                ? Math.sign(delta)
+                : 0,
           });
           hazards(w);
         }
-        assert(
-          seq.every((a) => a.hit === (route === "stationary")),
-          route,
-        );
+        assert.equal(p.shield, 60);
       }
+  assert(spins.size === 2 && positions.size > 6);
+  assert(Math.max(...positions) > 200 && Math.min(...positions) < -200);
 });
 
 test("Sweeper • thresholds, escorts, spacing and return from a barrage", () => {
   const w = drill(),
     b = w.boss;
-  for (const [phase, hp, tiers] of [
-    [0, 100, [0]],
-    [1, 70, [1]],
-    [2, 30, [1, 0]],
+  for (const [phase, hp] of [
+    [0, 100],
+    [1, 70],
+    [2, 30],
   ]) {
     b.hp = hp;
     enrage(w, b);
@@ -319,11 +372,16 @@ test("Sweeper • thresholds, escorts, spacing and return from a barrage", () =>
     assert.equal(b.phase, phase);
     w.nextEnemy = w.time;
     bossStep(w, b);
-    assert.deepEqual(
-      w.plans[0].units.map((e) => e.tier),
-      tiers,
+    const units = w.plans[0].units;
+    assert(units.length >= 1 && units.length <= (phase === 2 ? 2 : 1));
+    assert(
+      units.every(
+        (u) => u.family === "drainer" && u.drainerEscort && u.tier === 0,
+      ),
     );
-    assert(w.plans[0].units.every((e) => e.family === "gunner"));
+    const escort = spawn(w, units[0]);
+    assert.equal(escort.hp, 3);
+    w.enemies = [];
     w.plans = [];
     if (phase) trap(w, 40, phase);
     trap(w, CENTER + 302, phase);

@@ -1,5 +1,5 @@
-import { RAIL, HEIGHT, clamp, emit, WIDTH } from "./model.ts";
-import type { World, Arc, Boss, Enemy, Module, Rocket } from "./model.ts";
+import { RAIL, HEIGHT, clamp, emit, WIDTH, random } from "./model.ts";
+import type { World, Arc, Enemy, Module, Rocket } from "./model.ts";
 import { hurt } from "./player.ts";
 
 export function powered(w: World, name: Module) {
@@ -103,20 +103,42 @@ export const emitterY = 99,
   ringWidth = 16;
 export function ringAngle(a: Arc, t: number) {
   const q = clamp((t - a.start) / (a.land - a.start), 0, 1.24);
-  return a.gap + a.drift * (1 - q);
+  return a.gap + a.drift * (1 - q) * (1 + a.curve * q);
 }
 export const arcCenter = (a: Arc, t: number) =>
   a.x + Math.tan(ringAngle(a, t)) * (RAIL + 40 - a.y);
 export const radiusAt = (a: Arc, t: number) => (t - a.start) * a.speed;
 export function rings(w: World, x: number, phase: number) {
-  const dir = w.boss!.dir;
   const speed = (phase === 2 ? 6.6 : 6) * w.rules.speed;
   const far = Math.hypot(Math.max(x, WIDTH - x), HEIGHT - emitterY);
+  const spacing = Math.round((phase === 2 ? 96 : 105) * w.rules.interval);
+  // Positions share a connected stretch of rail with the midpoint. Include
+  // warming traps so a planned crossing cannot be cut off mid-barrage.
+  let left = -440,
+    right = 440;
+  for (const t of w.traps) {
+    const dx = t.x - x;
+    if (dx < 0) left = Math.max(left, dx + t.r + 12);
+    else right = Math.min(right, dx - t.r - 12);
+  }
+  let previous = 0;
   for (let i = 0; i <= phase; i++) {
-    const sign = i % 2 ? -dir : dir;
-    const start =
-      w.tick + 42 + i * Math.round((phase === 2 ? 91 : 105) * w.rules.interval);
-    const offset = sign * (phase === 2 ? 132 : 112);
+    const options: number[] = [];
+    for (let dx = -440; dx <= 440; dx += 20) {
+      const travel = Math.abs(dx - previous);
+      if (
+        dx >= left &&
+        dx <= right &&
+        travel >= (i === 0 ? 60 : 120) &&
+        travel <= (i === 0 ? 340 : 300)
+      )
+        options.push(dx);
+    }
+    // Even two inner traps leave [-140,140] available on both fields.
+    const direction = random(w, "combat", 2) ? 1 : -1;
+    const offset = options[random(w, "combat", options.length)] ?? 0;
+    previous = offset;
+    const start = w.tick + 42 + i * spacing;
     const land =
       start + Math.round(Math.hypot(offset, RAIL + 40 - emitterY) / speed);
     w.arcs.push({
@@ -127,9 +149,9 @@ export function rings(w: World, x: number, phase: number) {
       speed,
       end: start + Math.ceil((far + ringWidth) / speed) + 1,
       gap: Math.atan2(offset, RAIL + 40 - emitterY),
-      drift: -sign * 0.56,
+      drift: direction * (0.3 + random(w, "combat", 29) / 100),
+      curve: (random(w, "combat", 81) - 40) / 100,
       half: phase === 2 ? 0.235 : 0.26,
-      hit: false,
     });
   }
   emit(w, "charge", x, emitterY);
@@ -170,20 +192,11 @@ export const fieldRight = (x: number) => x + 285;
 export const muzzleY = 155,
   beamStep = 15,
   beamWidth = 36,
-  breakRadius = 108;
+  breakRadius = 144;
 // At age 1 the first strip occupies [muzzleY, muzzleY + beamStep].
 export const beamArrival = Math.floor((RAIL - muzzleY) / beamStep);
 export const beamEnd = Math.ceil((HEIGHT - muzzleY) / beamStep);
 export const liveStrip = (age: number) => age > beamArrival && age <= beamEnd;
-export function breakOpen(w: World, b: Boss) {
-  const distance = (b.x - b.gap) * b.dir;
-  return (
-    b.action === "sweep" &&
-    distance >= -breakRadius + b.scanSpeed * (beamEnd - 1) &&
-    distance <= breakRadius + b.scanSpeed * beamArrival &&
-    !w.beam.some((s) => liveStrip(s.age))
-  );
-}
 export function hazards(w: World) {
   const p = w.player;
   for (const r of w.rockets) {
@@ -212,18 +225,17 @@ export function hazards(w: World) {
   for (const a of w.arcs) {
     if (w.tick === a.start) emit(w, "ring", a.x, a.y);
     if (
-      !a.hit &&
+      w.tick >= (a.nextContact ?? 0) &&
       w.tick >= a.start &&
       w.tick < a.end &&
       ringContact(a, w.tick, p.x)
     ) {
-      hurt(w, 32);
-      a.hit = true;
+      hurt(w, 8);
+      a.nextContact = w.tick + 3;
     }
   }
   w.arcs = w.arcs.filter((a) => a.end > w.tick);
   let touch = false;
-  const wasLive = w.beam.some((s) => liveStrip(s.age));
   for (const s of w.beam) {
     s.age++;
     if (liveStrip(s.age) && Math.abs(p.x - s.x) < p.w / 2 + beamWidth / 2)
@@ -231,8 +243,11 @@ export function hazards(w: World) {
   }
   w.beam = w.beam.filter((s) => s.age <= beamEnd);
   if (w.boss) {
-    if (wasLive && breakOpen(w, w.boss)) emit(w, "break", w.boss.gap);
-    if (touch && !w.boss.contact) hurt(w, 50);
+    // All overlapping strips belong to one beam.
+    if (touch && w.tick >= (w.boss.nextBeamHit ?? 0)) {
+      hurt(w, 9);
+      w.boss.nextBeamHit = w.tick + 3;
+    }
     w.boss.contact = touch;
   }
 }

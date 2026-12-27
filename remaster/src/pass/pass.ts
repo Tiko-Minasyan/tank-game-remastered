@@ -91,7 +91,7 @@ export class Pass {
         c.restore();
       } else if (w.phase === "alarm" || w.boss || w.departure) {
         if (w.level === 2) coils(c, this.assets, w, alpha, scroll);
-        else pursuer(c, this.assets, w, alpha, this.fx.lastBoss, scroll);
+        else pursuer(c, this.assets, w, alpha, scroll);
       }
     }
     for (const e of w.enemies) {
@@ -146,9 +146,14 @@ export class Pass {
           50;
       line(c, x, y, x - 3 * r, y + 4 * r, "#f5fdff8c", r * 1.75 + 0.35);
     }
-    if (w.player.hurt > 0 && !w.departure) {
+    // The local shield ripple lasts one tick longer than the red hull
+    // flash. Match edge durations so spillover never ends in a blue flash.
+    const edgeTicks = w.player.hurt || w.player.shieldPulse - 1;
+    if (edgeTicks > 0 && !w.departure) {
+      const hull = w.player.hurt > 0;
+      const color = hull ? "#ff3110" : "#1eaeff";
       c.save();
-      c.globalAlpha = clamp((w.player.hurt - Math.max(0, failure)) / 10, 0, 1);
+      c.globalAlpha = clamp((edgeTicks - Math.max(0, failure)) / 10, 0, 1);
       const v = c.createRadialGradient(
         CENTER,
         HEIGHT / 2,
@@ -157,8 +162,8 @@ export class Pass {
         HEIGHT / 2,
         (WIDTH * 5) / 9,
       );
-      v.addColorStop(0, "#ff552000");
-      v.addColorStop(1, "#ff271578");
+      v.addColorStop(0, color + "00");
+      v.addColorStop(1, color + (hull ? "78" : "49"));
       c.fillStyle = v;
       c.fillRect(0, 0, WIDTH, HEIGHT);
       for (const edge of [0, HEIGHT]) {
@@ -168,8 +173,8 @@ export class Pass {
           0,
           edge === 0 ? 86 : HEIGHT - 86,
         );
-        flash.addColorStop(0, "#ff311057");
-        flash.addColorStop(1, "#ff311000");
+        flash.addColorStop(0, color + (hull ? "57" : "42"));
+        flash.addColorStop(1, color + "00");
         c.fillStyle = flash;
         c.fillRect(0, 0, WIDTH, HEIGHT);
       }
@@ -179,7 +184,7 @@ export class Pass {
     // One marker per wing so a Pincer never signals the empty center.
     if (failure < 0)
       for (const plan of w.plans) {
-        if (plan.units.length < 3) continue;
+        if (w.time >= plan.due || plan.units.length < 3) continue;
         // Pincers are built in symmetric pairs, inner to outer.
         const groups =
           plan.name === "Pincer"

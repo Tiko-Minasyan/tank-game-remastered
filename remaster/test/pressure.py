@@ -86,12 +86,12 @@ with sync_playwright() as pw:
     page.keyboard.down("ArrowRight")
     advance(page, 37)
     page.keyboard.up("ArrowRight")
-    advance(page, 64)
+    advance(page, 138)
     page.keyboard.down("Space")
-    advance(page, 65)
+    advance(page, 139)
     page.keyboard.up("Space")
-    advance(page, 80, "plated")
-    advance(page, 92, "stripped")
+    advance(page, 154, "plated")
+    advance(page, 166, "stripped")
     assert int(page.locator("#score").text_content().split()[0]) == 3
     page.close()
 
@@ -101,7 +101,7 @@ with sync_playwright() as pw:
         advance(page, tick, name)
         page.close()
     # Idle seed 5. No combat ticks or new hits during destruction.
-    for mode, breach, death in [("Classic", 201, 461), ("Normal", 223, 559)]:
+    for mode, breach, death in [("Classic", 275, 535), ("Normal", 297, 633)]:
         page = open_game(browser, None, mode=mode)
         advance(page, breach + 4, "breach-" + mode)
         assert page.locator("#hull b").text_content() == "150"

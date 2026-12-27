@@ -52,7 +52,7 @@ export function hurt(
       breachX ?? p.x,
       breachX === undefined ? RAIL + 20 : RAIL + 63,
     );
-    if (breachX === undefined) p.shieldPulse = 10;
+    p.shieldPulse = 10;
   }
   const overflow = amount - taken;
   if (overflow <= 0) return;

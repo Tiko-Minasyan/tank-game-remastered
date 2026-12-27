@@ -16,20 +16,17 @@ import type { C } from "./art.ts";
 import { CENTER, RAIL, HEIGHT, clamp, stages, WIDTH } from "./model.ts";
 import type { World, Boss, Fortress, Enemy, Rocket, Arc } from "./model.ts";
 import {
-  arcCenter,
   draining,
+  breakRadius,
   beamWidth,
   beamStep,
   liveStrip,
-  beamArrival,
-  breakOpen,
   emitterY,
   ringAngle,
   radiusAt,
   ringWidth,
   muzzleY,
   flight,
-  breakRadius,
 } from "./hazards.ts";
 
 function tag(c: C, s: string, x: number, y: number, color = "#ffd372", n = 15) {
@@ -83,6 +80,19 @@ function bolt(
     last = k;
   }
 }
+// Called in the rotated chassis coordinates, with one removable steel
+// bar per extra hit. Flank mounts leave the EM rotor unobstructed.
+function drainerPlates(c: C, layers: number) {
+  for (let i = 0; i < layers; i++) {
+    c.save();
+    c.rotate([0, Math.PI, Math.PI / 2, -Math.PI / 2][i]);
+    plate(c, -22, 19, 44, 14, "#272536", 3);
+    plate(c, -20, 20, 40, 10, "#938e88", 2);
+    line(c, -15, 21, 15, 21, "#e5d7b7", 2);
+    for (const side of [-1, 1]) disk(c, side * 16, 25, 2, "#191621");
+    c.restore();
+  }
+}
 export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
   const t = w.tick;
   if (draining(w, e)) bolt(c, x, y + 40, w.player.x, RAIL + 36, t, "#d14bf5");
@@ -95,7 +105,8 @@ export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
       ? w.rockets.find((r) => r.source === e.id && !r.origin)
       : undefined;
   vehicle(c, e.family, e.age, x, y, e.recoil, r?.port ?? -1, draining(w, e));
-  plating(c, e.hp - 1);
+  if (e.family === "drainer") drainerPlates(c, e.hp - 1);
+  else plating(c, e.hp - 1);
   if (e.flash) disk(c, 0, 0, 30, "#ffeacd99");
   c.restore();
   if (e.ward || e.guarded) disk(c, x, y + 32, 44, "#6bdeff24", "#7ffaff", 3);
@@ -278,36 +289,6 @@ export function callout(w: World) {
   );
 }
 function renderBoss(c: C, w: World, b: Boss) {
-  if (!w.departure && b.stage === 3 && b.action === "sweep") {
-    const delta = (b.x - b.gap) * b.dir;
-    // The opening arrives at the rail later than it leaves the cannon.
-    if (delta <= breakRadius + b.scanSpeed * beamArrival) {
-      const crossing = breakOpen(w, b);
-      const zone = crossing ? "#6bffd4" : "#ffd175";
-      for (const d of [-1, 1]) {
-        const x = b.gap + d * breakRadius;
-        line(c, x, RAIL - 16, x, HEIGHT, zone, 4);
-        line(c, x, RAIL - 16, x - d * 19, RAIL - 16, zone, 4);
-      }
-      line(
-        c,
-        b.gap - breakRadius,
-        RAIL - 4,
-        b.gap + breakRadius,
-        RAIL - 4,
-        zone,
-        3,
-      );
-      tag(
-        c,
-        crossing ? (b.dir === 1 ? "← CROSS" : "CROSS →") : "BREAK",
-        b.gap,
-        RAIL - 34,
-        zone,
-        17,
-      );
-    }
-  }
   if (b.fort) {
     drawFort(c, w, b, b.fort);
     return;
@@ -320,13 +301,15 @@ function renderBoss(c: C, w: World, b: Boss) {
     b.action === "align" ||
     b.action === "barrage" ||
     b.action === "sweep";
-  const heat = w.departure
-    ? 0
-    : charging
-      ? 0.88 + 0.12 * Math.sin(w.tick * 0.32)
-      : b.burst
-        ? 1
-        : clamp(1 - (b.fireAt - b.age) / 22, 0, 1);
+  const heat =
+    w.departure ||
+    (b.action === "sweep" && Math.abs(b.x - b.gap) <= breakRadius)
+      ? 0
+      : charging
+        ? 0.88 + 0.12 * Math.sin(w.tick * 0.32)
+        : b.burst
+          ? 1
+          : clamp(1 - (b.fireAt - b.age) / 22, 0, 1);
   sweeperHull(c, b.x, b.y, w.tick, heat, b.phase);
   if (b.flash) glow(c, 0, 96, 80, "#fff0b988");
   c.restore();
@@ -385,15 +368,6 @@ function missile(c: C, w: World, r: Rocket) {
   }
 }
 function energyRing(c: C, w: World, a: Arc) {
-  // Only announce the next crossing. Show its target from the first
-  // charge frame so an edge escape can start before the ring is emitted.
-  if (a === w.arcs.find((other) => w.tick < other.land + 10)) {
-    const tx = arcCenter(a, a.land),
-      ty = RAIL - 10;
-    for (const d of [-1, 1])
-      line(c, tx + d * 19, ty - 10, tx, ty, "#6bffca", 4);
-    line(c, tx - 38, ty + 5, tx + 38, ty + 5, "#67ffdbaa", 3);
-  }
   if (w.tick < a.start) {
     const charge = clamp(1 - (a.start - w.tick) / 38, 0, 1);
     if (charge > 0) glow(c, a.x, a.y, 34 + charge * 76, "#fa355770");
@@ -486,7 +460,7 @@ export function stageHazards(c: C, w: World) {
     shadow(c, CENTER, 106, 148);
     c.translate(CENTER, -5);
     sweeperHull(c, CENTER, -5, w.tick, u * 0.5, 0);
-    incomingCells(c);
+    incomingCells(c, 3);
     c.restore();
   }
   marks(c, w);

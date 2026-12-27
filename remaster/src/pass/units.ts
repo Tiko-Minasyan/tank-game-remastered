@@ -1,5 +1,5 @@
 import type { C } from "../art.ts";
-import { line, rect, polygon, disk, glow, plate } from "../art.ts";
+import { line, rect, polygon, disk, glow, plate, tracks } from "../art.ts";
 import { aim } from "../enemies.ts";
 import { gunnerTurn, skirtAngle } from "./effects.ts";
 import { RAIL, clamp } from "../model.ts";
@@ -167,13 +167,17 @@ export function reviewedUnit(
   c.translate(x, y + 35);
   glow(c, 6, 9, 57, "#04090eed");
   if (rifle) {
-    // Bipod stays fixed while the upper receiver and muzzle track the rail.
+    // The carriage stops at the firing band. Only the gun keeps tracking.
     c.save();
     c.beginPath();
     c.rect(-35, -34, 70, 60);
     c.clip();
     sprite(c, a.units, 5, 0, 4, 70, 78);
     c.restore();
+    for (const side of [-1, 1]) {
+      tracks(c, side * 27 - 7, -30, 14, 57, y);
+      plate(c, side * 20 - 3, -19, 6, 32, "#664347", 2);
+    }
     rect(c, -6, 5, 12, 21, "#17222b");
     plating(c, e.hp - 1);
   } else {

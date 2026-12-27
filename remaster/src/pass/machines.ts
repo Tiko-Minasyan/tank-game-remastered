@@ -1,4 +1,4 @@
-import { attached } from "./transfer.ts";
+import { attached, incomingCells } from "./transfer.ts";
 import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate } from "../art.ts";
 import type { World, Enemy, Shot } from "../model.ts";
@@ -365,7 +365,6 @@ export function pursuer(
   a: Assets,
   w: World,
   alpha: number,
-  lastShot: number,
   scroll: number,
 ) {
   const b = w.boss,
@@ -389,7 +388,9 @@ export function pursuer(
       : 0;
   const kick = d
     ? ease(age / 65) * 18
-    : Math.max(0, 1 - (t - lastShot + alpha) / 11) ** 2 * 17;
+    : b
+      ? b.previousKick + (b.kick - b.previousKick) * alpha
+      : 0;
   const img = a.pursuer;
   c.save();
   c.translate(x, 0);
@@ -463,6 +464,7 @@ export function pursuer(
     c.restore();
   }
   c.restore();
+  if (!b && !d) incomingCells(c, 1);
   if (b?.flash) glow(c, 0, 65, 80, "#ffdda694");
   if (d) {
     c.globalAlpha = ease(age / 60);

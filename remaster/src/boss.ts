@@ -1,5 +1,6 @@
 import {
   CENTER,
+  coilCapacity,
   approach,
   box,
   clamp,
@@ -25,11 +26,15 @@ const gates = [[], [0.3], [0.3], [0.7, 0.3], [0.75, 0.5, 0.25]];
 export function enterBoss(w: World) {
   const stage = w.level;
   if (stage > 4) throw Error("No boss in survival");
-  const max = [0, 60, 100, 100, 150][stage];
+  const max = [0, 60, 85, 100, 150][stage];
   const b: Boss = {
     ...box(CENTER, -5, stage === 4 ? 808 : 150, stage === 4 ? 171 : 200),
     stage,
     hp: max,
+    shield: stage === 2 ? coilCapacity : 0,
+    shieldFlash: 0,
+    kick: 0,
+    previousKick: 0,
     max,
     phase: 0,
     age: 0,
@@ -81,6 +86,9 @@ function patrol(b: Boss, v: number) {
   if (b.x === 90 || b.x === WIDTH - 90) b.dir = b.x === 90 ? 1 : -1;
 }
 function pursuit(w: World, b: Boss) {
+  // Keep recoil in simulation ticks so the hittable muzzle follows the sprite.
+  b.previousKick = b.kick;
+  b.kick = 17 * Math.max(0, Math.sqrt(b.kick / 17) - 1 / 11) ** 2;
   if (b.action === "surge" && b.age >= b.end) {
     b.action = "patrol";
     b.specialAt = b.age + (b.phase ? 240 : 300);
@@ -97,6 +105,7 @@ function pursuit(w: World, b: Boss) {
   );
   if (b.fireAt - b.age === 11) emit(w, "lock", b.x);
   if (b.age >= b.fireAt) {
+    b.kick = 17;
     projectile(w, "slug", b.x, b.y + b.h, 35, 50, 30 * w.rules.speed, 30);
     emit(w, "boom", b.x, b.y + b.h);
     b.fireAt = b.age + Math.round((b.phase ? 45 : 60) * w.rules.interval);
@@ -125,7 +134,7 @@ function burst(w: World, b: Boss) {
       emit(w, "bolt", b.x + (b.shotIndex % 2 ? 35 : -35), 176);
       b.nextShot += 6;
     } else {
-      projectile(w, "pulse", b.x, muzzleY - 94, 14, 94, 12 * w.rules.speed, 2);
+      projectile(w, "pulse", b.x, muzzleY - 94, 14, 94, 12 * w.rules.speed, 6);
       emit(w, "laser", b.x, muzzleY);
       b.nextShot += 10;
     }
@@ -134,6 +143,8 @@ function burst(w: World, b: Boss) {
   }
 }
 function electric(w: World, b: Boss) {
+  b.shield = Math.min(coilCapacity, b.shield + 0.25 / 60);
+  b.shieldFlash = Math.max(0, b.shieldFlash - 1);
   const p = w.player;
   if (b.action === "patrol" && b.age >= b.specialAt) {
     b.action = "pull";
@@ -165,11 +176,12 @@ function beginScan(w: World, b: Boss) {
   b.action = "sweep";
   b.scans++;
   b.dir = b.x < CENTER ? 1 : -1;
-  b.scanSpeed = [3.25, 3.65, 4][b.phase] * w.rules.speed;
+  b.scanSpeed = [5, 6, 7][b.phase] * w.rules.speed;
   // Keep the crossing away from the edges and any energized floor.
   const choices: number[] = [];
   for (let x = 310; x <= WIDTH - 310; x += 40)
-    if (w.traps.every((t) => Math.abs(x - t.x) > t.r + 110)) choices.push(x);
+    if (w.traps.every((t) => Math.abs(x - t.x) > t.r + breakRadius))
+      choices.push(x);
   b.gap = choices[random(w, "combat", choices.length)] ?? CENTER;
   emit(w, "charge", b.x, muzzleY);
 }
@@ -226,6 +238,8 @@ function laser(w: World, b: Boss) {
   } else if (b.action === "sweep") {
     b.x = clamp(b.x + b.dir * b.scanSpeed, 90, WIDTH - 90);
     if (Math.abs(b.x - b.gap) > breakRadius) w.beam.push({ x: b.x, age: 0 });
+    else if (Math.abs(b.px - b.gap) > breakRadius)
+      emit(w, "cutoff", b.x, muzzleY);
     if (b.x <= 90 || b.x >= WIDTH - 90) {
       b.dir *= -1;
       recover(w, b, false);
@@ -266,13 +280,19 @@ function escort(w: World, b: Boss) {
   if (b.action === "align" || b.action === "barrage") return;
   if (w.enemies.length < 3) {
     const x = 80 + random(w, "spawn", WIDTH - 159);
-    const n = b.phase === 2 && w.config.mode !== "Easy" ? 2 : 1;
+    const pair =
+      b.phase === 2 &&
+      w.config.mode !== "Easy" &&
+      w.enemies.length < 2 &&
+      random(w, "spawn", 3) === 0;
+    const n = pair ? 2 : 1;
     queue(
       w,
       "Escort",
       Array.from({ length: n }, (_, i) => ({
-        family: "gunner",
-        tier: b.phase && !i ? 1 : 0,
+        family: "drainer",
+        drainerEscort: true,
+        tier: 0,
         x: clamp(x + i * (x > CENTER ? -160 : 160), 50, WIDTH - 50),
         y: -70,
       })),

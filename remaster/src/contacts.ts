@@ -1,5 +1,5 @@
 import type { Box, Enemy, Part, Shot, World, Boss } from "./model.ts";
-import { WIDTH, HEIGHT, emit, savePosition, approach } from "./model.ts";
+import { WIDTH, HEIGHT, emit, savePosition, approach, clamp } from "./model.ts";
 import { hurt, rewardHit } from "./player.ts";
 import { split } from "./enemies.ts";
 import { falloff } from "./hazards.ts";
@@ -37,13 +37,44 @@ function strip(w: World, e: Enemy, layer: number) {
     });
   } else emit(w, "plate", e.x, e.y + e.h * 0.68);
 }
-function damage(w: World, target: Target, power: number) {
+// Opaque silhouette of the 152 × 194 Pursuer. The barrel and wider tip
+// move vertically as well as laterally during the recoil animation.
+function pursuerParts(b: Boss): Box[] {
+  const moving = (y: number, w: number, h: number, kick = false) => ({
+    x: b.x,
+    px: b.px,
+    y: y - (kick ? b.kick : 0),
+    py: y - (kick ? b.previousKick : 0),
+    w,
+    h,
+  });
+  return [
+    moving(4, 138, 118),
+    moving(31, 146, 60),
+    moving(105, 9, 72, true),
+    moving(177, 13, 16, true),
+  ];
+}
+function damage(
+  w: World,
+  target: Target,
+  power: number,
+  point?: { x: number; y: number },
+) {
   if ("guarded" in target && target.guarded) return;
   if ("ward" in target && target.ward > 0) {
     target.ward--;
     power--;
     if ("family" in target && w.level === 2) strip(w, target, 1);
     else emit(w, "break", target.x, target.y + target.h / 2);
+    if (power <= 0) return;
+  }
+  if ("stage" in target && target.shield > 0) {
+    const absorbed = Math.min(target.shield, power);
+    target.shield -= absorbed;
+    power -= absorbed;
+    target.shieldFlash = 10;
+    emit(w, "absorb", point?.x ?? target.x, point?.y ?? target.y + target.h);
     if (power <= 0) return;
   }
   if ("family" in target) {
@@ -65,19 +96,25 @@ function damage(w: World, target: Target, power: number) {
   emit(
     w,
     target.hp <= 0 ? "destroy" : "hit",
-    target.x,
-    target.y + target.h * 0.6,
+    point?.x ?? target.x,
+    point?.y ?? target.y + target.h * 0.6,
   );
 }
 function strike(w: World, s: Shot, targets: Target[]) {
-  let first: Target | undefined,
+  let surface: Box | undefined,
+    first: Target | undefined,
     at = Infinity;
   for (const target of targets) {
     if (target.hp <= 0) continue;
-    const t = impact(s, target);
-    if (t < at) {
-      first = target;
-      at = t;
+    const parts =
+      "stage" in target && target.stage === 1 ? pursuerParts(target) : [target];
+    for (const part of parts) {
+      const t = impact(s, part);
+      if (t < at) {
+        first = target;
+        at = t;
+        surface = part;
+      }
     }
   }
   if (!first) return false;
@@ -88,7 +125,20 @@ function strike(w: World, s: Shot, targets: Target[]) {
     w.stats.hits++;
     rewardHit(w, !("family" in first));
   }
-  damage(w, first, s.damage);
+  let point;
+  if (surface && "stage" in first && first.stage <= 2) {
+    const cx = surface.px + (surface.x - surface.px) * at,
+      top = surface.py + (surface.y - surface.py) * at;
+    point = {
+      x: clamp(
+        s.px + (s.x - s.px) * at,
+        cx - surface.w / 2,
+        cx + surface.w / 2,
+      ),
+      y: clamp(s.py + (s.y - s.py) * at, top, top + surface.h),
+    };
+  }
+  damage(w, first, s.damage, point);
   if (s.type === "heavy") {
     const cx = first.x,
       cy = first.y + first.h / 2;

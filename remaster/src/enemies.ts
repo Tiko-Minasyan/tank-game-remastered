@@ -69,7 +69,8 @@ export function spawn(w: World, s: Spawn) {
     ...box(clamp(x, size / 2, WIDTH - size / 2), y, size, Math.min(size, 70)),
     id: ++w.uid,
     family: f,
-    hp: tier + (f === "drainer" ? 2 : 1),
+    hp:
+      tier + (f === "drainer" ? (s.drainerEscort && w.level === 3 ? 3 : 2) : 1),
     tier,
     age: 0,
     dir: x > CENTER ? -1 : 1,
@@ -152,7 +153,7 @@ export function formation(w: World, shape: Shape) {
   const l = w.level;
   // Build offsets first, then choose a legal center for the WHOLE footprint.
   // Clamping individual tanks could stack a wing at the edge.
-  function at(family: Family, x: number, depth = 0, armored = l === 2) {
+  function at(family: Family, x: number, depth = 0, armored = false) {
     units.push({
       family,
       x,
@@ -202,12 +203,7 @@ export function formation(w: World, shape: Shape) {
     const rows = l === 1 ? 2 : l === 2 || w.waves % 2 === 0 ? 3 : 2;
     for (let row = rows - 1; row >= 0; row--)
       for (let i = 0; i <= row; i++)
-        at(
-          "runner",
-          (i - row / 2) * 72,
-          row * 76,
-          l === 2 || (l > 2 && rows === 2),
-        );
+        at("runner", (i - row / 2) * 72, row * 76, l > 2 && rows === 2);
   } else if (shape === "Pincer") {
     const gap = 170 + roll(w, 110);
     const perWing = l === 2 ? 2 + roll(w, 2) : 2;
@@ -263,6 +259,19 @@ export function formation(w: World, shape: Shape) {
       : WIDTH - margin;
   const center = low + roll(w, high - low + 1);
   for (const unit of units) unit.x += center;
+  // Queue the whole footprint once. Start each vehicle's movement and
+  // rusher wind-up only when it physically arrives above the field.
+  if (shape === "Wall" || shape === "Mixed") {
+    const reverse = roll(w, 2);
+    const line = [...units].sort((a, b) => (reverse ? b.x - a.x : a.x - b.x));
+    line.forEach((unit, i) => (unit.entryDelay = i * 21));
+  } else if (shape === "Pincer") {
+    const lead = roll(w, 2);
+    units.forEach(
+      (unit, i) =>
+        (unit.entryDelay = (i % 2 === lead ? 0 : 66) + Math.floor(i / 2) * 18),
+    );
+  }
   return units;
 }
 export function queue(w: World, name: string, units: Spawn[], wait = 60) {
@@ -286,9 +295,15 @@ export function queue(w: World, name: string, units: Spawn[], wait = 60) {
   return true;
 }
 export function dueWaves(w: World) {
-  for (const plan of w.plans)
-    if (w.time === plan.due) for (const s of plan.units) spawn(w, s);
-  w.plans = w.plans.filter((p) => p.due > w.time);
+  for (const plan of w.plans) {
+    if (w.time < plan.due) continue;
+    plan.units = plan.units.filter((s) => {
+      if (w.time < plan.due + (s.entryDelay ?? 0)) return true;
+      spawn(w, s);
+      return false;
+    });
+  }
+  w.plans = w.plans.filter((p) => p.units.length);
 }
 export function schedule(w: World) {
   const endless = w.level === 5;
@@ -427,7 +442,7 @@ export function enemyStep(w: World) {
         if (f === "gunner" || f === "sniper") aimedFire(w, e);
         if (f === "launcher") {
           targetRocket(w, e);
-          e.delay = Math.round(216 * w.rules.interval);
+          e.delay = Math.round(120 * w.rules.interval);
         }
       }
     } else if (f === "drone") {

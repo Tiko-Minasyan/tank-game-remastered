@@ -6,6 +6,8 @@ import {
   config,
   numerals,
   presets,
+  modeLabel,
+  coilCapacity,
   reload,
   RULES,
   shieldCap,
@@ -45,7 +47,7 @@ const hint = [
   "",
   "Slip past the cannon beat. Intercept incoming triangles.",
   "Escape toward open track. Shock restores boost fuel.",
-  "Cross on green. Follow the gaps between the bright ring tips.",
+  "Watch the break travel down the beam. Follow the rotating gaps.",
   "Hit the core or disable the engines to buy time.",
   "Endless waves. One life. No boss.",
 ];
@@ -237,7 +239,7 @@ function practice() {
   show(
     "practice",
     "Practice",
-    mode.value + " / unranked",
+    modeLabel(mode.value as Mode) + " / unranked",
     "Start with the upgrades available at that encounter. Practice runs never affect your records.",
     close,
   );
@@ -296,7 +298,7 @@ function pause() {
   show(
     "pause",
     "Paused",
-    w.config.mode +
+    modeLabel(w.config.mode) +
       " / " +
       retry.selectedOptions[0].text +
       " / " +
@@ -348,7 +350,8 @@ function results(w: World) {
   show(
     "result",
     title,
-    (practiceMode ? "Practice / " : w.config.mode + " / ") + stages[w.level],
+    (practiceMode ? "Practice / " : modeLabel(w.config.mode) + " / ") +
+      stages[w.level],
     note,
   );
   const stats = document.createElement("dl");
@@ -610,11 +613,19 @@ function hud(w: World) {
     );
   }
   text("score", w.stats.score.toString().padStart(6, "0") + " PTS");
-  el("targetBar").style.width = pct(
+  // One combined capacity bar. Cyan is the remaining coil charge.
+  const total = b ? b.max + (b.stage === 2 ? coilCapacity : 0) : 1;
+  const bar = el("targetBar");
+  bar.style.background = b?.shield
+    ? "linear-gradient(to right,var(--color) 0 " +
+      pct(b.hp / (b.hp + b.shield)) +
+      ",#64e8ff 0)"
+    : "";
+  bar.style.width = pct(
     w.departure
       ? departureTime(w) / departureTicks
       : b
-        ? b.hp / b.max
+        ? (b.hp + b.shield) / total
         : l === 5
           ? 1
           : w.time / stageDuration[l],
@@ -666,7 +677,12 @@ function hud(w: World) {
               ? "Shield online"
               : "Sector III   /   Foundry"
         : b
-          ? "Twin Coils   " + b.hp + " / " + b.max
+          ? "Twin Coils   " +
+            Math.ceil(b.hp - 1e-8) +
+            " / " +
+            b.max +
+            "   SH " +
+            b.shield.toFixed(1)
           : w.phase === "alarm"
             ? "Twin Coils inbound"
             : "Power Station",
@@ -785,7 +801,7 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
-if (!wide) el("build").textContent = "FOUNDRY / COMPACT";
+if (!wide) el("build").textContent = "FOUNDRY R2 / COMPACT";
 restore();
 soundIcon();
 readBest();

@@ -131,7 +131,7 @@ export function plate(
   line(c, x + 2, y + k, x + 2, Y - k, "#ffffff25", 2);
   line(c, X - 2, y + k, X - 2, Y - k, "#0006", 3);
 }
-function tracks(
+export function tracks(
   c: C,
   x: number,
   y: number,
