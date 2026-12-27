@@ -4,7 +4,7 @@
 
 ## Pre-IV owner review
 
-The owner played [Foundry](remaster/LEVEL_III_REVIEW.md). [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) records the approved next pass: renamed Nightmare, staggered wide/pincer waves, unarmored II formations, actual shield on Electromagnet, much more threatening Sweeper with unpredictable unmarked gaps and double-armored Drainer escorts, and visual/feedback improvements. Keep current ordinary density and player economy pending a fresh playtest.
+The owner played [Foundry](remaster/LEVEL_III_REVIEW.md). [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) records the implemented pass including renamed Nightmare, staggered wide/pincer waves, unarmored II formations, actual shield on Electromagnet, much more threatening Sweeper with unpredictable unmarked gaps and double-armored Drainer escorts, and visual/feedback improvements. Keep current ordinary density and player economy pending a fresh playtest. Read [the implementation choices](remaster/PRE_IV_REVIEW.md#implementation-choices) for stagger timing, the 288 px sweep break, ring spacing, Drainer pair odds and score keys. These are review values.
 
 - Does Nightmare allow a genuinely skillful run into II after staggered waves and the unarmored II formation rule?
 - Do faster continuously damaging Sweeper attacks and Drainer interference require real mastery without unavoidable lethal patterns?
@@ -38,7 +38,7 @@ These are implementation decisions. Keep them distinct from approved design. See
 
 ## Questions to resolve with play
 
-- Is the steep drop at the Electromagnet an enjoyable skill check? Can players see the safe interval on the rail and plan the late Sweeper reversal around traps?
+- Is the steep drop at the Electromagnet an enjoyable skill check? Can players time the moving beam interruption and follow ring openings around traps without projected markers?
 - How often do players dismantle engines or utility bays instead of rushing the core? Are reserve swaps, attack states and weak spots obvious without reading the manual?
 - Do the retry penalties, survival pressure and shield upgrade feel right once people reach them? Can a new player read the field on a phone?
 - Keep expansion beyond bossless Survival deferred.
@@ -56,6 +56,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-24 | Accept the wider field, reduce early pressure, retune snipers, recovery and escorts, improve damage and travel cues | [Owner feedback and trial values](PLAYABILITY_PASS.md). [Pass A](remaster/PLAYABILITY_REVIEW.md) baseline. |
 | 2026-12-24 | Start III, separate presets slightly, constrain waves in I and distinguish wave units visually | Owner request. [Foundry build](remaster/LEVEL_III_REVIEW.md) has trial numbers pending play. |
 
-| 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) |
+| 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) and [implementation record](remaster/PRE_IV_REVIEW.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.

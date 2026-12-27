@@ -2,9 +2,9 @@
 
 ## Current position
 
-**[Foundry / Pass B](remaster/LEVEL_III_REVIEW.md) is ready for owner play.** The [Level III design](LEVEL_III_DESIGN.md) is implemented alongside closer I waves, formation markings and modest difficulty changes. Next, check missed interceptions in North Pass, III ammunition after a column, whether Drainers force useful target choices, then the sightline to the rotating openings. Compare Sweeper with Twin Coils on the same preset. Record specific overlaps and resources before changing timings.
+**[Foundry R2](remaster/PRE_IV_REVIEW.md) is ready for owner play.** The [December 27 handoff](PRE_IV_REFINEMENTS.md) covers the current corrections. Review Nightmare I–II wave interception and magazine pressure, Pursuer impact locations, Twin Coils shield readability and Sweeper difficulty. Record the seed and any sequence that looks impossible.
 
-The [playable alpha](remaster/README.md) includes all four fights and survival. The two old routes that now clear are Easy 2 and Normal 5. Hard 629 and Classic 302 lose to Pursuer. These are regression examples only. **Wait for owner feedback before starting authored IV–V work.** Human tuning, hardware tests and release clearance remain open.
+All four existing route fixtures lost in different encounters. Do not optimize around the pilots. Hold authored IV–V changes for owner review. The prior Juggernaut and Survival are still playable with the shared systems.
 
 ## Dependency order
 

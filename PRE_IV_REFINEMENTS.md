@@ -2,7 +2,9 @@
 
 Owner-approved, 2026-12-27 (Yerevan). Reference build: [Foundry / sweeper-b1](remaster/LEVEL_III_REVIEW.md). Owner playtesting found Nightmare's predecessor Classic too often impossible before reaching Boss II, especially broad simultaneous waves and armored Level II formations, while Boss III itself was trivial. Fix these problems before starting the authored Level IV approach/Juggernaut rework.
 
-This document is the **next implementation task**. It supersedes conflicting values in [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md), [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md), [PLAYABILITY_PASS.md](PLAYABILITY_PASS.md) and older handoffs. Preserve approved shared mechanics, visual quality, 1512 × 672 default, fixed 60 Hz, settings, transitions and resource/retry semantics. Numeric proposals are trial values for human review, not guarantees of balance. Do not redesign Level IV or V in this pass; shared fixes must carry forward when their systems are reused.
+**Implemented in Foundry R2, 2026-12-27.** See [the implementation record](remaster/PRE_IV_REVIEW.md) for exact trial values, decisions left open here, screenshots and limitations. Owner playtest pending.
+
+This document records the approved scope. It supersedes conflicting values in [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md), [LEVEL_III_DESIGN.md](LEVEL_III_DESIGN.md), [PLAYABILITY_PASS.md](PLAYABILITY_PASS.md) and older handoffs. Preserve approved shared mechanics, visual quality, 1512 × 672 default, fixed 60 Hz, settings, transitions and resource/retry semantics. Numeric proposals are trial values for human review, not guarantees of balance. Do not redesign Level IV or V in this pass; shared fixes must carry forward when their systems are reused.
 
 ## 1. Difficulty and formation fairness
 

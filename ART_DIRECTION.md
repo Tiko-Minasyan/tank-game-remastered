@@ -1,5 +1,7 @@
 # Art direction review
 
+**Foundry R2, 2026-12-27.** [Current images and behavior](remaster/PRE_IV_REVIEW.md). The same Pursuer hardware draws during entry and salvage. The coils power a cyan envelope. Drainer armor and sniper treads use the existing Canvas primitives. Physical openings replace rail projections. Screen feedback uses blue for shield and red for hull. The beam cutoff reuses a zap sample. No new external assets or license changes.
+
 **Foundry, 2026-12-24.** [Gameplay captures](remaster/LEVEL_III_REVIEW.md) show the new furnace deck, Sweeper, launcher, Drainer, armed runner, chevrons and energy effects. Original Canvas geometry lives in [art.ts](remaster/src/art.ts), [render.ts](remaster/src/render.ts) and [pass](remaster/src/pass). The team can edit these directly. No new third-party imagery, samples or fonts. [Cue mapping](remaster/src/cues.ts) reuses existing effects. Captures are internal review material with the same clearance status as the build.
 
 **Earlier December 24 build.** [Pressure screenshots and asset notes](remaster/PLAYTEST_II_REVIEW.md) show the shared tracked gunner, fitted armor, runner payloads and short pulses. The pass adds procedural Canvas drawing and reuses existing media.
