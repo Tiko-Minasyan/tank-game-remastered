@@ -1,15 +1,15 @@
 # Owner review and decision log
 
-**Updated 2026-12-24, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
+**Updated 2026-12-27, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Foundry awaits owner playtest
+## Pre-IV owner review
 
-The owner requested [Pass B](LEVEL_III_DESIGN.md). See [measurements and examples](remaster/LEVEL_III_REVIEW.md) for the 500 ms III reload, 70-tick cadence, ring crossings, and new preset factors. [Pass A](remaster/PLAYABILITY_REVIEW.md) remains the earlier reference.
+The owner played [Foundry](remaster/LEVEL_III_REVIEW.md). [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) records the approved next pass: renamed Nightmare, staggered wide/pincer waves, unarmored II formations, actual shield on Electromagnet, much more threatening Sweeper with unpredictable unmarked gaps and double-armored Drainer escorts, and visual/feedback improvements. Keep current ordinary density and player economy pending a fresh playtest.
 
-- Is a full Level I wave reachable without boost when another enemy spawns during its warning? Are gold chevrons legible on a phone?
-- Does Normal leave enough spare shells to change targets when a Drainer, launcher and armored column overlap? Are Hard and Classic noticeably different?
-- Is Sweeper a step up from Twin Coils? Check the last three rings from an edge with low boost. Review trap severity and the gap marker before changing boss HP.
-- Review the IV reload and heavy shell in context later. Hold IV–V redesign pending owner feedback.
+- Does Nightmare allow a genuinely skillful run into II after staggered waves and the unarmored II formation rule?
+- Do faster continuously damaging Sweeper attacks and Drainer interference require real mastery without unavoidable lethal patterns?
+- Does physical shield and hull feedback communicate the difference, including the new coil shield boss?
+- Review IV's loader, heavy shell and modular Juggernaut after this pass is played. Hold authored IV–V changes.
 
 ## Approved / delegated choices
 
@@ -55,5 +55,7 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-23 | Merge the [first level review](remaster/LEVEL_I_REVIEW.md) into `main`. Keep later reviews open. | Owner requested merge after the Level I handoff and seeded trials |
 | 2026-12-24 | Accept the wider field, reduce early pressure, retune snipers, recovery and escorts, improve damage and travel cues | [Owner feedback and trial values](PLAYABILITY_PASS.md). [Pass A](remaster/PLAYABILITY_REVIEW.md) baseline. |
 | 2026-12-24 | Start III, separate presets slightly, constrain waves in I and distinguish wave units visually | Owner request. [Foundry build](remaster/LEVEL_III_REVIEW.md) has trial numbers pending play. |
+
+| 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
