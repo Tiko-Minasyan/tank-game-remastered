@@ -1,3 +1,4 @@
+import { cannonCharge } from "./pass/transfer.ts";
 import { Pass } from "./pass/pass.ts";
 import {
   WIDTH,
@@ -12,7 +13,6 @@ import {
   reload,
   RULES,
   shieldCap,
-  specialCooldown,
   stageDuration,
   stages,
   clamp,
@@ -757,7 +757,7 @@ function hud(w: World) {
   resource(
     "heavy",
     p.heavy ? Math.ceil(p.heavy / 60) + "s" : "Ready",
-    1 - p.heavy / specialCooldown,
+    cannonCharge(p.heavy),
     l < 4 && !(l === 3 && installed),
   );
   for (const b of buttons)
@@ -804,7 +804,7 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
-if (!wide) el("build").textContent = "FOUNDRY R4 / COMPACT";
+if (!wide) el("build").textContent = "FOUNDRY R5 / COMPACT";
 restore();
 soundIcon();
 readBest();

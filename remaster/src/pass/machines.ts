@@ -141,7 +141,7 @@ export function railgun(c: C, a: Assets, w: World, x: number, alpha: number) {
   tile(229, 6, 78, 455, 10 * recoil);
   lamp(c, 0.5, 4 + 10 * recoil, 3.8, "#27f3ff");
   const age = departureTime(w);
-  attached(c, w.level, age);
+  attached(c, w.level, age, w.player.heavy);
   if (w.level > 1 || age >= 120) {
     const k = w.level > 1 ? 1 : ease((age - 120) / 40);
     if (k > 0) {

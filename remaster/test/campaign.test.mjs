@@ -103,7 +103,7 @@ test("laser damage is rate-limited and both passes can be crossed", () => {
   assert.equal(z.player.hp, 200);
   hazards(z);
   hazards(z);
-  assert.equal(z.player.hp, 191);
+  assert.equal(z.player.hp, 186.5);
   for (const dir of [-1, 1]) {
     const w = practice(3),
       b = w.boss;

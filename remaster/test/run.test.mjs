@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rehearsed } from "./pilot.mjs";
 import { replay } from "./replay.mjs";
 
-// Pin the actual outcomes under pre-iv-4. Run clear-routes.mjs separately
+// Pin the actual outcomes under pre-iv-5. Run clear-routes.mjs separately
 // to ask which historical controllers still win. No pilot retuning or retries.
 function outcome({ w }) {
   return [
@@ -23,8 +23,8 @@ test("Normal 5 reaches Sweeper with identical inputs at five render rates", () =
     "lost",
     "fight",
     3,
-    27150,
-    1270,
+    25189,
+    1185,
     1,
     false,
   ]);
@@ -37,7 +37,7 @@ test("Normal 5 reaches Sweeper with identical inputs at five render rates", () =
 });
 test("Easy 2 reaches Sweeper before its first loss", () => {
   const run = replay("Easy", 2, 60, [], true);
-  assert.deepEqual(outcome(run), ["lost", "fight", 3, 24396, 985, 1, false]);
+  assert.deepEqual(outcome(run), ["lost", "fight", 3, 25047, 1014, 1, false]);
   assert.deepEqual(
     [...new Set(run.states.filter((s) => s[2] === "reward").map((s) => s[1]))],
     [1, 2],

@@ -89,6 +89,28 @@ export function trap(w: World, x: number, count: number) {
 }
 // Sweeper alone launches a capsule. The fortress keeps its timed warning.
 export const trapChargeTicks = 36;
+const trapRadius = 142,
+  trapSpacing = 2 * trapRadius + 20;
+function trapTarget(w: World, b: Boss) {
+  // One slot is reserved in flight, so at most one older field is live.
+  // Sample legal centers directly, independent of the player's position.
+  const choices: number[] = [];
+  for (let x = trapRadius; x <= WIDTH - trapRadius; x++) {
+    if (b.lastTrapX !== undefined && Math.abs(x - b.lastTrapX) < trapSpacing)
+      continue;
+    // Opposite banks must leave room for a sweep break and a ring crossing
+    // between them. On the same bank the opposite flank is already open.
+    if (
+      w.traps.every(
+        (t) =>
+          Math.abs(x - t.x) >=
+          (x < CENTER !== t.x < CENTER ? 640 : trapSpacing),
+      )
+    )
+      choices.push(x);
+  }
+  return choices[random(w, "combat", choices.length)];
+}
 export function advanceTrapShot(
   w: World,
   b: Boss,
@@ -96,11 +118,7 @@ export function advanceTrapShot(
 ) {
   if ("release" in shot) {
     if (w.tick < shot.release) return;
-    const x = w.player.x;
-    const target =
-      x < CENTER
-        ? clamp(x, 142, CENTER - 302)
-        : clamp(x, CENTER + 302, WIDTH - 142);
+    const target = trapTarget(w, b);
     const distance = Math.hypot(target - b.x, RAIL + 40 - muzzleY);
     w.trapShot = {
       from: b.x,
@@ -110,7 +128,13 @@ export function advanceTrapShot(
     };
     emit(w, "trapFire", b.x, muzzleY);
   } else if (w.tick >= shot.impact) {
-    w.traps.push({ x: shot.target, r: 142, start: w.tick, end: w.tick + 660 });
+    b.lastTrapX = shot.target;
+    w.traps.push({
+      x: shot.target,
+      r: trapRadius,
+      start: w.tick,
+      end: w.tick + 660,
+    });
     w.trapShot = undefined;
     emit(w, "trapImpact", shot.target, RAIL + 40);
   }
@@ -153,7 +177,17 @@ export function status(w: World) {
 // collision use the same rotating sector and outer/inner radii.
 export const emitterY = 99,
   ringWidth = 16;
+export const ringChargeTicks = 38;
+const windupTurn = 0.14;
 export function ringAngle(a: Arc, t: number) {
+  if (t < a.start)
+    return (
+      a.gap +
+      a.drift +
+      Math.sign(a.drift) *
+        windupTurn *
+        clamp((a.start - t) / ringChargeTicks, 0, 1)
+    );
   const elapsed = Math.max(0, (t - a.start) / (a.land - a.start));
   // Ease out past the rail without snapping the visible tips to a stop.
   const tail = Math.min(0.6, elapsed - 1);
@@ -167,53 +201,68 @@ export function rings(w: World, x: number, phase: number) {
   const speed = (phase === 2 ? 12.5 : 11) * w.rules.speed;
   const far = Math.hypot(Math.max(x, WIDTH - x), HEIGHT - emitterY);
   const spacing = Math.round((phase === 2 ? 80 : 90) * w.rules.interval);
-  // The first crossing can use either flank. Every subsequent crossing
-  // starts from the preceding opening, with a shorter lateral budget.
-  const reach = wide ? 560 : 480;
-  const stride = wide ? 220 : 200;
+  // A center trap may put the prepared start inside a slow field. Budget
+  // the exit at 35% speed, then assume a continuous 85% Drainer link.
   const edge = CENTER - 40;
   let left = -edge,
-    right = edge;
+    right = edge,
+    exitCost = 0;
   for (const t of w.traps) {
     if (t.end <= w.tick) continue;
     const dx = t.x - x;
     if (dx < 0) left = Math.max(left, dx + t.r + 12);
     else right = Math.min(right, dx - t.r - 12);
+    exitCost += Math.max(0, t.r - Math.abs(dx)) * (0.85 / 0.35 - 1);
   }
-  let previous = 0;
+  // Plan only inside the continuous clear lane. The 640 px placement rule
+  // leaves at least 332 px here, even on Compact. Keep fuel for the last leg.
+  let remaining = 980 - exitCost;
+  let previous = 0,
+    previousLand = 0,
+    first = 0;
   for (let i = 0; i <= phase; i++) {
-    // Give each available third of the rail an equal chance, even if
-    // the middle contains more candidates. Two inner traps still leave
-    // [-140,140], enough for a 120 px step from any legal opening.
-    const bands: number[][] = [[], [], []];
-    const limit = i === 0 ? reach : stride;
-    for (let dx = previous - limit; dx <= previous + limit; dx += 20) {
-      if (dx < left || dx > right || Math.abs(dx - previous) < (i ? 120 : 60))
-        continue;
-      bands[dx < -edge / 3 ? 0 : dx > edge / 3 ? 2 : 1].push(dx);
+    const start = w.tick + 42 + i * spacing;
+    // Allow a 16-tick read of the rotating charge. Wait for the previous
+    // ring's trailing edge, then arrive before the earliest possible contact.
+    const moveAt = Math.max(start - ringChargeTicks + 16, previousLand + 9);
+    const ticks =
+      start +
+      Math.floor((RAIL - emitterY - ringWidth / 2) / speed) -
+      moveAt -
+      3;
+    const limit = Math.min(
+      i ? 460 : wide ? 560 : 480,
+      ticks * 10.2 - (i ? 0 : exitCost),
+      remaining - 200 * (phase - i),
+    );
+    const legal: number[] = [];
+    for (let dx = Math.ceil(left / 20) * 20; dx <= right; dx += 20) {
+      const step = Math.abs(dx - previous);
+      if (step <= limit && step >= (i ? 140 : 60)) legal.push(dx);
     }
-    const available = bands.filter((band) => band.length);
-    // Keep four combat draws per ring as in R3 so later attacks retain
-    // their seeded sequence. Each candidate has two possible spins.
-    const turn = (80 + random(w, "combat", 41)) / 100;
-    const choices = available[random(w, "combat", available.length)];
-    const pick = random(w, "combat", choices.length * 2);
-    const offset = choices[Math.floor(pick / 2)];
+    // Prefer a substantial displacement, and avoid bouncing straight back
+    // to the first opening when the lane offers a different third position.
+    let choices = legal;
+    if (i) {
+      const longer = legal.filter((dx) => Math.abs(dx - previous) >= 260);
+      if (longer.length) choices = longer;
+      if (i === 2) {
+        const fresh = choices.filter((dx) => Math.abs(dx - first) >= 100);
+        if (fresh.length) choices = fresh;
+      }
+    }
+    const offset = choices[random(w, "combat", choices.length)];
     const gap = Math.atan2(offset, RAIL + 40 - emitterY);
-    // For long first moves, rotate out toward the chosen flank. Otherwise
-    // allow either spin when both tips are visible from the start.
     const half = phase === 2 ? 0.235 : 0.26;
-    const sign = pick % 2 ? 1 : -1;
+    const turn = (68 + random(w, "combat", 35)) / 100;
+    const sign = random(w, "combat", 2) ? 1 : -1;
     const direction =
-      (!i && Math.abs(offset) > (wide ? 260 : 200)) ||
-      Math.abs(gap + sign * turn) + half >= Math.PI / 2
+      Math.abs(gap + sign * (turn + windupTurn)) + half >= Math.PI / 2
         ? -Math.sign(offset)
         : sign;
-    previous = offset;
-    const start = w.tick + 42 + i * spacing;
     const land =
       start + Math.round(Math.hypot(offset, RAIL + 40 - emitterY) / speed);
-    w.arcs.push({
+    const arc: Arc = {
       x,
       y: emitterY,
       start,
@@ -224,9 +273,28 @@ export function rings(w: World, x: number, phase: number) {
       drift: direction * turn,
       curve: (random(w, "combat", 41) - 40) / 100,
       half,
-    });
+    };
+    // The same angle spans more rail on a flank. If the previous crossing
+    // still fits (even after a small nudge), spin the other way instead.
+    if (i) {
+      const near = x + previous + Math.sign(offset - previous) * 60;
+      if (!ringHits(arc, near)) {
+        arc.drift *= -1;
+        if (!ringHits(arc, x + previous)) arc.drift *= -1;
+      }
+    }
+    w.arcs.push(arc);
+    remaining -= Math.abs(offset - previous);
+    if (!i) first = offset;
+    previous = offset;
+    previousLand = land;
   }
   emit(w, "charge", x, emitterY);
+}
+function ringHits(a: Arc, px: number) {
+  const first = a.start + Math.floor((RAIL - a.y - ringWidth / 2) / a.speed);
+  for (let t = first; t < a.end; t++) if (ringContact(a, t, px)) return true;
+  return false;
 }
 // Clip the 80 × 80 hitbox to the solid side of each gap ray. At a
 // given height, the nearest point to the origin lies on the vertical
@@ -321,7 +389,7 @@ export function hazards(w: World) {
   if (w.boss) {
     // All overlapping strips belong to one beam.
     if (touch && w.tick >= (w.boss.nextBeamHit ?? 0)) {
-      hurt(w, 9);
+      hurt(w, 13.5);
       w.boss.nextBeamHit = w.tick + 3;
     }
     w.boss.contact = touch;

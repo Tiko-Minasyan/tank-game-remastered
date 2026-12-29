@@ -1,7 +1,7 @@
 import type { C } from "../art.ts";
 import { disk, glow, line, plate, rect, polygon } from "../art.ts";
-import { RAIL, WIDTH, HEIGHT, clamp } from "../model.ts";
-import type { World } from "../model.ts";
+import { RAIL, WIDTH, HEIGHT, clamp, specialCooldown } from "../model.ts";
+import type { World, Boss } from "../model.ts";
 import { departureTime, ease } from "../game.ts";
 import { layer, noise } from "./effects.ts";
 
@@ -14,7 +14,23 @@ const mounts = [
   { x: 53, y: 89, dx: 17, dy: -15, scale: 1.68 },
   { x: 44, y: 62, dx: 25, dy: -2, scale: 1.65 },
 ];
-function part(c: C, stage: number, live: boolean) {
+export function sweeperCharge(b: Boss, side: number) {
+  const sweep = side < 0;
+  if (b.action !== "patrol") {
+    const firing = sweep ? ["seek", "return", "sweep"] : ["align", "barrage"];
+    return firing.includes(b.action) ? 1 : 0;
+  }
+  const due = sweep ? b.specialAt : b.arcAt;
+  if (!Number.isFinite(due) || (!sweep && !b.phase)) return 0;
+  return clamp(
+    (b.age - b.chargeStart) / Math.max(1, due - b.chargeStart),
+    0,
+    1,
+  );
+}
+export const cannonCharge = (heavy: number) =>
+  clamp(1 - heavy / specialCooldown, 0, 1);
+function part(c: C, stage: number, live: boolean, charge = 1) {
   const power = live ? "#68f8ff" : "#ff9e32";
   if (stage === 1) {
     plate(c, -10, -23, 20, 46, "#224252", 4);
@@ -39,9 +55,13 @@ function part(c: C, stage: number, live: boolean) {
       disk(c, d * 5, 13, 1.5, "#b8a785");
     }
     rect(c, -6, -12, 12, 20, "#100f19");
-    for (let y = -10; y <= 6; y += 4) {
-      rect(c, -5, y, 10, 2.5, energy);
-      rect(c, -3, y, 4, 1, "#fff6e7");
+    for (let i = 0; i < 5; i++) {
+      const y = 6 - 4 * i;
+      const fill = clamp(charge * 5 - i, 0, 1);
+      rect(c, -5, y, 10, 2.5, "#384250");
+      if (!fill) continue;
+      rect(c, -5, y, 10 * fill, 2.5, energy);
+      if (fill === 1) rect(c, -3, y, 4, 1, "#fff6e7");
     }
     rect(c, -6, 9, 12, 3, "#efaa3b");
     polygon(
@@ -51,7 +71,10 @@ function part(c: C, stage: number, live: boolean) {
       "#3c2313",
       1,
     );
-    glow(c, 0, -3, 16, live ? "#31ecff60" : "#ff346944");
+    if (charge === 1) {
+      rect(c, -6, -14, 12, 2, "#f9ffff");
+      glow(c, 0, -3, 22, live ? "#31ecff9c" : "#ff3469aa");
+    }
   } else {
     plate(c, -7, -21, 14, 42, "#66412c", 4);
     for (let y = -15; y <= 13; y += 10) plate(c, -5, y, 10, 9, "#b4854b", 2);
@@ -123,11 +146,11 @@ export function incomingCells(c: C, stage: 1 | 3) {
     if (stage === 3) laserSocket(c, side, 0);
     c.translate(m.x * side, m.y);
     c.scale(m.scale, m.scale);
-    part(c, stage, false);
+    part(c, stage, false, 0);
     c.restore();
   }
 }
-export function attached(c: C, level: number, age: number) {
+export function attached(c: C, level: number, age: number, heavy: number) {
   for (let stage = 1; stage <= 4; stage++) {
     if (level < stage) break;
     const m = mounts[stage]!;
@@ -136,7 +159,7 @@ export function attached(c: C, level: number, age: number) {
       c.save();
       if (stage === 3) breech(c, dir, age, level > 3);
       c.translate(dir * m.dx, m.dy);
-      part(c, stage, true);
+      part(c, stage, true, stage === 3 ? cannonCharge(heavy) : 1);
       c.restore();
     }
   }
@@ -212,7 +235,12 @@ export function salvage(
     c.translate(x, y);
     c.scale(size, size);
     c.rotate(side * 0.28 * arc);
-    part(c, stage, stage === 2 || (stage !== 3 && u > 0.7));
+    part(
+      c,
+      stage,
+      stage === 2 || (stage !== 3 && u > 0.7),
+      stage === 3 ? (d ? 0 : sweeperCharge(b, side)) : 1,
+    );
     c.restore();
   }
 }

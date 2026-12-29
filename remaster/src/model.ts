@@ -9,7 +9,7 @@ export const WIDTH = wide ? 1512 : 1350,
   maxHull = 200,
   fuelCapacity = 200,
   fuelRecharge = 0.5,
-  RULES = wide ? "pre-iv-4" : "pre-iv-4-compact";
+  RULES = wide ? "pre-iv-5" : "pre-iv-5-compact";
 export const stages = [
   "",
   "Pursuer",
@@ -310,6 +310,10 @@ export type Boss = Box & {
   scans: number;
   arcAt: number;
   trapAt: number;
+  lastTrapX?: number;
+  chargeStart: number;
+  // Positive for consecutive sweeps, negative for consecutive barrages.
+  specialStreak: number;
   fort: Fortress | null;
 };
 export type Phase =

@@ -26,6 +26,7 @@ import {
   liveStrip,
   emitterY,
   ringAngle,
+  ringChargeTicks,
   radiusAt,
   ringWidth,
   muzzleY,
@@ -431,13 +432,37 @@ function missile(c: C, w: World, r: Rocket) {
   }
 }
 function energyRing(c: C, w: World, a: Arc) {
+  const angle = Math.PI / 2 - ringAngle(a, w.tick);
   if (w.tick < a.start) {
-    const charge = clamp(1 - (a.start - w.tick) / 38, 0, 1);
-    if (charge > 0) glow(c, a.x, a.y, 34 + charge * 76, "#fa355770");
+    // Let the player read the next turn on the emitter while the previous
+    // ring recedes. No advance projection of the crossing onto the rail.
+    const charge = clamp(1 - (a.start - w.tick) / ringChargeTicks, 0, 1);
+    if (!charge) return;
+    glow(c, a.x, a.y, 34 + charge * 76, "#fa355770");
+    const radius = 46 + charge * 10;
+    c.save();
+    c.globalAlpha = Math.min(1, charge * 5);
+    c.beginPath();
+    c.arc(a.x, a.y, radius, angle + a.half, angle - a.half + 2 * Math.PI);
+    c.lineWidth = 4;
+    c.strokeStyle = "#ff6189";
+    c.stroke();
+    for (const d of [-1, 1]) {
+      const theta = angle + d * a.half;
+      disk(
+        c,
+        a.x + radius * Math.cos(theta),
+        a.y + radius * Math.sin(theta),
+        5,
+        "#c6fff4",
+        "#0fb687",
+        2,
+      );
+    }
+    c.restore();
     return;
   }
-  const r = radiusAt(a, w.tick),
-    angle = Math.PI / 2 - ringAngle(a, w.tick);
+  const r = radiusAt(a, w.tick);
   c.save();
   c.translate(a.x, a.y);
   c.beginPath();

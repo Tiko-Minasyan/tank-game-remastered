@@ -54,8 +54,15 @@ export function enterBoss(w: World) {
     scans: 0,
     arcAt: 0,
     trapAt: 0,
+    chargeStart: 0,
+    specialStreak: 0,
     fort: null,
   };
+  if (stage === 3) {
+    b.fireAt = Math.round((68 + random(w, "combat", 45)) * w.rules.interval);
+    b.specialAt = 240 + random(w, "combat", 121);
+    b.arcAt = Infinity;
+  }
   if (stage === 4) b.fort = fortress(w, b);
   w.phase = "fight";
   w.boss = b;
@@ -73,10 +80,10 @@ export function enrage(w: World, b: Boss) {
     b.phase++;
     emit(w, "phase", b.x, b.y);
     if (b.stage === 3) {
-      b.trapAt = b.age + 35;
-      b.arcAt = b.age + 130;
-      if (b.action === "patrol")
-        b.specialAt = Math.max(b.specialAt, b.arcAt + 1);
+      b.trapAt = b.age + 12 + random(w, "combat", 96);
+      // Unlock rings without cancelling a near-ready or active special.
+      if (b.phase === 1 && b.action === "patrol" && b.specialAt - b.age > 72)
+        scheduleSpecial(w, b, true);
     }
     if (b.action === "patrol" && b.stage <= 2)
       b.specialAt = Math.min(b.specialAt, b.age + (b.stage === 2 ? 550 : 180));
@@ -118,7 +125,9 @@ function burst(w: World, b: Boss) {
     b.burst = electric ? 8 : 5;
     b.shotIndex = 0;
     b.nextShot = b.age;
-    b.fireAt = b.age + Math.round((90 - 8 * b.phase) * w.rules.interval);
+    const jitter = electric ? 0 : random(w, "combat", 35) - 17;
+    b.fireAt =
+      b.age + Math.round((90 - 8 * b.phase + jitter) * w.rules.interval);
   }
   if (b.burst && b.age >= b.nextShot) {
     if (electric) {
@@ -186,14 +195,27 @@ function beginScan(w: World, b: Boss) {
   b.gap = choices[random(w, "combat", choices.length)] ?? CENTER;
   emit(w, "charge", b.x, muzzleY);
 }
-function recover(w: World, b: Boss, afterRings: boolean) {
+function scheduleSpecial(w: World, b: Boss, unlocked = false) {
+  const ring =
+    b.phase > 0 &&
+    (b.specialStreak >= 2 ||
+      (b.specialStreak > -2 && random(w, "combat", 2) === 1));
+  const base = unlocked ? 145 : ring ? 190 - 22 * b.phase : 260 - 35 * b.phase;
+  const delay = Math.round(
+    (base + random(w, "combat", 97) - 48) * w.rules.interval,
+  );
+  b.chargeStart = b.age;
+  b.specialAt = ring ? Infinity : b.age + delay;
+  b.arcAt = ring ? b.age + delay : Infinity;
+}
+function recover(w: World, b: Boss) {
   b.action = "patrol";
-  b.fireAt = b.age + Math.round(42 * w.rules.interval);
-  b.specialAt = b.age + Math.round((260 - 35 * b.phase) * w.rules.interval);
-  b.arcAt = afterRings
-    ? Infinity
-    : b.age + Math.round((190 - 22 * b.phase) * w.rules.interval);
-  b.trapAt = b.age + 28;
+  b.fireAt =
+    b.age + Math.round((22 + random(w, "combat", 53)) * w.rules.interval);
+  scheduleSpecial(w, b);
+  // An overdue trap may precede the first volley or come later in patrol.
+  if (b.phase && b.trapAt <= b.age)
+    b.trapAt = b.age + 1 + random(w, "combat", 106);
 }
 function laser(w: World, b: Boss) {
   const pulses = w.shots.some((s) => s.type === "pulse");
@@ -202,6 +224,9 @@ function laser(w: World, b: Boss) {
     const toSweep = b.age >= b.specialAt;
     if ((toRing || toSweep) && !w.trapShot) {
       b.action = toRing ? "align" : "seek";
+      b.specialStreak = toRing
+        ? Math.min(0, b.specialStreak) - 1
+        : Math.max(0, b.specialStreak) + 1;
       b.burst = 0;
       if (!toRing) b.dir = b.x < CENTER ? -1 : 1;
       emit(w, "charge", b.x, muzzleY);
@@ -209,14 +234,14 @@ function laser(w: World, b: Boss) {
     }
     patrol(b, (5 + 0.45 * b.phase) * w.rules.speed);
     // Resolve the sole reservation before handing geometry to a special.
-    // The boss keeps moving, so lock from its actual muzzle on release.
+    // The boss keeps moving. Choose the lane at release from its live muzzle.
     if (w.trapShot) advanceTrapShot(w, b, w.trapShot);
     else if (b.phase && b.age >= b.trapAt) {
       if (w.traps.length < b.phase) {
         w.trapShot = { release: w.tick + trapChargeTicks };
         emit(w, "trapCharge", b.x, muzzleY);
       }
-      b.trapAt = b.age + 95;
+      b.trapAt = b.age + 72 + random(w, "combat", 87);
     }
     if (toRing || toSweep) return;
     if (b.fireAt - b.age === 14) emit(w, "lock", b.x);
@@ -228,7 +253,7 @@ function laser(w: World, b: Boss) {
       rings(w, b.x, b.phase);
     }
   } else if (b.action === "barrage") {
-    if (!w.arcs.length) recover(w, b, true);
+    if (!w.arcs.length) recover(w, b);
   } else if (b.action === "seek") {
     const edge = b.dir > 0 ? WIDTH - 90 : 90;
     b.x = approach(b.x, edge, 11);
@@ -245,7 +270,7 @@ function laser(w: World, b: Boss) {
       emit(w, "cutoff", b.x, muzzleY);
     if (b.x <= 90 || b.x >= WIDTH - 90) {
       b.dir *= -1;
-      recover(w, b, false);
+      recover(w, b);
     }
   }
 }
