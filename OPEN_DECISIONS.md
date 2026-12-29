@@ -9,7 +9,8 @@ The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should 
 - Does the much narrower real sweep break work with the faster rotating rings and more frequent three-hit Drainers? Increase escort armor only if these changes still leave it trivial.
 - Does the unmarked trap charge and visible projectile make the source, actual impact and field readable?
 - Check the 60 hull + 20 shield Twin Coils, 35% eligible ordinary II armor chance and small uniform healing increase in a real run.
-- The heavy shell reward stays mechanically unchanged; its salvage/installation visual explanation deserves a future review. IV–V authored work remains on hold.
+- Trial a 200-unit boost cap and slower 0.5/tick recovery with unchanged boosted movement and consumption. Check Drainer pressure and Electromagnet's shock-to-fuel escape.
+- The heavy shell reward stays mechanically unchanged; in R3 visibly extract and repurpose Sweeper's laser power assembly into the player's cannon. IV–V authored work remains on hold.
 
 ## Approved / delegated choices
 
@@ -58,6 +59,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 
 | 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) and [implementation record](remaster/PRE_IV_REVIEW.md) |
 
-| 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials | [New owner feedback](PRE_IV_TUNING_R3.md) |
+| 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials; larger/slower-recharging boost; revised physical salvage | [New owner feedback](PRE_IV_TUNING_R3.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
