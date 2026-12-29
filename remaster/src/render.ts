@@ -1,3 +1,4 @@
+import { drainerMount } from "./enemies.ts";
 import { incomingCells } from "./pass/transfer.ts";
 import { ease, lateArrivalTicks } from "./game.ts";
 import { plating } from "./pass/units.ts";
@@ -17,6 +18,8 @@ import { CENTER, RAIL, HEIGHT, clamp, stages, WIDTH } from "./model.ts";
 import type { World, Boss, Fortress, Enemy, Rocket, Arc } from "./model.ts";
 import {
   draining,
+  capsuleAt,
+  trapChargeTicks,
   breakRadius,
   beamWidth,
   beamStep,
@@ -80,18 +83,44 @@ function bolt(
     last = k;
   }
 }
-// Called in the rotated chassis coordinates, with one removable steel
-// bar per extra hit. Flank mounts leave the EM rotor unobstructed.
-function drainerPlates(c: C, layers: number) {
+// The treads pivot to follow the rail. The armor rides the rotor.
+function drainerPlates(
+  c: C,
+  x: number,
+  y: number,
+  playerX: number,
+  layers: number,
+) {
+  if (!layers) return;
+  const { angle, radius } = drainerMount(x, y, playerX, layers);
+  c.save();
+  c.rotate(angle);
+  for (const d of [-1, 1]) {
+    line(c, d * 12, 12, d * 17, radius - 2, "#1b1824", 7);
+    line(c, d * 12, 12, d * 17, radius - 2, "#ae8379", 3);
+  }
   for (let i = 0; i < layers; i++) {
+    const v = radius - 7 * i;
     c.save();
-    c.rotate([0, Math.PI, Math.PI / 2, -Math.PI / 2][i]);
-    plate(c, -22, 19, 44, 14, "#272536", 3);
-    plate(c, -20, 20, 40, 10, "#938e88", 2);
-    line(c, -15, 21, 15, 21, "#e5d7b7", 2);
-    for (const side of [-1, 1]) disk(c, side * 16, 25, 2, "#191621");
+    c.translate(0, v);
+    polygon(
+      c,
+      [
+        -23, -9, -13, -6, 0, -4, 13, -6, 23, -9, 21, -2, 11, 2, 0, 4, -11, 2,
+        -21, -2,
+      ],
+      "#877e71",
+      "#171420",
+      2,
+    );
+    for (const d of [-1, 1]) {
+      line(c, 0, -2, d * 20, -6, "#f8e5b9", 2);
+      disk(c, d * 15, -2, 1.6, "#26222a");
+    }
+    rect(c, -4, 0, 8, 2, "#ff9c40");
     c.restore();
   }
+  c.restore();
 }
 export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
   const t = w.tick;
@@ -104,8 +133,10 @@ export function drawEnemy(c: C, w: World, e: Enemy, x: number, y: number) {
     e.family === "launcher"
       ? w.rockets.find((r) => r.source === e.id && !r.origin)
       : undefined;
+  c.save();
   vehicle(c, e.family, e.age, x, y, e.recoil, r?.port ?? -1, draining(w, e));
-  if (e.family === "drainer") drainerPlates(c, e.hp - 1);
+  c.restore();
+  if (e.family === "drainer") drainerPlates(c, x, y, w.player.x, e.hp - 1);
   else plating(c, e.hp - 1);
   if (e.flash) disk(c, 0, 0, 30, "#ffeacd99");
   c.restore();
@@ -314,6 +345,38 @@ function renderBoss(c: C, w: World, b: Boss) {
   if (b.flash) glow(c, 0, 96, 80, "#fff0b988");
   c.restore();
 }
+// Until discharge the only tell is the charging collar on the moving gun.
+// In flight draw the capsule and its wake, never the remaining path.
+function drawCapsule(c: C, w: World) {
+  const s = w.trapShot;
+  if (!s || !w.boss) return;
+  if ("release" in s) {
+    const k = 1 - (s.release - w.tick) / trapChargeTicks;
+    c.save();
+    c.translate(w.boss.x, muzzleY);
+    for (const d of [-1, 1]) {
+      bolt(c, d * 39, -30, d * 5, 0, w.tick, "#a35aff");
+      plate(c, d * 16 - 5, -12, 10, 24, "#453657", 3);
+      rect(c, d * 16 - 3, -9, 6, 18 * k, "#ecc7ff");
+    }
+    glow(c, 0, 0, 39 + k * 48, "#ad31fff2");
+    disk(c, 0, 0, 5 + k * 10, "#faf3ff", "#bd6aff", 3);
+    c.beginPath();
+    c.arc(0, 0, 30 - 10 * k, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * k);
+    c.strokeStyle = "#e4aaff";
+    c.lineWidth = 3;
+    c.stroke();
+    c.restore();
+  } else {
+    const p = capsuleAt(s, w.tick),
+      tail = capsuleAt(s, w.tick - 2);
+    line(c, tail.x, tail.y, p.x, p.y, "#9f53ff85", 16);
+    line(c, tail.x, tail.y, p.x, p.y, "#e7bcff", 4);
+    glow(c, p.x, p.y, 39, "#992bffd9");
+    disk(c, p.x, p.y, 12, "#822ae1", "#ffccff", 2);
+    disk(c, p.x, p.y, 7, "#fffaff");
+  }
+}
 function missile(c: C, w: World, r: Rocket) {
   const y = RAIL + 36,
     left = r.due - w.tick,
@@ -468,6 +531,26 @@ export function stageHazards(c: C, w: World) {
 export function stageOverlay(c: C, w: World, sinceEnrage: number) {
   if (w.boss && sinceEnrage < 85) tag(c, "ENRAGED", CENTER, 243, "#ff9161", 24);
   const p = w.player;
+  drawCapsule(c, w);
+  if (w.level === 3)
+    for (const a of w.traps) {
+      const k = (w.tick - a.start) / 14;
+      if (k < 0 || k >= 1) continue;
+      c.save();
+      c.globalAlpha = 1 - k;
+      glow(c, a.x, RAIL + 40, 72 + 45 * k, "#cc86fff5");
+      for (const d of [-1, 1])
+        bolt(
+          c,
+          a.x,
+          RAIL + 40,
+          a.x + d * a.r * Math.sqrt(k),
+          RAIL + 15,
+          w.tick,
+          "#a03bff",
+        );
+      c.restore();
+    }
   for (const a of w.arcs) energyRing(c, w, a);
   if (w.beam.length) {
     // Join only adjacent emissions, leaving actual interruptions open.

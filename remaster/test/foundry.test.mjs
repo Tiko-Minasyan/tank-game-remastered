@@ -19,6 +19,7 @@ import {
   spawn,
   maxTier,
   jumpLimit,
+  drainerMount,
 } from "../src/enemies.ts";
 import { playerStep, projectile } from "../src/player.ts";
 import { contacts } from "../src/contacts.ts";
@@ -29,7 +30,11 @@ import {
   ringContact,
   rings,
   status,
-  trap,
+  capsuleAt,
+  muzzleY,
+  breakRadius,
+  beamWidth,
+  ringAngle,
   tubePort,
   flight,
 } from "../src/hazards.ts";
@@ -198,7 +203,13 @@ test("III • multiple two-hit Drainers slow once, block recharge and release on
   shoot(w, a);
   step(w);
   assert.equal(a.hp, 1);
-  assert(w.events.some((e) => e.kind === "plate"));
+  const plate = w.events.find((e) => e.kind === "plate");
+  assert(plate.y > a.y + 54);
+  for (const dx of [-200, 200]) {
+    const mount = drainerMount(a.x, 168, a.x + dx, 2);
+    assert.equal(Math.sign(-mount.angle), Math.sign(dx));
+    assert.equal(mount.radius, 29);
+  }
   shoot(w, a);
   step(w);
   assert.equal(a.hp, 0);
@@ -214,7 +225,7 @@ test("III • multiple two-hit Drainers slow once, block recharge and release on
   shoot(w, b);
   step(w);
   step(w);
-  assert.deepEqual([p.drain, p.speed, p.fuel], [0, 1, 70.7]);
+  assert.deepEqual([p.drain, p.speed, p.fuel], [0, 1, 70.5]);
 });
 
 test("Sweeper • a pulse keeps moving and only ticks after six frames of overlap", () => {
@@ -239,7 +250,7 @@ test("Sweeper • a pulse keeps moving and only ticks after six frames of overla
   assert.equal(w.shots.length, 0);
 });
 
-test("Sweeper • actual beam clears long enough to cross without boost both ways", () => {
+test("Sweeper • the full body can cross the real traveling interruption both ways", () => {
   for (const phase of [0, 1, 2])
     for (const dir of [-1, 1]) {
       const w = drill(),
@@ -250,19 +261,21 @@ test("Sweeper • actual beam clears long enough to cross without boost both way
       bossStep(w, b);
       assert.equal(b.scanSpeed, 5 + phase);
       b.gap = dir > 0 ? 310 : WIDTH - 310;
+      assert.equal(breakRadius * 2 - beamWidth, 116);
       w.player.x = b.gap + 90 * dir;
       let gap = 0,
         live = false,
         resumed = false;
       for (let i = 0; i < 160; i++) {
-        step(w, { move: gap && gap <= 30 ? -dir : 0 });
+        step(w, { move: gap && gap <= 15 ? -dir : 0, boost: true });
         if (w.beam.some((s) => liveStrip(s.age))) {
           if (gap) resumed = true;
           live = true;
         } else if (live && !resumed) gap++;
         assert(!b.contact);
       }
-      assert(resumed && gap >= 36);
+      assert(resumed);
+      assert.equal(gap, [26, 21, 17][phase]);
       assert.equal(w.player.x, b.gap - 90 * dir);
     }
 });
@@ -305,7 +318,7 @@ test("Sweeper • independent rings and a multi-strip beam damage only at the co
   assert(hits >= 3);
 });
 
-test("Sweeper • seeded openings stay traversable with empty boost, traps and a live link", () => {
+test("Sweeper • prepared crossings with rapid spin, live traps and a Drainer link", () => {
   const positions = new Set(),
     spins = new Set();
   for (const seed of [5, 302, 1001])
@@ -314,16 +327,14 @@ test("Sweeper • seeded openings stay traversable with empty boost, traps and a
         const w = start({ ...config("Classic", seed), practice: 3 }),
           p = w.player;
         p.x = CENTER;
-        p.fuel = 0;
+        p.fuel = 200;
         if (slowed) {
-          w.traps = [-1, 1]
-            .slice(0, phase)
-            .map((dir) => ({
-              x: CENTER + dir * 302,
-              r: 142,
-              start: 0,
-              end: 660,
-            }));
+          w.traps = [-1, 1].slice(0, phase).map((dir) => ({
+            x: CENTER + dir * 302,
+            r: 142,
+            start: 0,
+            end: 660,
+          }));
           spawn(w, { family: "drainer", x: CENTER, y: 168, tier: 0 });
         }
         rings(w, CENTER, phase);
@@ -332,6 +343,11 @@ test("Sweeper • seeded openings stay traversable with empty boost, traps and a
         for (let i = 0; i < seq.length; i++) {
           const a = seq[i],
             x = arcCenter(a, a.land);
+          assert.equal(a.speed, phase === 1 ? 11 : 12.5);
+          assert(Math.abs(a.drift) >= 0.8 && Math.abs(a.drift) <= 1.201);
+          assert.equal(ringAngle(a, a.land), a.gap);
+          if (i)
+            assert.equal(a.start - seq[i - 1].start, phase === 1 ? 90 : 80);
           if (i)
             assert(
               Math.abs(x - arcCenter(seq[i - 1], seq[i - 1].land)) <= 300.01,
@@ -345,6 +361,7 @@ test("Sweeper • seeded openings stay traversable with empty boost, traps and a
           const a = seq.find((a) => w.tick <= a.land + 15) ?? seq.at(-1),
             delta = arcCenter(a, a.land) - p.x;
           playerStep(w, {
+            boost: Math.abs(delta) > 12,
             move:
               w.tick > a.start + 12 && Math.abs(delta) > 3
                 ? Math.sign(delta)
@@ -353,11 +370,71 @@ test("Sweeper • seeded openings stay traversable with empty boost, traps and a
           hazards(w);
         }
         assert.equal(p.shield, 60);
+        assert(p.fuel > 0);
       }
   assert(spins.size === 2 && positions.size > 6);
   assert(Math.max(...positions) > 200 && Math.min(...positions) < -200);
 });
 
+test("Sweeper • the muzzle reserves a slot, locks only on release and lands before alignment", () => {
+  const w = drill(),
+    b = w.boss,
+    p = w.player;
+  b.hp = 70;
+  enrage(w, b);
+  b.fireAt = Infinity;
+  b.trapAt = 1;
+  p.x = 190;
+  step(w);
+  assert.deepEqual(w.trapShot, { release: 37 });
+  assert(w.events.some((e) => e.kind === "trapCharge" && e.x === b.x));
+  b.trapAt = 2;
+  for (let i = 0; i < 35; i++) {
+    step(w);
+    assert.deepEqual(w.trapShot, { release: 37 });
+    assert.equal(w.traps.length, 0);
+  }
+  p.x = WIDTH - 200;
+  step(w);
+  const s = w.trapShot;
+  assert.equal(s.target, p.x);
+  assert.deepEqual(capsuleAt(s, w.tick), { x: b.x, y: muzzleY });
+  assert.equal(
+    s.impact - s.launch,
+    Math.ceil(Math.hypot(p.x - b.x, RAIL + 40 - muzzleY) / 36),
+  );
+  b.arcAt = b.age + 1;
+  p.x = CENTER;
+  while (w.tick < s.impact) {
+    assert.equal(w.traps.length, 0);
+    assert.equal(s.target, WIDTH - 200);
+    assert.equal(b.action, "patrol");
+    step(w);
+  }
+  assert.equal(w.trapShot, undefined);
+  assert.deepEqual(w.traps, [
+    { x: s.target, r: 142, start: w.tick, end: w.tick + 660 },
+  ]);
+  assert.deepEqual([p.hp, p.shield, p.speed], [200, 60, 1]);
+  p.x = s.target;
+  step(w);
+  assert.equal(b.action, "align");
+  assert.equal(p.speed, 0.35);
+  p.x += 142;
+  status(w);
+  assert.equal(p.speed, 1);
+});
+test("Sweeper • a gap above the horizon never wraps to the opposite rail", () => {
+  const w = drill();
+  rings(w, CENTER, 2);
+  const a = w.arcs[0];
+  for (const sign of [-1, 1]) {
+    a.gap = sign * 1.95;
+    assert(
+      ringContact(a, a.start + Math.round((RAIL + 40 - a.y) / a.speed), CENTER),
+    );
+  }
+});
 test("Sweeper • thresholds, escorts, spacing and return from a barrage", () => {
   const w = drill(),
     b = w.boss;
@@ -383,9 +460,7 @@ test("Sweeper • thresholds, escorts, spacing and return from a barrage", () =>
     assert.equal(escort.hp, 3);
     w.enemies = [];
     w.plans = [];
-    if (phase) trap(w, 40, phase);
-    trap(w, CENTER + 302, phase);
-    assert.equal(w.traps.length, phase);
+    assert.equal(w.nextEnemy - w.time, [270, 235, 200][phase]);
   }
   w.traps = [];
   w.nextEnemy = Infinity;
@@ -419,11 +494,13 @@ test("Sweeper • clear repairs only once and a skipped handoff charges only the
   p.hp = 70;
   p.shield = 8;
   rings(w, CENTER, 2);
-  trap(w, 1100, 1);
+  w.trapShot = { release: w.tick + 18 };
+  w.traps.push({ x: 1100, r: 142, start: w.tick, end: w.tick + 660 });
   w.boss.hp = 1;
   shoot(w, w.boss);
   step(w);
   assert.equal(w.phase, "reward");
+  assert.equal(w.trapShot, undefined);
   assert.equal(w.arcs.length + w.traps.length + w.beam.length, 0);
   assert(p.hp > 130 && p.hp < 131);
   const { hp, shield } = p;

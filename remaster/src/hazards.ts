@@ -1,5 +1,13 @@
-import { RAIL, HEIGHT, clamp, emit, WIDTH, random } from "./model.ts";
-import type { World, Arc, Enemy, Module, Rocket } from "./model.ts";
+import { CENTER, RAIL, HEIGHT, clamp, emit, WIDTH, random } from "./model.ts";
+import type {
+  World,
+  Arc,
+  Enemy,
+  Module,
+  Rocket,
+  Boss,
+  TrapFlight,
+} from "./model.ts";
 import { hurt } from "./player.ts";
 
 export function powered(w: World, name: Module) {
@@ -63,12 +71,47 @@ export function trap(w: World, x: number, count: number) {
   if (w.traps.length >= count) return;
   const start = w.tick + Math.round(84 * w.rules.lead);
   w.traps.push({
-    x: w.level === 3 ? clamp(x, 142, WIDTH - 142) : clamp(x, 100, WIDTH - 100),
-    r: w.level === 3 ? 142 : 95,
+    x: clamp(x, 100, WIDTH - 100),
+    r: 95,
     start,
     end: start + 660,
   });
   emit(w, "charge", x);
+}
+// Sweeper alone launches a capsule. The fortress keeps its timed warning.
+export const trapChargeTicks = 36;
+export function advanceTrapShot(
+  w: World,
+  b: Boss,
+  shot: NonNullable<World["trapShot"]>,
+) {
+  if ("release" in shot) {
+    if (w.tick < shot.release) return;
+    const x = w.player.x;
+    const target =
+      x < CENTER
+        ? clamp(x, 142, CENTER - 302)
+        : clamp(x, CENTER + 302, WIDTH - 142);
+    const distance = Math.hypot(target - b.x, RAIL + 40 - muzzleY);
+    w.trapShot = {
+      from: b.x,
+      target,
+      launch: w.tick,
+      impact: w.tick + Math.ceil(distance / 36),
+    };
+    emit(w, "trapFire", b.x, muzzleY);
+  } else if (w.tick >= shot.impact) {
+    w.traps.push({ x: shot.target, r: 142, start: w.tick, end: w.tick + 660 });
+    w.trapShot = undefined;
+    emit(w, "trapImpact", shot.target, RAIL + 40);
+  }
+}
+export function capsuleAt(shot: TrapFlight, tick: number) {
+  const k = clamp((tick - shot.launch) / (shot.impact - shot.launch), 0, 1);
+  return {
+    x: shot.from + (shot.target - shot.from) * k,
+    y: muzzleY + (RAIL + 40 - muzzleY) * k,
+  };
 }
 export function draining(w: World, e: Enemy) {
   return (
@@ -102,18 +145,21 @@ export function status(w: World) {
 export const emitterY = 99,
   ringWidth = 16;
 export function ringAngle(a: Arc, t: number) {
-  const q = clamp((t - a.start) / (a.land - a.start), 0, 1.24);
+  const elapsed = Math.max(0, (t - a.start) / (a.land - a.start));
+  // Ease out past the rail without snapping the visible tips to a stop.
+  const tail = Math.min(0.6, elapsed - 1);
+  const q = elapsed <= 1 ? elapsed : 1 + tail * (1 - tail / 1.2);
   return a.gap + a.drift * (1 - q) * (1 + a.curve * q);
 }
 export const arcCenter = (a: Arc, t: number) =>
   a.x + Math.tan(ringAngle(a, t)) * (RAIL + 40 - a.y);
 export const radiusAt = (a: Arc, t: number) => (t - a.start) * a.speed;
 export function rings(w: World, x: number, phase: number) {
-  const speed = (phase === 2 ? 6.6 : 6) * w.rules.speed;
+  const speed = (phase === 2 ? 12.5 : 11) * w.rules.speed;
   const far = Math.hypot(Math.max(x, WIDTH - x), HEIGHT - emitterY);
-  const spacing = Math.round((phase === 2 ? 96 : 105) * w.rules.interval);
-  // Positions share a connected stretch of rail with the midpoint. Include
-  // warming traps so a planned crossing cannot be cut off mid-barrage.
+  const spacing = Math.round((phase === 2 ? 80 : 90) * w.rules.interval);
+  // Positions share a connected stretch of rail with the midpoint. Any
+  // capsule must already have landed before choosing this sequence.
   let left = -440,
     right = 440;
   for (const t of w.traps) {
@@ -149,8 +195,8 @@ export function rings(w: World, x: number, phase: number) {
       speed,
       end: start + Math.ceil((far + ringWidth) / speed) + 1,
       gap: Math.atan2(offset, RAIL + 40 - emitterY),
-      drift: direction * (0.3 + random(w, "combat", 29) / 100),
-      curve: (random(w, "combat", 81) - 40) / 100,
+      drift: direction * (0.8 + random(w, "combat", 41) / 100),
+      curve: (random(w, "combat", 41) - 40) / 100,
       half: phase === 2 ? 0.235 : 0.26,
     });
   }
@@ -168,7 +214,11 @@ export function ringContact(a: Arc, t: number, px: number) {
   const angle = ringAngle(a, t);
   for (const side of [-1, 1]) {
     // Reflect the left half so both exterior regions have x >= slope*y.
-    const slope = Math.tan(angle + side * a.half) * side;
+    // A fast spin can carry a ray above the horizon. Never wrap it back
+    // onto the rail via tan. This side then covers none or all of the box.
+    const edge = side * angle + a.half;
+    if (edge >= Math.PI / 2) continue;
+    const slope = edge <= -Math.PI / 2 ? -Infinity : Math.tan(edge);
     const left = (px - a.x) * side - 40,
       right = left + 80;
     let low = top,
@@ -192,7 +242,7 @@ export const fieldRight = (x: number) => x + 285;
 export const muzzleY = 155,
   beamStep = 15,
   beamWidth = 36,
-  breakRadius = 144;
+  breakRadius = 76;
 // At age 1 the first strip occupies [muzzleY, muzzleY + beamStep].
 export const beamArrival = Math.floor((RAIL - muzzleY) / beamStep);
 export const beamEnd = Math.ceil((HEIGHT - muzzleY) / beamStep);

@@ -9,6 +9,8 @@ import {
   savePosition,
   WIDTH,
   maxHull,
+  fuelCapacity,
+  fuelRecharge,
 } from "./model.ts";
 import type { Input, World, Round, Shot } from "./model.ts";
 
@@ -69,13 +71,13 @@ export function shock(w: World) {
   const p = w.player;
   if (p.grace > 0) return;
   hurt(w, 1, true);
-  p.fuel = Math.min(155, p.fuel + 3);
+  p.fuel = Math.min(fuelCapacity, p.fuel + 3);
   if (w.tick % 10 === 0) emit(w, "shock");
 }
 export function rewardHit(w: World, boss: boolean) {
   const p = w.player;
   w.stats.score += boss ? 1 : 3;
-  if (p.hp > 0) p.hp = Math.min(maxHull, p.hp + 0.2 * w.rules.recovery);
+  if (p.hp > 0) p.hp = Math.min(maxHull, p.hp + 0.22 * w.rules.recovery);
 }
 export function playerStep(w: World, input: Input) {
   const p = w.player;
@@ -90,7 +92,7 @@ export function playerStep(w: World, input: Input) {
     emit(w, "load");
   }
   if (p.shieldPulse > 0) p.shieldPulse--;
-  p.hp = Math.min(maxHull, p.hp + (0.05 / 60) * w.rules.recovery);
+  p.hp = Math.min(maxHull, p.hp + (0.06 / 60) * w.rules.recovery);
   const cap = shieldCap(w.level);
   if (cap > 0) p.shield = Math.min(cap, p.shield + 1.5 / 60);
   if (!input.boost || p.fuel >= 12) p.exhausted = false;
@@ -103,9 +105,11 @@ export function playerStep(w: World, input: Input) {
     p.fuel >= 2
   );
   p.fuel = clamp(
-    p.fuel + (p.boosting ? -2 : p.drain ? 0 : 0.7) - Math.max(0, p.drain - 1),
+    p.fuel +
+      (p.boosting ? -2 : p.drain ? 0 : fuelRecharge) -
+      Math.max(0, p.drain - 1),
     0,
-    155,
+    fuelCapacity,
   );
   p.x = clamp(
     p.x + clamp(input.move, -1, 1) * (p.boosting ? 12 : 6) * p.speed,

@@ -11,7 +11,7 @@ const mounts = [
   null,
   { x: 56, y: 60, dx: 42, dy: 0, scale: 1.32 },
   { x: 35, y: 86, dx: 35, dy: 11, scale: 2.3 },
-  { x: 24, y: 104, dx: 14, dy: -17, scale: 1.65 },
+  { x: 53, y: 89, dx: 17, dy: -15, scale: 1.68 },
   { x: 44, y: 62, dx: 25, dy: -2, scale: 1.65 },
 ];
 function part(c: C, stage: number, live: boolean) {
@@ -29,20 +29,98 @@ function part(c: C, stage: number, live: boolean) {
     disk(c, 0, 0, 3, "#d0ffff");
     glow(c, 0, 0, 19, "#2cdcffaa");
   } else if (stage === 3) {
-    plate(c, -7, -17, 14, 34, "#39313d", 3);
-    rect(c, -4, -19, 8, 8, "#9ea7a8");
-    for (let y = -9; y < 14; y += 5)
-      rect(c, -5, y, 10, 3, live ? "#7bf9ff" : "#ff637f");
+    // Dual copper terminals, insulated stack and a keyed yellow HV tab.
+    // The same frame and contacts stay visible after the pack changes load.
+    const energy = live ? "#81fcff" : "#ff6189";
+    plate(c, -9, -17, 18, 34, "#2e3540", 3, "#0a1016");
+    for (const d of [-1, 1]) {
+      rect(c, d * 5 - 2, -19, 4, 5, "#e9a561");
+      line(c, d * 7, -11, d * 7, 10, "#c0763e", 2);
+      disk(c, d * 5, 13, 1.5, "#b8a785");
+    }
+    rect(c, -6, -12, 12, 20, "#100f19");
+    for (let y = -10; y <= 6; y += 4) {
+      rect(c, -5, y, 10, 2.5, energy);
+      rect(c, -3, y, 4, 1, "#fff6e7");
+    }
+    rect(c, -6, 9, 12, 3, "#efaa3b");
+    polygon(
+      c,
+      [-2, -6, 3, -6, 0, -2, 4, -2, -3, 5, -1, 0, -5, 0],
+      "#ffd35e",
+      "#3c2313",
+      1,
+    );
+    glow(c, 0, -3, 16, live ? "#31ecff60" : "#ff346944");
   } else {
     plate(c, -7, -21, 14, 42, "#66412c", 4);
     for (let y = -15; y <= 13; y += 10) plate(c, -5, y, 10, 9, "#b4854b", 2);
     line(c, 0, -16, 0, 14, power, 2);
   }
 }
+// A short, jacketed bus feeds the laser from each side. Its copper
+// plug retracts before extraction, leaving the clamps and empty socket.
+function laserSocket(c: C, side: number, age: number) {
+  const m = mounts[3]!;
+  const open = ease((age - (side < 0 ? 56 : 66)) / 16);
+  c.save();
+  c.scale(side, 1);
+  c.translate(m.x, m.y);
+  plate(c, -16, -31, 32, 62, "#131523", 4);
+  for (let y = -22; y <= 22; y += 6) rect(c, -11, y, 22, 2, "#3e3740");
+  for (const d of [-1, 1]) {
+    for (const [color, width] of [
+      ["#0b111a", 7],
+      ["#a55338", 4],
+      ["#ffbd71", 1],
+    ] as const) {
+      c.beginPath();
+      c.moveTo(-30, -21 + d * 5);
+      c.bezierCurveTo(-18, -54, d * 8, -53, d * 8, -32 - 9 * open);
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+    }
+    rect(c, d * 8 - 3, -35 - open * 9, 6, 5, "#edaf5a");
+    for (const y of [-22, 19]) {
+      plate(c, d * (15 + 4 * open) - 4, y, 8, 8, "#877d71", 2);
+      disk(c, d * (15 + 4 * open), y + 4, 1.6, "#1c1720");
+    }
+  }
+  c.restore();
+}
+function breech(c: C, side: number, age: number, fitted: boolean) {
+  const m = mounts[3]!;
+  const pulse = fitted
+    ? 0
+    : Math.sin(Math.PI * clamp((age - (side < 0 ? 151 : 161)) / 25, 0, 1));
+  c.save();
+  c.scale(side, 1);
+  // Route the two terminals into a contact collar around the existing gun.
+  for (const [color, width] of [
+    ["#0c1a22", 5],
+    ["#be7842", 3],
+    ["#ffe0a7", 1],
+  ] as const) {
+    line(c, m.dx, m.dy - 17, 12, -38, color, width);
+    line(c, 12, -38, 6, -38, color, width);
+  }
+  plate(c, -1, -42, 11, 9, "#856346", 2);
+  rect(c, 0, -39, 8, 3, "#64eaf7");
+  if (pulse > 0) {
+    c.globalAlpha = pulse;
+    line(c, m.dx, m.dy - 17, 9, -38, "#cbffff", 4);
+    line(c, 9, -38, 0, -38, "#fff", 4);
+    glow(c, 0, -38, 32, "#4feaffd8");
+    glow(c, 0, -58, 13, "#cbffff");
+  }
+  c.restore();
+}
 export function incomingCells(c: C, stage: 1 | 3) {
   const m = mounts[stage]!;
   for (const side of [-1, 1]) {
     c.save();
+    if (stage === 3) laserSocket(c, side, 0);
     c.translate(m.x * side, m.y);
     c.scale(m.scale, m.scale);
     part(c, stage, false);
@@ -56,6 +134,7 @@ export function attached(c: C, level: number, age: number) {
     for (const dir of [-1, 1]) {
       if (level === stage && age < (dir < 0 ? 151 : 161)) continue;
       c.save();
+      if (stage === 3) breech(c, dir, age, level > 3);
       c.translate(dir * m.dx, m.dy);
       part(c, stage, true);
       c.restore();
@@ -100,7 +179,12 @@ export function salvage(
       sy = top + m.y;
     // A burned-out socket is left behind, in particular over the sprite's
     // integral coils. The extracted part takes the same path to its latch.
-    if (d && age >= start) {
+    if (stage === 3) {
+      c.save();
+      c.translate(pivot, top);
+      laserSocket(c, side, age);
+      c.restore();
+    } else if (d && age >= start) {
       c.save();
       c.translate(sx, sy);
       if (stage === 2) {
@@ -128,7 +212,7 @@ export function salvage(
     c.translate(x, y);
     c.scale(size, size);
     c.rotate(side * 0.28 * arc);
-    part(c, stage, stage === 2 || u > 0.7);
+    part(c, stage, stage === 2 || (stage !== 3 && u > 0.7));
     c.restore();
   }
 }

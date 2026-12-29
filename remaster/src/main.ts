@@ -8,6 +8,7 @@ import {
   presets,
   modeLabel,
   coilCapacity,
+  fuelCapacity,
   reload,
   RULES,
   shieldCap,
@@ -722,8 +723,10 @@ function hud(w: World) {
       "call",
       age < 75
         ? "+50 PTS"
-        : l === 3 && age >= 161
-          ? "FASTER FEED  /  +60 SHIELD"
+        : l === 3
+          ? age < 161
+            ? "LASER CAPACITORS"
+            : "FASTER FEED  /  +60 SHIELD"
           : "+" + (shieldCap(l + 1) - shieldCap(l)) + " SHIELD",
     );
   }
@@ -742,8 +745,8 @@ function hud(w: World) {
   );
   resource(
     "fuel",
-    Math.ceil(p.fuel / 1.55) + "%",
-    p.fuel / 155,
+    Math.ceil((100 * p.fuel) / fuelCapacity) + "%",
+    p.fuel / fuelCapacity,
     l < 2 && departureTime(w) < 161,
   );
   resource(
@@ -801,7 +804,7 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
-if (!wide) el("build").textContent = "FOUNDRY R2 / COMPACT";
+if (!wide) el("build").textContent = "FOUNDRY R3 / COMPACT";
 restore();
 soundIcon();
 readBest();

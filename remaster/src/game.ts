@@ -9,6 +9,7 @@ import {
   stageDuration,
   firstSpawn,
   maxHull,
+  fuelCapacity,
   shieldCap,
 } from "./model.ts";
 import { playerStep } from "./player.ts";
@@ -26,6 +27,7 @@ function disarm(w: World) {
   w.boss = null;
   w.shots = [];
   w.traps = [];
+  w.trapShot = undefined;
   w.arcs = [];
   w.rockets = [];
   w.plans = [];
@@ -83,7 +85,7 @@ function next(w: World) {
     recoil: 0,
     hurt: 0,
     shieldPulse: 0,
-    fuel: 155,
+    fuel: fuelCapacity,
     exhausted: false,
     heavy: 0,
     grace: 0,
@@ -119,7 +121,7 @@ export function continueRun(w: World) {
       hurt: 0,
       shield: 0,
       grace: 165,
-      fuel: 155,
+      fuel: fuelCapacity,
       ammo: 10,
       recoil: 0,
       load: 0,
@@ -127,6 +129,7 @@ export function continueRun(w: World) {
     });
     w.shots = [];
     w.rockets = [];
+    if (w.trapShot && "launch" in w.trapShot) w.trapShot = undefined;
   } else {
     if (w.config.retry === "limited") w.retries--;
     const cp = w.checkpoint;

@@ -1,7 +1,7 @@
 import type { Box, Enemy, Part, Shot, World, Boss } from "./model.ts";
 import { WIDTH, HEIGHT, emit, savePosition, approach, clamp } from "./model.ts";
 import { hurt, rewardHit } from "./player.ts";
-import { split } from "./enemies.ts";
+import { split, drainerMount } from "./enemies.ts";
 import { falloff } from "./hazards.ts";
 
 // Relative swept AABB. Coordinates are horizontal centers and top edges.
@@ -35,6 +35,14 @@ function strip(w: World, e: Enemy, layer: number) {
       y: e.y + e.h / 2,
       gunnerLayer: layer,
     });
+  } else if (e.family === "drainer") {
+    const { angle, radius } = drainerMount(e.x, e.y, w.player.x, layer);
+    emit(
+      w,
+      "plate",
+      e.x - Math.sin(angle) * radius,
+      e.y + 35 + Math.cos(angle) * radius,
+    );
   } else emit(w, "plate", e.x, e.y + e.h * 0.68);
 }
 // Opaque silhouette of the 152 × 194 Pursuer. The barrel and wider tip

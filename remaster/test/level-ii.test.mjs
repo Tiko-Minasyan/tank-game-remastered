@@ -41,7 +41,7 @@ test("Power Station practice restarts its approach, separate from boss practice"
   assert.equal(musicTrack(w), "grid");
   step(w, { move: -1, fire: true, boost: true });
   assert.equal(w.player.load, 36);
-  assert.equal(w.player.fuel, 153);
+  assert.equal(w.player.fuel, 198);
   w.player.hp = 0;
   hurt(w, 200);
   w.phase = "lost";
@@ -160,14 +160,14 @@ test("Twin Coils alternates eight barrels' shots, brings in a plated escort and 
   assert(cues(w).some((s) => s[0] === "induct"));
   const p = w.player;
   p.shield = 30;
-  p.fuel = 154;
+  p.fuel = 199;
   p.x = b.x;
   b.end = b.age + 1;
   bossStep(w, b);
   assert(cues(w).some((s) => s[0] === "arc"));
   assert.equal(b.action, "field");
   assert.equal(b.end - b.age, 150);
-  assert.deepEqual([p.shield, p.hp, p.fuel], [30, 199, 155]);
+  assert.deepEqual([p.shield, p.hp, p.fuel], [30, 199, 200]);
   for (let i = 0; i < 35; i++) {
     playerStep(w, { move: 1, boost: true });
     bossStep(w, b);
@@ -210,9 +210,9 @@ test("Shield is a flat 1.5/s at every tier. Hit repair and passive hull repair a
       w.level = level;
       w.player.hp = 80;
       for (let i = 0; i < 60; i++) playerStep(w, idle);
-      near(w.player.hp, 80 + 0.05 * w.rules.recovery);
+      near(w.player.hp, 80 + 0.06 * w.rules.recovery);
       rewardHit(w, true);
-      near(w.player.hp, 80 + 0.25 * w.rules.recovery);
+      near(w.player.hp, 80 + 0.28 * w.rules.recovery);
       near(w.player.shield, level < 3 ? 0 : 1.5);
     }
 });
@@ -225,7 +225,7 @@ test("Each clear repairs 60 once and only the new shield capacity arrives charge
       core = b.fort?.fixed[0] ?? b;
     projectile(w, "shell", b.x, core.y + core.h + 2, 15, 32, -15, 200);
     step(w);
-    const hp = 135 + (0.2 + 0.05 / 60) * w.rules.recovery;
+    const hp = 135 + (0.22 + 0.06 / 60) * w.rules.recovery;
     near(w.player.hp, hp);
     const charge = w.player.shield;
     const skipped = structuredClone(w);
@@ -243,7 +243,7 @@ test("Each clear repairs 60 once and only the new shield capacity arrives charge
     assert.equal(w.level, level + 1);
     assert.deepEqual(
       [w.player.ammo, w.player.fuel, w.player.heavy],
-      [10, 155, 0],
+      [10, 200, 0],
     );
     near(w.player.hp, hp);
     near(w.player.shield, charge + shieldCap(level + 1) - shieldCap(level));
@@ -318,26 +318,26 @@ test("Pursuer exposes the narrow barrel first, then its full hull", () => {
 test("Twin Coils spends shield first, carries overflow and enrages at 30% hull", () => {
   const w = drill(),
     b = w.boss;
-  assert.deepEqual([b.hp, b.max, b.shield], [85, 85, 15]);
+  assert.deepEqual([b.hp, b.max, b.shield], [60, 60, 20]);
   const fire = (power) => {
     projectile(w, "shell", b.x, 196, 15, 32, -15, power);
     step(w);
   };
-  fire(15);
-  assert.equal(b.hp, 85);
+  fire(20);
+  assert.equal(b.hp, 60);
   assert.equal(b.shield, 0);
   assert(w.events.some((e) => e.kind === "absorb"));
   b.specialAt = b.age + 1;
   for (let i = 0; i < 60; i++) step(w);
   near(b.shield, 0.25);
   fire(1);
-  near(b.hp, 84.25 + 1 / 240);
+  near(b.hp, 59.25 + 1 / 240);
   assert.equal(b.shield, 0);
-  fire(58);
+  fire(41);
   assert.equal(b.phase, 0);
   fire(1);
   assert.equal(b.phase, 1);
-  assert(b.hp < 25.5);
+  assert(b.hp < 18);
 });
 
 test("The first draw waits 75 ticks after entry and level retry. A late wave survives the alarm", () => {

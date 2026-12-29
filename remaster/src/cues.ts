@@ -42,6 +42,15 @@ export function cues(w: World) {
   for (const { x, y, kind } of w.events) {
     const pitch = 1 + (((w.tick * 7) % 5) - 2) * 0.04;
     switch (kind) {
+      case "trapCharge":
+        add("induct", 0.55, 1.35, x);
+        break;
+      case "trapFire":
+        add("zap", 0.54, 1.65, x);
+        break;
+      case "trapImpact":
+        add("arc", 0.48, 1.32, x);
+        break;
       case "cutoff":
         add("zap", 0.31, 0.52, x);
         break;

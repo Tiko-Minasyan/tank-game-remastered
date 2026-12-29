@@ -56,7 +56,7 @@ test("fresh campaign alarm, transitions and clear isolate all queues", () => {
 test("all enrage signals fire once per threshold", () => {
   for (const [l, points] of [
     [1, [18]],
-    [2, [25.5]],
+    [2, [18]],
     [3, [70, 30]],
     [4, [112, 75, 37]],
   ]) {
@@ -85,9 +85,11 @@ test("retries roll back or penalize, limited ends, global never silently continu
     if (retry === "global") assert.equal(w.phase, "over");
     else if (retry === "respawn") {
       assert.equal(w.stats.score, 400);
+      assert.equal(w.player.fuel, 200);
       assert(w.player.grace > 0);
     } else {
       assert.equal(w.stats.score, 200);
+      assert.equal(w.player.fuel, 200);
       kill();
       assert.equal(w.phase, retry === "limited" ? "over" : "lost");
     }
@@ -113,7 +115,7 @@ test("laser damage is rate-limited and both passes can be crossed", () => {
     w.player.x = CENTER + 120 * dir;
     w.nextEnemy = 9999;
     for (let i = 0; i < 360; i++) {
-      step(w, { move: i >= 60 && i < 100 ? -dir : 0 });
+      step(w, { move: i >= 62 && i < 82 ? -dir : 0, boost: true });
       assert(!b.contact);
     }
   }
@@ -226,5 +228,5 @@ test("electric field includes the visible edge, restores fuel with shield bypass
   p.x = b.x - 290;
   step(w);
   assert.equal(p.hp, 199);
-  assert(p.fuel > 5);
+  assert.equal(p.fuel, 5);
 });

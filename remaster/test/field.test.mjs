@@ -26,8 +26,8 @@ test(
     assert.deepEqual(
       [WIDTH, HEIGHT, RAIL, RULES],
       wide
-        ? [1512, 672, 592, "pre-iv-1"]
-        : [1350, 600, 520, "pre-iv-1-compact"],
+        ? [1512, 672, 592, "pre-iv-3"]
+        : [1350, 600, 520, "pre-iv-3-compact"],
     );
     const w = fresh(),
       p = w.player;

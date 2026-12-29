@@ -31,10 +31,10 @@ test("I • accuracy outweighs passive repair, with difficulty applied to both",
     const w = createWorld(config(mode));
     w.player.hp = 100;
     for (let i = 0; i < 60; i++) playerStep(w, idle);
-    assert.ok(Math.abs(w.player.hp - 100 - 0.05 * w.rules.recovery) < 1e-8);
+    assert.ok(Math.abs(w.player.hp - 100 - 0.06 * w.rules.recovery) < 1e-8);
     rewardHit(w, true);
     rewardHit(w, false);
-    assert.ok(Math.abs(w.player.hp - 100 - 0.45 * w.rules.recovery) < 1e-8);
+    assert.ok(Math.abs(w.player.hp - 100 - 0.5 * w.rules.recovery) < 1e-8);
   }
 });
 test("I • uniform capped spawns, unchanged roster from the first draw", () => {

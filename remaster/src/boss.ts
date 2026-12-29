@@ -16,7 +16,8 @@ import { projectile, shock } from "./player.ts";
 import {
   fieldLeft,
   fieldRight,
-  trap,
+  trapChargeTicks,
+  advanceTrapShot,
   rings,
   muzzleY,
   breakRadius,
@@ -26,7 +27,7 @@ const gates = [[], [0.3], [0.3], [0.7, 0.3], [0.75, 0.5, 0.25]];
 export function enterBoss(w: World) {
   const stage = w.level;
   if (stage > 4) throw Error("No boss in survival");
-  const max = [0, 60, 85, 100, 150][stage];
+  const max = [0, 60, 60, 100, 150][stage];
   const b: Boss = {
     ...box(CENTER, -5, stage === 4 ? 808 : 150, stage === 4 ? 171 : 200),
     stage,
@@ -199,23 +200,25 @@ function laser(w: World, b: Boss) {
   if (b.action === "patrol") {
     const toRing = b.phase > 0 && b.age >= b.arcAt;
     const toSweep = b.age >= b.specialAt;
-    if (toRing || toSweep) {
+    if ((toRing || toSweep) && !w.trapShot) {
       b.action = toRing ? "align" : "seek";
       b.burst = 0;
       if (!toRing) b.dir = b.x < CENTER ? -1 : 1;
       emit(w, "charge", b.x, muzzleY);
       return;
     }
-    if (b.phase && b.age >= b.trapAt) {
-      // Leave a corridor through the middle for the next opening.
-      const x =
-        w.player.x < CENTER
-          ? Math.min(w.player.x, CENTER - 302)
-          : Math.max(w.player.x, CENTER + 302);
-      trap(w, x, b.phase);
+    patrol(b, (5 + 0.45 * b.phase) * w.rules.speed);
+    // Resolve the sole reservation before handing geometry to a special.
+    // The boss keeps moving, so lock from its actual muzzle on release.
+    if (w.trapShot) advanceTrapShot(w, b, w.trapShot);
+    else if (b.phase && b.age >= b.trapAt) {
+      if (w.traps.length < b.phase) {
+        w.trapShot = { release: w.tick + trapChargeTicks };
+        emit(w, "trapCharge", b.x, muzzleY);
+      }
       b.trapAt = b.age + 95;
     }
-    patrol(b, (5 + 0.45 * b.phase) * w.rules.speed);
+    if (toRing || toSweep) return;
     if (b.fireAt - b.age === 14) emit(w, "lock", b.x);
     burst(w, b);
   } else if (b.action === "align") {
@@ -299,7 +302,7 @@ function escort(w: World, b: Boss) {
       52,
     );
   }
-  w.nextEnemy = w.time + Math.round((400 - b.phase * 30) * w.rules.density);
+  w.nextEnemy = w.time + Math.round((270 - b.phase * 35) * w.rules.density);
 }
 export function bossStep(w: World, b: Boss) {
   savePosition(b);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rehearsed } from "./pilot.mjs";
 import { replay } from "./replay.mjs";
 
-// Pin the actual outcomes under pre-iv-1. Run clear-routes.mjs separately
+// Pin the actual outcomes under pre-iv-3. Run clear-routes.mjs separately
 // to ask which historical controllers still win. No pilot retuning or retries.
 function outcome({ w }) {
   return [
@@ -16,15 +16,15 @@ function outcome({ w }) {
     w.cleared,
   ];
 }
-test("Normal 5 reaches Foundry with identical inputs at five render rates", () => {
+test("Normal 5 reaches Sweeper with identical inputs at five render rates", () => {
   const commands = [];
   const baseline = replay("Normal", 5, 60, commands);
   assert.deepEqual(outcome(baseline), [
     "lost",
-    "approach",
+    "fight",
     3,
-    24705,
-    1073,
+    27150,
+    1274,
     1,
     false,
   ]);
@@ -37,7 +37,7 @@ test("Normal 5 reaches Foundry with identical inputs at five render rates", () =
 });
 test("Easy 2 reaches Sweeper before its first loss", () => {
   const run = replay("Easy", 2, 60, [], true);
-  assert.deepEqual(outcome(run), ["lost", "fight", 3, 25361, 1025, 1, false]);
+  assert.deepEqual(outcome(run), ["lost", "fight", 3, 24396, 985, 1, false]);
   assert.deepEqual(
     [...new Set(run.states.filter((s) => s[2] === "reward").map((s) => s[1]))],
     [1, 2],
@@ -48,8 +48,8 @@ test("Hard 629 loses during the Twin Coils fight with retries available", () => 
     "lost",
     "fight",
     2,
-    21512,
-    831,
+    20050,
+    795,
     1,
     false,
   ]);

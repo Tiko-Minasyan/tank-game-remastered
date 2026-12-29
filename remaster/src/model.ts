@@ -7,7 +7,9 @@ export const WIDTH = wide ? 1512 : 1350,
   CENTER = WIDTH / 2,
   RAIL = HEIGHT - 80,
   maxHull = 200,
-  RULES = wide ? "pre-iv-1" : "pre-iv-1-compact";
+  fuelCapacity = 200,
+  fuelRecharge = 0.5,
+  RULES = wide ? "pre-iv-3" : "pre-iv-3-compact";
 export const stages = [
   "",
   "Pursuer",
@@ -102,6 +104,9 @@ export const clamp = (x: number, lo: number, hi: number) =>
 export const approach = (x: number, target: number, amount: number) =>
   x + clamp(target - x, -amount, amount);
 export type Cue =
+  | "trapCharge"
+  | "trapFire"
+  | "trapImpact"
   | "cutoff"
   | "laser"
   | "ring"
@@ -213,6 +218,12 @@ export type Rocket = {
   power: number;
 };
 export type Trap = { x: number; r: number; start: number; end: number };
+export type TrapFlight = {
+  from: number;
+  target: number;
+  launch: number;
+  impact: number;
+};
 export type Arc = {
   start: number;
   land: number;
@@ -357,6 +368,7 @@ export type World = {
   rockets: Rocket[];
   arcs: Arc[];
   traps: Trap[];
+  trapShot?: { release: number } | TrapFlight;
   beam: Segment[];
   boss: Boss | null;
   events: Effect[];
@@ -369,7 +381,7 @@ export function emit(w: World, kind: Cue, x = w.player.x, y = RAIL + 20) {
   w.events.push({ kind, x, y });
 }
 export const firstSpawn = (level: number) => (level === 5 ? 1 : 75);
-export const coilCapacity = 15;
+export const coilCapacity = 20;
 export const shieldCap = (level: number) =>
   level < 3 ? 0 : maxHull * (level === 3 ? 0.3 : level === 4 ? 0.6 : 1);
 export const reload = (level: number) =>
@@ -390,7 +402,7 @@ export function createWorld(c: Config = config()): World {
     ...box(CENTER - 5, RAIL, 80, 80),
     hp: maxHull,
     shield: c.practice ? shieldCap(level) : 0,
-    fuel: 155,
+    fuel: fuelCapacity,
     ammo: 10,
     recoil: 0,
     load: 0,

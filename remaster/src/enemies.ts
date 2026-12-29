@@ -15,6 +15,18 @@ import type { World, Enemy, Spawn, Family } from "./model.ts";
 import { projectile, hurt } from "./player.ts";
 import { targetRocket, powered } from "./hazards.ts";
 
+// Player-facing collar on the Drainer's independent magnetic rotor.
+// Both the renderer and the hit debris use the same bearing and sockets.
+export function drainerMount(
+  x: number,
+  y: number,
+  playerX: number,
+  layer: number,
+) {
+  const angle = -Math.atan2(playerX - x, RAIL + 40 - (y + 35));
+  const radius = 22 + (layer - 1) * 7;
+  return { angle, radius };
+}
 export const band = (f: Family) =>
   ["gunner", "sniper", "launcher", "drainer"].includes(f);
 export const maxTier = (family: Family, level: number) =>
@@ -57,7 +69,7 @@ export function armor(w: World, f: Family) {
   const cap = maxTier(f, w.level);
   let tier = 0;
   const chance =
-    w.level === 5 ? Math.min(96, 45 + w.time / 270) : w.level === 2 ? 30 : 37;
+    w.level === 5 ? Math.min(96, 45 + w.time / 270) : w.level === 2 ? 35 : 37;
   while (tier < cap && roll(w, 100) < chance) tier++;
   return tier;
 }

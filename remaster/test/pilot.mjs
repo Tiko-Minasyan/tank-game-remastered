@@ -8,6 +8,8 @@ import {
   config,
   clamp,
   stageDuration,
+  fuelCapacity,
+  fuelRecharge,
 } from "../src/model.ts";
 import { band } from "../src/enemies.ts";
 import { arcCenter } from "../src/hazards.ts";
@@ -85,7 +87,7 @@ function crossFire(w, goal) {
           if (boost) cost += 2;
           const prev = px;
           px = clamp(px + Math.sign(speed) * (boost ? 12 : 6), 40, WIDTH - 40);
-          fuel = boost ? fuel - 2 : Math.min(155, fuel + 0.7);
+          fuel = boost ? fuel - 2 : Math.min(fuelCapacity, fuel + fuelRecharge);
           if (pull)
             px += clamp(b.x - px, -2 * w.rules.speed, 2 * w.rules.speed);
           cost += Math.abs(px - goal) * 0.015;
