@@ -2,6 +2,8 @@
 
 Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. Opening the repository root launches this same game and preserves URL parameters. The [2022 game](../original/index.html) is in its own directory. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See [R3 review](PRE_IV_R3_REVIEW.md) for current rules `pre-iv-3` and `pre-iv-3-compact`. [R2](PRE_IV_REVIEW.md) and [Foundry](LEVEL_III_REVIEW.md) are earlier builds. [Pass A](PLAYABILITY_REVIEW.md) covers the earlier I–II trial. [Pressure](PLAYTEST_II_REVIEW.md) and [Power Station](LEVEL_II_REVIEW.md) describe previous builds. [North Pass measurements](LEVEL_I_REVIEW.md) and older records remain separate.
 
+**Next owner-approved pass (not yet in the playable R3 build):** [Pre-IV final polish — R4](../PRE_IV_FINAL_POLISH.md). Four targeted corrections before authored Level IV; all current build measurements below still refer to R3.
+
 ## Play a run
 
 Choose a combat preset, then choose what happens on death. Changing the preset explicitly restores its default retry setting. The last preset, retry choice and sound setting survive reload when local storage is available. **Start campaign** begins at I. **Practice → II / Power Station + boss** and **III / Foundry + boss** include the 90-second approach. The other practice options jump to a boss or Survival at full health with that stage's equipment and full available shield. The entire practice session stays unranked. **Field manual** explains the warnings and module abbreviations.
