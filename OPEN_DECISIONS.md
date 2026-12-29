@@ -1,15 +1,15 @@
 # Owner review and decision log
 
-**Updated 2026-12-27, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
+**Updated 2026-12-29, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Pre-IV owner review
+## Pre-IV R3 owner review
 
-The owner played [Foundry](remaster/LEVEL_III_REVIEW.md). [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md) records the implemented pass including renamed Nightmare, staggered wide/pincer waves, unarmored II formations, actual shield on Electromagnet, much more threatening Sweeper with unpredictable unmarked gaps and double-armored Drainer escorts, and visual/feedback improvements. Keep current ordinary density and player economy pending a fresh playtest. Read [the implementation choices](remaster/PRE_IV_REVIEW.md#implementation-choices) for stagger timing, the 288 px sweep break, ring spacing, Drainer pair odds and score keys. These are review values.
+The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should be easier, Sweeper remains too weak. [PRE_IV_TUNING_R3.md](PRE_IV_TUNING_R3.md) records the next focused pass. Exact numerical tuning trials are not final balance commitments. R2 remains the previous playable baseline.
 
-- Does Nightmare allow a genuinely skillful run into II after staggered waves and the unarmored II formation rule?
-- Do faster continuously damaging Sweeper attacks and Drainer interference require real mastery without unavoidable lethal patterns?
-- Does physical shield and hull feedback communicate the difference, including the new coil shield boss?
-- Review IV's loader, heavy shell and modular Juggernaut after this pass is played. Hold authored IV–V changes.
+- Does the much narrower real sweep break work with the faster rotating rings and more frequent three-hit Drainers? Increase escort armor only if these changes still leave it trivial.
+- Does the unmarked trap charge and visible projectile make the source, actual impact and field readable?
+- Check the 60 hull + 20 shield Twin Coils, 35% eligible ordinary II armor chance and small uniform healing increase in a real run.
+- The heavy shell reward stays mechanically unchanged; its salvage/installation visual explanation deserves a future review. IV–V authored work remains on hold.
 
 ## Approved / delegated choices
 
@@ -57,5 +57,7 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-24 | Start III, separate presets slightly, constrain waves in I and distinguish wave units visually | Owner request. [Foundry build](remaster/LEVEL_III_REVIEW.md) has trial numbers pending play. |
 
 | 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) and [implementation record](remaster/PRE_IV_REVIEW.md) |
+
+| 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials | [New owner feedback](PRE_IV_TUNING_R3.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.
