@@ -42,14 +42,33 @@ Replace the current pre-highlighted trap-area warning with a physically emitted 
 - **Level II armor probability:** current code has separate values by stage, not one global constant (30% on II, 37% later, escalating separate rule in V). Increase the eligible **ordinary Level II roll to 35%** as the small first trial. Preserve level-debut eligibility (only earlier families can have tier 1 in II); retain unarmored Level II waves and plated boss escorts exactly as approved. Do not raise later levels' separate 37% or endless curve just because II changes. Recheck shell arithmetic without changing existing 65/70 reference ordinary intervals.
 - **Small hull healing increase:** suggest base passive recovery **0.05 → 0.06 HP/s** and direct successful-hit recovery **0.20 → 0.22 HP/hit**, with existing preset multipliers. Apply equally across the entire campaign, not a level-by-level boost. This is deliberately small; 100 successful hits and 90 s of passive recovery yield only ~2.9 additional hull before multipliers. Preserve shield regen 1.5/s, 30%-max-hull boss victory repair, shield capacity progression, no on-hit shield repair and slow overall hull economy.
 
-## 4. Deferred reward and Level IV design
+## 4. Boost resource economy — larger reserve, slower recharge
 
-Owner notes the current visual component salvaged from Sweeper doesn't convincingly explain the heavy explosive cannon reward. Keep the actual heavy shell special and current reward/transfer for this pass. Consider later depicting a high-energy power/charge assembly recovered from the laser system and visibly repurposed for an upgraded explosive cannon, or another thematically coherent component installation. No reward replacement or weapon redesign yet.
+Owner requests a larger maximum fuel reserve and slower recovery to make boost planning, exhaustion and Drainer interference matter. First trial at fixed 60 Hz:
 
-Do not begin authored Level IV/V work. The existing prototypes receive shared family/feedback fixes only. The next discussion/approval for IV will address its approach, new families and the Juggernaut separately.
+| Parameter | Previous | R3 trial |
+|---|---:|---:|
+| Maximum fuel | 155 | **200** |
+| Unboosted recharge | 0.7/tick | **0.5/tick** |
+| Moving boost consumption | 2/tick | unchanged |
+| Normal / boosted travel speed | 360 / 720 px/s | unchanged |
+| Continuous full-reserve boost | ~1.29 s | ~1.67 s |
+| Empty-to-full unblocked recharge | ~3.69 s | ~6.67 s |
 
-## 5. Handoff and verification
+The new cap permits a longer emergency movement (roughly 1200 logical pixels of uninterrupted boosted travel) but not a full 1432 px rail traverse solely under boost. Frequent careless usage leaves it depleted longer. Drainers still block ordinary recharge while in range (nonstacking); larger capacity is not immunity. Preserve existing exhaustion/re-engagement, the Electromagnet's intentional damage-to-fuel shock (+3/tick) and pull fuel drain, and separately authored EM effects. Clamp all sources against one shared new capacity constant, including shock restoration, new-run/upgrade/level refill, HUD, practice, retry/respawn and later stages. Do not leave old 155-based UI or restoration limits. No boost before earning it. Check the slower recharge against rapid rings and traps so a prepared escape remains feasible. This is a provisional economy trial, not a new movement control or permanent upgrade.
 
-Keep work small and use focused checks/build rather than bot sweeps or extended recordings. Owner play is the balance authority. Verify actual shield/enrage numbers, narrower sweep opening/collision, faster rotating real rings and reachable prepared crossing patterns, faster three-hit Drainer orders, real trap charge/projectile/activation with no target hint, armor orientation and small recovery/armor changes. No unintended changes to ordinary spawn frequencies, earlier bosses, recoil/loader, boost, field size, difficulty presets, saved settings or score/retry semantics. Update the rule ID, shipped playable HTML and review notes.
+## 5. Sweeper reward — revised salvage animation, unchanged mechanics
+
+The owner wants to try the new salvage now. Keep the heavy explosive shell special, its values, cooldown, unlock and other rewards unchanged. Redesign the visual explanation of its acquisition in the existing short skippable transfer:
+
+- Make an identifiable high-energy capacitor/power-conditioning assembly a physical part of Sweeper's laser weapon, visible during combat and on the wreck. Give it convincing connected power hardware (e.g. capacitor housing, cables and brackets) consistent with the industrial art, not arbitrary decorative cylinders.
+- After the kill, show that exact matching assembly disconnecting from the wreck and being extracted/transported to the player. Show it installed into or connected to the heavy-shell cannon's charging breech or power unit. A brief electrical charge through the installed hardware can communicate that laser-energy technology has been repurposed to charge a high-power explosive shot. The vehicle retains a recognizable installed component/weapon visual after transfer; no part appears from nothing.
+- Keep the heavy shell a high-damage explosive projectile, not a laser replacement. Preserve the physical transfer, control gating, skip/reward idempotence, actual firing behavior and mobile layout. Asset design and staging are delegated to the implementation/art chat. No extra gameplay weapon changes or reward replacement.
+
+Do not begin authored Level IV/V work. The existing prototypes receive shared family/feedback/boost fixes only. Their approach/roster/Juggernaut design remains deferred.
+
+## 6. Handoff and verification
+
+Keep work small and use focused checks/build rather than bot sweeps or extended recordings. Owner play is the balance authority. Verify actual shield/enrage numbers, narrower sweep opening/collision, faster rotating real rings and reachable prepared crossing patterns, faster three-hit Drainer orders, real trap charge/projectile/activation with no target hint, armor orientation, small recovery/armor changes, the new fuel capacity and recharge across all paths, and physical weapon-component salvage/installation. No unintended changes to ordinary spawn frequencies, earlier bosses, recoil/loader, boost movement speeds, field size, difficulty presets, saved settings or score/retry semantics. Update the rule ID, shipped playable HTML and review notes.
 
 **Two-chat consistency:** implementation-side deviations from the values above require a written note in the same GitHub update (what changed, why, exact value and pending owner review), linked from the current handoff and live README/decision log. Preserve earlier historical measurements labeled with their build. Return a playable version and wait for human testing before further escalation or IV.
