@@ -2,7 +2,11 @@
 
 **Updated 2026-12-30, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Pre-IV R4 implemented
+## Pre-IV R5 implemented
+
+[Foundry R5](remaster/PRE_IV_R5_REVIEW.md) records the owner's post-R4 Sweeper request. The sweep deals 1.5× damage (13.5 every three ticks). Traps ignore player position, active fields stay apart and each impact excludes the previous site. The stolen packs now indicate readiness. Review the trial two-special streak limit, 304/640 px trap separation, 15% slower spin and 140–460 px follow-up jumps. Check whether consecutive barrages are readable on a phone and whether boosting through the beam is still too cheap. No authored IV work until the design handoff.
+
+## Earlier R4 review
 
 [Final polish](PRE_IV_FINAL_POLISH.md) is in [Foundry R4](remaster/PRE_IV_R4_REVIEW.md). Sweeper has 120 hull and still fires from center. The first crossing can move up to 560 px from center on the default field and 480 on Compact. Later gaps move up to 220 or 200 px respectively. These limits and the spin direction rule are implementation choices for review. The exact 84/36 thresholds, fading honeycomb and rusher-mounted cannon follow the handoff. Keep the current armor, trap, boost and salvage rules. Discuss IV next and wait for its design handoff.
 
@@ -63,5 +67,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) and [implementation record](remaster/PRE_IV_REVIEW.md) |
 | 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials; larger/slower-recharging boost; revised physical salvage | [Owner handoff](PRE_IV_TUNING_R3.md) and [implemented trials and open review](remaster/PRE_IV_R3_REVIEW.md) |
 | 2026-12-30 | Final polish before Level IV design | [R4 choices and verification](remaster/PRE_IV_R4_REVIEW.md) |
+| 2026-12-30 | Sweeper timing, beam, traps, ring movement and salvaged charge displays | [R5 handoff and verification](remaster/PRE_IV_R5_REVIEW.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.

@@ -2,7 +2,7 @@
 
 ## Current position
 
-**[Foundry R4](remaster/PRE_IV_R4_REVIEW.md) completes the [pre-IV polish](PRE_IV_FINAL_POLISH.md).** Next, agree on the Level IV approach and Juggernaut encounter in the design discussion. Keep authored IV–V work on hold until that handoff. Only revisit I–III for specific human playtest findings.
+**[Foundry R5](remaster/PRE_IV_R5_REVIEW.md) follows [the R4 polish](PRE_IV_FINAL_POLISH.md).** Review the Sweeper pacing, trap placement, ring jumps and capacitor cues in Practice. Then agree on the Level IV approach and Juggernaut encounter in the design discussion. Keep authored IV–V work on hold until that handoff. Only revisit I–III for specific human playtest findings.
 
 ## Dependency order
 

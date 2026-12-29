@@ -2,11 +2,11 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Foundry R4 · Pre-IV playtest** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
+**Foundry R5 · Pre-IV playtest** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
 
-[R4 playtest notes and crossing examples](remaster/PRE_IV_R4_REVIEW.md) · The wider 1512 × 672 field is now standard. Add `?seed=5` for a repeatable start or `?seed=5&field=compact` for the old dimensions with separate records. Difficulty, retry policy and sound are remembered.
+[R5 playtest notes and crossing examples](remaster/PRE_IV_R5_REVIEW.md) · The wider 1512 × 672 field is now standard. Add `?seed=5` for a repeatable start or `?seed=5&field=compact` for the old dimensions with separate records. Difficulty, retry policy and sound are remembered.
 
-**Practice → III / Foundry + boss** starts the 90-second approach with boost and shield. **III Sweeper** goes straight to the fight. Sweeper now has 120 hull. It fires rings from center, but the gaps can cross either flank. Watch the break in the beam travel down to the rail. Read the spinning ring openings and save boost for the crossing. Destroy the three-hit Drainers to resume recharge. Violet shots slow you where they land. Watch for two laser capacitors to disconnect and power the heavy cannon after victory.
+**Practice → III / Foundry + boss** starts the 90-second approach with boost and shield. **III Sweeper** goes straight to the fight. Watch the left capacitor for a sweep and the right for rings. After enrage, either attack can repeat. The sweep hits 50% harder. Follow the break down to the rail and save boost for the longer jumps between rotating openings. Violet capsules now land independently of your position. Destroy the three-hit Drainers to resume recharge. Both salvaged capacitors show heavy cannon charge after victory.
 
 Look for short orange jets and a forward cannon on the armed runner. It keeps a steady pace. The boost reserve lasts 1.67 seconds at full speed. An empty tank takes 6.67 seconds to refill without interference.
 
@@ -71,4 +71,4 @@ From the repository root, run `node research/tools/check.cjs` for the original n
 
 The remaster preserves original commit [69b1adf](https://github.com/Tiko-Minasyan/tank-game-remastered/commit/69b1adf35ce6969272bd10e119ecc8286c032762) on [legacy-2022](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022). A one-time [import job](https://github.com/Tiko-Minasyan/tank-game-remastered/actions/runs/50910592808) merged that history into the new repository and was removed. The resulting baseline tree was `394bf6567244e0f5ce44a891dbe681a462a90a4d`. The [original repository](https://github.com/Tiko-Minasyan/tank-game) remains separate.
 
-Owner review of Foundry R4, hardware refresh-rate tests, audio listening and release clearance remain open. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.
+Owner review of Foundry R5, hardware refresh-rate tests, audio listening and release clearance remain open. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.
