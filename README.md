@@ -2,13 +2,13 @@
 
 A revival of Tigran Minasyan's 2022 browser game. One tank moves left and right along the bottom of the screen. Every runner you let through costs a quarter of your starting health. The hardest decision is when to leave a good shot on the boss to intercept a wave.
 
-**Foundry R2 · Pre-IV playtest** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
+**Foundry R3 · Pre-IV playtest** · [Download the project](https://github.com/Tiko-Minasyan/tank-game-remastered/archive/refs/heads/main.zip), extract it and open **index.html** in a browser. The remaster runs offline. The [2022 original](original/index.html) lives in its own folder.
 
-[Current playtest notes, trial values and shell counts](remaster/PRE_IV_REVIEW.md) · The wider 1512 × 672 field is now standard. Add `?seed=5` for a repeatable start or `?seed=5&field=compact` for the old dimensions with separate records. Difficulty, retry policy and sound are remembered.
+[Current playtest notes, trial values and shell counts](remaster/PRE_IV_R3_REVIEW.md) · The wider 1512 × 672 field is now standard. Add `?seed=5` for a repeatable start or `?seed=5&field=compact` for the old dimensions with separate records. Difficulty, retry policy and sound are remembered.
 
-**Practice → III / Foundry + boss** starts the 90-second approach with boost and shield. **III Sweeper** goes straight to the fight. Watch the break in the beam travel down to the rail. Follow the moving ring openings. Destroy the three-hit Drainers to recover boost.
+**Practice → III / Foundry + boss** starts the 90-second approach with boost and shield. **III Sweeper** goes straight to the fight. Watch the break in the beam travel down to the rail. Read the spinning ring openings and save boost for the crossing. Destroy the three-hit Drainers to resume recharge. Violet shots slow you where they land. Watch for two laser capacitors to disconnect and power the heavy cannon after victory.
 
-![Sweeper and a plated Drainer in Foundry R2](remaster/review/pre-iv-sweep.jpg)
+The boost reserve now lasts 1.67 seconds at full speed. An empty tank takes 6.67 seconds to refill without interference.
 
 Play four stages through the modular Juggernaut and keep your victory when you enter bossless Level V. **Practice** jumps straight to any boss or Survival with the appropriate upgrades. Try the Sweeper’s moving opening or disable the Juggernaut’s engines before going for the core. Combat difficulty and retry rules are independent.
 
@@ -20,7 +20,7 @@ Move with ← → or A/D, fire with Space, boost with Shift after I and launch a
 
 **Practice → II / Power Station + boss** starts the whole second level. Choose **II Electromagnet · Twin Coils** for just the fight. The blue envelope is a regenerating shield powered by the coils. Watch for the pull and the two discharge markers. Shock costs hull but refills boost.
 
-![Twin Coils with a charged shield](remaster/review/pre-iv-coils.jpg)
+Twin Coils starts with 60 hull and 20 shield and enrages at 18 hull. [Earlier R2 screenshots and measurements](remaster/PRE_IV_REVIEW.md) document the previous fights.
 
 [Level I handoff](LEVEL_I_DESIGN.md) · [Playtest guide and measurements](remaster/LEVEL_I_REVIEW.md)
 
@@ -71,4 +71,4 @@ From the repository root, run `node research/tools/check.cjs` for the original n
 
 The remaster preserves original commit [69b1adf](https://github.com/Tiko-Minasyan/tank-game-remastered/commit/69b1adf35ce6969272bd10e119ecc8286c032762) on [legacy-2022](https://github.com/Tiko-Minasyan/tank-game-remastered/tree/legacy-2022). A one-time [import job](https://github.com/Tiko-Minasyan/tank-game-remastered/actions/runs/50910592808) merged that history into the new repository and was removed. The resulting baseline tree was `394bf6567244e0f5ce44a891dbe681a462a90a4d`. The [original repository](https://github.com/Tiko-Minasyan/tank-game) remains separate.
 
-Owner review of Foundry R2, hardware refresh-rate tests, audio listening and release clearance remain open. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.
+Owner review of Foundry R3, hardware refresh-rate tests, audio listening and release clearance remain open. Historical assets have incomplete provenance. See [the asset review](ART_DIRECTION.md) before distribution.

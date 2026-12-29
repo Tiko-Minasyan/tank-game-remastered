@@ -2,9 +2,9 @@
 
 ## Current position
 
-**[Foundry R2](remaster/PRE_IV_REVIEW.md) is ready for owner play.** The [December 27 handoff](PRE_IV_REFINEMENTS.md) covers the current corrections. Review Nightmare I–II wave interception and magazine pressure, Pursuer impact locations, Twin Coils shield readability and Sweeper difficulty. Record the seed and any sequence that looks impossible.
+**[Foundry R3](remaster/PRE_IV_R3_REVIEW.md) is ready for owner play.** The [December 29 handoff](PRE_IV_TUNING_R3.md) is implemented. Compare Twin Coils and Sweeper in Practice and after an approach. Record seed, preset, incoming fuel, trap positions and any unreadable opening. Watch the capacitor transfer before skipping it.
 
-All four existing route fixtures lost in different encounters. Do not optimize around the pilots. Hold authored IV–V changes for owner review. The prior Juggernaut and Survival are still playable with the shared systems.
+The four regression routes still lose. Keep further escalation, fourth-hit Drainer armor, weapon changes and authored work on IV–V on hold until human review.
 
 ## Dependency order
 
@@ -22,7 +22,7 @@ All four existing route fixtures lost in different encounters. Do not optimize a
 
 ## Next working session
 
-1. **Play the campaign on Normal.** Record the seed shown in Pause or Results, preset, retry policy, device, first death and resources on entering II and III. Compare against the same seed on Classic. Watch whether players understand the pull, how to commit to a side and how to use the fuel return. Keep the original timing challenge. Check the contrast between the second and third fights before changing either.
+1. **Play the campaign on Normal.** Record the seed shown in Pause or Results, preset, retry policy, device, first death and resources on entering II and III. Compare against the same seed on Nightmare. Watch whether players understand the pull, how to commit to a side and how to use the fuel return. Keep the original timing challenge. Check the contrast between the second and third fights before changing either.
 2. **Isolate II in Practice.** Compare the full Power Station drill to a direct Electromagnet start. Check snipers at distance, overlapping gunners, both exits, boost after shock, fitting the shield and the first few hits after transfer.
 3. **Reproduce difficulty reports.** Use the [alpha tools](remaster/README.md) for matched-seed comparisons. Examine lethal overlaps of breaches, sniper locks, slows and rockets. Add regression cases for individual reports. Keep the early-game baseline and separate human outcomes from the privileged pilot. Review local records and restart behavior across browser storage policies.
 4. **Test delivery and readability.** Profile dense survival and simultaneous warnings on real 60 Hz and high-refresh hardware, low-end phones and Safari. Check held inputs, multitouch, focus changes, sound levels and legibility. Choose the player silhouette and stage treatment from actual play. Confirm replacement rights before shipping.

@@ -4,7 +4,7 @@
 
 ## Pre-IV R3 owner review
 
-The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should be easier, Sweeper remains too weak. [PRE_IV_TUNING_R3.md](PRE_IV_TUNING_R3.md) records the next focused pass. Exact numerical tuning trials are not final balance commitments. R2 remains the previous playable baseline.
+The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should be easier, Sweeper remains too weak. [PRE_IV_TUNING_R3.md](PRE_IV_TUNING_R3.md) is implemented in [Foundry R3](remaster/PRE_IV_R3_REVIEW.md). Review the ±76 px break, the −0.40 to 0 spin curve for Compact clearance, the 36-tick trap charge and the two capacitor latches. These remain trials.
 
 - Does the much narrower real sweep break work with the faster rotating rings and more frequent three-hit Drainers? Increase escort armor only if these changes still leave it trivial.
 - Does the unmarked trap charge and visible projectile make the source, actual impact and field readable?
@@ -17,7 +17,7 @@ The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should 
 | Choice | Decision and reason | Affected |
 |---|---|---|
 | Boss order | I Pursuer, II Electromagnet, III Sweeper, IV Juggernaut. Preserve first two identities, redesign III to justify escalation instead of swapping. | Bosses, approach schedule |
-| Enrages | I & II at 30%; III at 70%/30%, one then two persistent slow traps, new arced / multiple-wave attacks, stronger escorts. Juggernaut escalates via power routing and descent, candidate thresholds in spec. | Encounter state, telegraphs, escorts |
+| Enrages | I & II at 30%; III at 70%/30%, one then two persistent slow traps, two then three rotating rings, stronger escorts. Juggernaut escalates via power routing and descent, candidate thresholds in spec. | Encounter state, telegraphs, escorts |
 | Final boss | Modular descending fortress, fixed core/engines/doors, finite intermittent interchangeable modules, finite reserve, damage persists, no core invulnerability, capped advance/final stand. Direct kill and dismantling viable. Rejected standalone simple descending turret, commander-only/trinity/nemesis alternatives. | Boss IV, status/rocket systems |
 | Player rewards | I grants propulsion and a faster feed. II, III and IV raise shield capacity to 60, 120 and 200 with only the increment charged. III also grants heavy shells and faster reload. Each clear repairs up to 60 hull once. Hull recovery is constant across levels. Shield restores 1.5/s continuously. | Player, HUD, score |
 | Enemy expansion | New distinct families approved, older-family armor rises with level (up to L−F), weighted low tiers. At V: L1 0–4, L2 0–3, L3 0–2, L4 0–1. Existing movement policies preserved where useful; patrol/follow fixed per family or data-driven at implementer's discretion. | Roster, waves |
@@ -56,9 +56,7 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-23 | Merge the [first level review](remaster/LEVEL_I_REVIEW.md) into `main`. Keep later reviews open. | Owner requested merge after the Level I handoff and seeded trials |
 | 2026-12-24 | Accept the wider field, reduce early pressure, retune snipers, recovery and escorts, improve damage and travel cues | [Owner feedback and trial values](PLAYABILITY_PASS.md). [Pass A](remaster/PLAYABILITY_REVIEW.md) baseline. |
 | 2026-12-24 | Start III, separate presets slightly, constrain waves in I and distinguish wave units visually | Owner request. [Foundry build](remaster/LEVEL_III_REVIEW.md) has trial numbers pending play. |
-
 | 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) and [implementation record](remaster/PRE_IV_REVIEW.md) |
-
-| 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials; larger/slower-recharging boost; revised physical salvage | [New owner feedback](PRE_IV_TUNING_R3.md) |
+| 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials; larger/slower-recharging boost; revised physical salvage | [Owner handoff](PRE_IV_TUNING_R3.md) and [implemented trials and open review](remaster/PRE_IV_R3_REVIEW.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.

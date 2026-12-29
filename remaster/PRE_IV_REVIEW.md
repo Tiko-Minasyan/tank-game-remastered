@@ -2,7 +2,7 @@
 
 December 27, 2026 · [Approved handoff](../PRE_IV_REFINEMENTS.md) · [Shipped code](https://github.com/Tiko-Minasyan/tank-game-remastered/commit/6c7f10f35e609f9078abb3c5236869567f0a2818) · [Previous Foundry build](LEVEL_III_REVIEW.md)
 
-**For both chats** — This is the implementation record for the current handoff. The next decision is human review of I–III. The existing IV–V prototypes receive shared changes only. No authored Level IV work has started.
+**For both chats** — Historical R2 implementation record. [R3](PRE_IV_R3_REVIEW.md) supersedes these trial values and measurements. The existing IV–V prototypes receive shared changes only. No authored Level IV work has started.
 
 Try **Nightmare** from the beginning, then **Practice → II / Power Station + boss** for ammunition pressure. Choose **III Sweeper** to isolate the fight or **III / Foundry + boss** to include the 90-second approach. Note the seed, difficulty, drill or campaign, time, and ammunition or fuel when a sequence feels unfair. Practice supplies and random streams differ from a campaign arrival.
 

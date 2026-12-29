@@ -1,6 +1,8 @@
 # Pre-IV tuning R3 — Twin Coils and Sweeper
 
-Owner feedback, 2026-12-29 (Yerevan). Baseline: [Foundry R2 / pre-iv-1](remaster/PRE_IV_REVIEW.md), implementing [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md). Twin Coils should be easier; Sweeper is still far too weak in actual owner play. The owner also requests a small armor and healing increase and a better slow-trap attack presentation. Level IV is still a provisional prototype and is not ready for authored rework. This is the **next focused implementation task**, taking precedence over conflicting older trial values. Exact numerical tuning choices below are proposed starting values implementing the owner's direction, not independently human-tested balance claims.
+Owner feedback, 2026-12-29 (Yerevan). Baseline: [Foundry R2 / pre-iv-1](remaster/PRE_IV_REVIEW.md), implementing [PRE_IV_REFINEMENTS.md](PRE_IV_REFINEMENTS.md). Twin Coils should be easier; Sweeper is still far too weak in actual owner play. The owner also requests a small armor and healing increase and a better slow-trap attack presentation. Level IV is still a provisional prototype and is not ready for authored rework. This is the **R3 handoff**, taking precedence over conflicting older trial values. Exact numerical tuning choices below are proposed starting values implementing the owner's direction, not independently human-tested balance claims.
+
+**Implemented on main, 2026-12-29.** [Foundry R3 review and exact implementation choices](remaster/PRE_IV_R3_REVIEW.md) records the ±76 px break, curvature adjustment for Compact, shot lifecycle, capacitor staging, ammo counts and verification limits. Await owner play before further tuning or Level IV.
 
 ## 1. Twin Coils
 
