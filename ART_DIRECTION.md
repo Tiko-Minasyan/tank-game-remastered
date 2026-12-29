@@ -1,5 +1,7 @@
 # Art direction review
 
+**[Foundry R4](remaster/PRE_IV_R4_REVIEW.md), 2026-12-30.** The shield uses a cached Canvas honeycomb clipped to the coil envelope. The armed runner shares the existing rusher art and adds animated jets, a fixed recoil mount and a forward barrel over its armor. No new external assets.
+
 **Foundry R3, 2026-12-29.** [Implementation notes](remaster/PRE_IV_R3_REVIEW.md) cover the rotating Drainer plate collar, violet trap capsule and laser capacitors. [Transfer](remaster/src/pass/transfer.ts) draws the same copper contacts, yellow tab and energy stack on each pack throughout acquisition. [Rendering](remaster/src/render.ts) uses the actual capsule trajectory. All additions use original Canvas geometry and existing sound effects. No new external assets or license changes.
 
 **Foundry R2, 2026-12-27.** [Earlier images and behavior](remaster/PRE_IV_REVIEW.md). The same Pursuer hardware draws during entry and salvage. The coils power a cyan envelope. Drainer armor and sniper treads use the existing Canvas primitives. Physical openings replace rail projections. Screen feedback uses blue for shield and red for hull. The beam cutoff reuses a zap sample. No new external assets or license changes.

@@ -2,6 +2,8 @@
 
 Owner feedback, 2026-12-29 (Yerevan). Baseline: [Foundry R3 / pre-iv-3](remaster/PRE_IV_R3_REVIEW.md), implementing [PRE_IV_TUNING_R3.md](PRE_IV_TUNING_R3.md). Owner's four targeted corrections before authored Level IV. Preserve all other R3 rules, including Twin Coils 60 hull + 20 shield, Sweeper's narrowed crossing, rapid rotating rings, Drainer escort durability/frequency, projectile traps, boost economy, recovery and physical salvage. This is the immediate small implementation pass; do not redesign the Level IV/V prototypes yet. Level IV design discussion can proceed while this polish is implemented.
 
+**Implemented 2026-12-30.** [R4 playtest notes](remaster/PRE_IV_R4_REVIEW.md) document the crossing limits, spin choices, visual checks and remaining human review. The next step is Level IV design discussion.
+
 ## 1. Twin Coils shield appearance
 
 - Make the existing shield envelope visually substantial at high charge. Cover it with **many small, filled opaque/strongly visible hexagonal cells**, not a handful of oversized outline polygons or a sparse decorative pattern. Keep the shield's recognizable curvature, coherent honeycomb spacing, energy coloration and actual hit effects. Avoid obscuring the boss's entire silhouette, attack cues or projectile readability.

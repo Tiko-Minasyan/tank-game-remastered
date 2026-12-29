@@ -2,9 +2,7 @@
 
 ## Current position
 
-**[Foundry R3](remaster/PRE_IV_R3_REVIEW.md) is ready for owner play.** The [December 29 handoff](PRE_IV_TUNING_R3.md) is implemented. Compare Twin Coils and Sweeper in Practice and after an approach. Record seed, preset, incoming fuel, trap positions and any unreadable opening. Watch the capacitor transfer before skipping it.
-
-The four regression routes still lose. Keep further escalation, fourth-hit Drainer armor, weapon changes and authored work on IV–V on hold until human review.
+**[Foundry R4](remaster/PRE_IV_R4_REVIEW.md) completes the [pre-IV polish](PRE_IV_FINAL_POLISH.md).** Next, agree on the Level IV approach and Juggernaut encounter in the design discussion. Keep authored IV–V work on hold until that handoff. Only revisit I–III for specific human playtest findings.
 
 ## Dependency order
 

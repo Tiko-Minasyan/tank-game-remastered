@@ -1,12 +1,12 @@
 # Owner review and decision log
 
-**Updated 2026-12-29, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
+**Updated 2026-12-30, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Pre-IV R4 final polish (pending implementation)
+## Pre-IV R4 implemented
 
-[PRE_IV_FINAL_POLISH.md](PRE_IV_FINAL_POLISH.md) records the next four owner-directed changes: dense filled hexagons on Twin Coils' charge-dependent shield; varied Sweeper ring escape gaps across the rail, retaining the central emitter (owner clarification, 2026-12-30); armed runner redesigned as a rusher with a cannon without behavior changes; Sweeper hull 120 (84/36 enrages). No other I–III changes requested. Keep implementation narrow and testing minimal. The Level IV design discussion may begin now; authored IV–V work awaits its agreed handoff. Further early-campaign tuning should be driven by concrete human playtest findings.
+[Final polish](PRE_IV_FINAL_POLISH.md) is in [Foundry R4](remaster/PRE_IV_R4_REVIEW.md). Sweeper has 120 hull and still fires from center. The first crossing can move up to 560 px from center on the default field and 480 on Compact. Later gaps move up to 220 or 200 px respectively. These limits and the spin direction rule are implementation choices for review. The exact 84/36 thresholds, fading honeycomb and rusher-mounted cannon follow the handoff. Keep the current armor, trap, boost and salvage rules. Discuss IV next and wait for its design handoff.
 
-## Pre-IV R3 owner review
+## Earlier R3 review
 
 The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should be easier, Sweeper remains too weak. [PRE_IV_TUNING_R3.md](PRE_IV_TUNING_R3.md) is implemented in [Foundry R3](remaster/PRE_IV_R3_REVIEW.md). Review the ±76 px break, the −0.40 to 0 spin curve for Compact clearance, the 36-tick trap charge and the two capacitor latches. These remain trials.
 
@@ -62,5 +62,6 @@ These are implementation decisions. Keep them distinct from approved design. See
 | 2026-12-24 | Start III, separate presets slightly, constrain waves in I and distinguish wave units visually | Owner request. [Foundry build](remaster/LEVEL_III_REVIEW.md) has trial numbers pending play. |
 | 2026-12-27 | Pre-IV corrections, Nightmare, rebalanced formations and stronger Sweeper | [Owner-approved handoff](PRE_IV_REFINEMENTS.md) and [implementation record](remaster/PRE_IV_REVIEW.md) |
 | 2026-12-29 | R3 targeted Twin Coils and Sweeper tuning; small armor/heal trials; larger/slower-recharging boost; revised physical salvage | [Owner handoff](PRE_IV_TUNING_R3.md) and [implemented trials and open review](remaster/PRE_IV_R3_REVIEW.md) |
+| 2026-12-30 | Final polish before Level IV design | [R4 choices and verification](remaster/PRE_IV_R4_REVIEW.md) |
 
 Reconsider settled mechanics only if playable evidence warrants it, with reason, affected files, rejected alternatives and date recorded here. Numerical tuning is expected; do not re-open the concept plan simply because an older experiment suggested an alternative.

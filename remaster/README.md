@@ -1,8 +1,8 @@
-# Tank Game Remastered · Foundry R3 review build
+# Tank Game Remastered · Foundry R4 review build
 
-Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. Opening the repository root launches this same game and preserves URL parameters. The [2022 game](../original/index.html) is in its own directory. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See [R3 review](PRE_IV_R3_REVIEW.md) for current rules `pre-iv-3` and `pre-iv-3-compact`. [R2](PRE_IV_REVIEW.md) and [Foundry](LEVEL_III_REVIEW.md) are earlier builds. [Pass A](PLAYABILITY_REVIEW.md) covers the earlier I–II trial. [Pressure](PLAYTEST_II_REVIEW.md) and [Power Station](LEVEL_II_REVIEW.md) describe previous builds. [North Pass measurements](LEVEL_I_REVIEW.md) and older records remain separate.
+Open [index.html](index.html) locally with the adjacent `art/` folder. No server or install is required to play. Opening the repository root launches this same game and preserves URL parameters. The [2022 game](../original/index.html) is in its own directory. The [campaign specification](../CAMPAIGN_SPEC.md) describes approved intent. The [Level I handoff](../LEVEL_I_DESIGN.md) refines the first encounter. See [R4 review](PRE_IV_R4_REVIEW.md) for current rules `pre-iv-4` and `pre-iv-4-compact`. [R3](PRE_IV_R3_REVIEW.md), [R2](PRE_IV_REVIEW.md) and [Foundry](LEVEL_III_REVIEW.md) are earlier builds. [Pass A](PLAYABILITY_REVIEW.md) covers the earlier I–II trial. [Pressure](PLAYTEST_II_REVIEW.md) and [Power Station](LEVEL_II_REVIEW.md) describe previous builds. [North Pass measurements](LEVEL_I_REVIEW.md) and older records remain separate.
 
-**Next owner-approved pass (not yet in the playable R3 build):** [Pre-IV final polish — R4](../PRE_IV_FINAL_POLISH.md). Four targeted corrections before authored Level IV; all current build measurements below still refer to R3.
+[R4](../PRE_IV_FINAL_POLISH.md) keeps the central emitter and spreads ring openings across the rail. The armed runner shares the rusher chassis but fires a fixed forward gun at steady speed.
 
 ## Play a run
 
@@ -29,8 +29,8 @@ Regular shells travel at 900 px/s. Recoil is 9 ticks. The ten-round magazine is 
 | Stage | Approach | Fight and first-pass numbers | Reward |
 |---|---:|---|---|
 | I · Pursuer | 60 s | 60 HP, 30-damage shells, tracking surge. Nightmare cadence drops from 60 to 45 ticks at 30% HP. Keep intercepting formations. | Boost and 600 ms per shell, down from 800 ms |
-| II · Electromagnet | 90 s | 60 hull + 20 shield regenerating at 0.25/s, eight partially homing bolts per volley, pull for 200 ticks then discharge for 150. Each contact tick deals 1 hull damage and grants 3 fuel. The first plated gunner enters at tick 140, then every 210–350 reference ticks. At 18 hull volleys and specials intensify, escort delays drop by 34 ticks and 25% of arrivals are pairs. | 60 charged shield |
-| III · Sweeper | 90 s | 100 HP. Pulses deal 6 every six contact ticks. Sweeps and rings deal 9 and 8 respectively every three contact ticks. Enrages at 70% and 30% add two then three rings and one then two trap slots. Nightmare sweeps move at 300, 360 and 420 px/s. | 300 ms reload, 60 more shield capacity and heavy shell |
+| II · Electromagnet | 90 s | 60 hull + 20 shield with a fading honeycomb regenerating at 0.25/s, eight partially homing bolts per volley, pull for 200 ticks then discharge for 150. Each contact tick deals 1 hull damage and grants 3 fuel. The first plated gunner enters at tick 140, then every 210–350 reference ticks. At 18 hull volleys and specials intensify, escort delays drop by 34 ticks and 25% of arrivals are pairs. | 60 charged shield |
+| III · Sweeper | 90 s | 120 HP. Pulses deal 6 every six contact ticks. Sweeps and rings deal 9 and 8 respectively every three contact ticks. Enrages at 84 and 36 hull add two then three rings and one then two trap slots. Nightmare sweeps move at 300, 360 and 420 px/s. | 300 ms reload, 60 more shield capacity and heavy shell |
 | IV · Juggernaut | 90 s | 150 HP exposed core, two 16 HP engines, two 12 HP doors, four utility bays and four reserves at 13 HP each. Escalates at 75%, 50% and 25%. | Recorded campaign clear. On entry to V, gain 80 shield and raise the cap to 200. |
 | V · Survival | Endless | All ten families. Budget grows by one every 30 s. Increasing armor, speed and spawn pressure. No boss or further permanent upgrades. | One life. Survival loss keeps the campaign clear. |
 
@@ -75,7 +75,7 @@ python test/browser.py
 
 ## Historical evidence for the previous North Pass build
 
-The following tables predate Twin Coils. See the [current outcomes](PRE_IV_R3_REVIEW.md#verification) before interpreting these timings. Large sweeps are optional and deferred by owner request.
+The following tables predate Twin Coils. See the [current outcomes](PRE_IV_R4_REVIEW.md#verification) before interpreting these timings. Large sweeps are optional and deferred by owner request.
 
 The [pilot](test/pilot.mjs) reads precise positions and state every simulation tick and issues ordinary control inputs. These searched examples run from the first spawn without retries, invulnerability or direct stage entry. Each clears the four bosses and dies in Survival. Clear times exclude time on the result dialog.
 
@@ -105,4 +105,4 @@ The biggest loss of Normal runs still occurs around the Electromagnet. Later bos
 
 ## Next review
 
-Play [Foundry R3](PRE_IV_R3_REVIEW.md) on Normal, then try the same drill on Nightmare. Report the seed, any missed wave, resource pressure and which gap was hard to read. Wait for owner feedback before reworking IV.
+Play [Foundry R4](PRE_IV_R4_REVIEW.md) on Normal, then try the same drill on Nightmare. Report the seed, any missed wave, resource pressure and which gap was hard to read. Discuss IV next and wait for the design handoff before implementing it.
