@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rehearsed } from "./pilot.mjs";
 import { replay } from "./replay.mjs";
 
-// Pin the actual outcomes under pre-iv-3. Run clear-routes.mjs separately
+// Pin the actual outcomes under pre-iv-4. Run clear-routes.mjs separately
 // to ask which historical controllers still win. No pilot retuning or retries.
 function outcome({ w }) {
   return [
@@ -24,7 +24,7 @@ test("Normal 5 reaches Sweeper with identical inputs at five render rates", () =
     "fight",
     3,
     27150,
-    1274,
+    1270,
     1,
     false,
   ]);

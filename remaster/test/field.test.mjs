@@ -11,7 +11,8 @@ const { contacts } = await import("../src/contacts.ts");
 const { enemyStep, spawn, schedule, dueWaves } =
   await import("../src/enemies.ts");
 const { bossStep, enterBoss } = await import("../src/boss.ts");
-const { beamArrival, hazards } = await import("../src/hazards.ts");
+const { beamArrival, hazards, arcCenter, status } =
+  await import("../src/hazards.ts");
 const fresh = () => createWorld(config("Normal", 5));
 function until(step, done, limit = 500) {
   for (let i = 1; i <= limit; i++) {
@@ -26,8 +27,8 @@ test(
     assert.deepEqual(
       [WIDTH, HEIGHT, RAIL, RULES],
       wide
-        ? [1512, 672, 592, "pre-iv-3"]
-        : [1350, 600, 520, "pre-iv-3-compact"],
+        ? [1512, 672, 592, "pre-iv-4"]
+        : [1350, 600, 520, "pre-iv-4-compact"],
     );
     const w = fresh(),
       p = w.player;
@@ -123,5 +124,66 @@ test(
     bossStep(s, b);
     assert.equal(b.x, 90);
     assert.equal(b.action, "patrol");
+  },
+);
+
+test(
+  RULES +
+    " keeps the emitter centered while both first and later openings reach all thirds",
+  () => {
+    const first = new Set(),
+      later = new Set();
+    for (const seed of [5, 6, 302, 1001, 2026, 7121]) {
+      const w = createWorld({ ...config("Classic", seed), practice: 3 });
+      enterBoss(w);
+      const b = w.boss;
+      b.x = CENTER + 22;
+      b.action = "align";
+      b.phase = 2;
+      bossStep(w, b);
+      assert.equal(w.arcs.length, 0);
+      bossStep(w, b);
+      assert.equal(b.x, CENTER);
+      assert.equal(w.arcs.length, 3);
+      const seq = [...w.arcs];
+      let previous = CENTER;
+      for (const [i, a] of seq.entries()) {
+        const target = arcCenter(a, a.land);
+        assert.equal(a.x, CENTER);
+        assert(target >= 40 && target <= WIDTH - 40);
+        const distance = Math.abs(target - previous);
+        assert(distance <= (i ? (wide ? 220 : 200) : wide ? 560 : 480) + 0.01);
+        const dx = target - CENTER;
+        (i ? later : first).add(
+          Math.abs(dx) < (CENTER - 40) / 3 ? 0 : Math.sign(dx),
+        );
+        previous = target;
+      }
+      // One continuous link, no refills and 12 ticks to read each emission.
+      // Exact destinations stand in for a player who read the spin correctly.
+      w.player.x = CENTER;
+      const drainer = spawn(w, {
+        family: "drainer",
+        x: CENTER,
+        y: 168,
+        tier: 0,
+      });
+      for (w.tick = 1; w.tick <= seq.at(-1).end; w.tick++) {
+        drainer.x = w.player.x;
+        status(w);
+        const a = seq.find((a) => w.tick <= a.land + 12) ?? seq.at(-1);
+        const delta = arcCenter(a, a.land) - w.player.x;
+        playerStep(w, {
+          move:
+            w.tick > a.start + 12 && Math.abs(delta) > 3 ? Math.sign(delta) : 0,
+          boost: Math.abs(delta) > 12,
+        });
+        hazards(w);
+      }
+      assert.equal(w.player.shield, 60);
+      assert(w.player.fuel > 0);
+    }
+    for (const bands of [first, later])
+      assert.deepEqual(bands, new Set([-1, 0, 1]));
   },
 );

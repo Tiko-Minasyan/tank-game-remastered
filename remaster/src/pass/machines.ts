@@ -285,14 +285,15 @@ export function raider(
   x: number,
   y: number,
 ) {
-  const quick = e.family === "sprinter",
+  const armed = e.family === "armed",
+    quick = e.family === "sprinter",
     charging = quick && e.age >= windup && e.age < rush,
     fast = quick && e.age >= rush;
   c.save();
   c.translate(x, y + e.h / 2);
   c.scale(e.w / 70, e.h / 70);
   shadow(c, 0, -3, 54, 63);
-  if (quick) {
+  if (quick || armed) {
     // Narrow swept stabilizers and twin exposed thrusters distinguish rushers
     // before they brake and spool up.
     for (const d of [-1, 1]) {
@@ -309,7 +310,14 @@ export function raider(
       rect(c, x - 6, -30 - k * 6, 12, 26, "#e9861d");
       for (let j = 0; j < 4; j++)
         line(c, x - 6, -28 + j * 6, x + 6, -28 + j * 6, "#582f12", 2);
-      if (k > 0) {
+      if (armed) {
+        // Short steady jets at cruising speed. Only sprinters spool up.
+        const length = 12 + 7 * noise(t * 0.5 + e.id + d);
+        plate(c, x - 7, -36, 14, 7, "#4a3631", 2);
+        polygon(c, [x - 6, -35, x, -35 - length, x + 6, -35], "#ff6015");
+        polygon(c, [x - 4, -35, x, -30 - length, x + 4, -35], "#fff198");
+        lamp(c, x, -35, 3.5, "#ff9222");
+      } else if (k > 0) {
         const r = fast ? 8 : k * 10;
         lamp(c, x, -33 - k * 6, r, "#ff6a0a");
         if (fast) {
@@ -325,6 +333,16 @@ export function raider(
   } else {
     sprite(c, a.units, 1, 0, 0, 68, 75);
     for (const d of [-1, 1]) slats(c, d * 26, -22, 11, 33, -y);
+  }
+  if (armed) {
+    // The center cradle accepts the recoil mount instead of a nose charge.
+    plate(c, -13, -28, 26, 44, "#5b211b", 6);
+    for (const d of [-1, 1]) {
+      plate(c, d * 10 - 4, -22, 8, 26, "#cb5626", 2);
+      rect(c, d * 10 - 2, -18, 4, 12, "#ffd170");
+    }
+    c.restore();
+    return;
   }
   // Exposed breach charge in a dark cradle. A fuse, twin retaining
   // collars and a shaped copper nose stay visible between the tracks.

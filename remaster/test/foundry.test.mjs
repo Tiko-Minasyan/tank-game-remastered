@@ -20,6 +20,7 @@ import {
   maxTier,
   jumpLimit,
   drainerMount,
+  armedMuzzle,
 } from "../src/enemies.ts";
 import { playerStep, projectile } from "../src/player.ts";
 import { contacts } from "../src/contacts.ts";
@@ -190,6 +191,29 @@ test("III • launcher dies on the firing tick or leaves a real rocket with a fi
   assert.deepEqual(ports, [0, 1, 2, 3].map(tubePort));
 });
 
+test("III • armed rusher fires straight from the mounted cannon without sprinting", () => {
+  const w = drill(true);
+  const e = spawn(w, { family: "armed", x: 240, y: 0, tier: 0 });
+  assert.equal(armedMuzzle, 69);
+  for (let t = 1; t <= 91; t++) {
+    step(w);
+    assert.deepEqual([e.x, e.y, e.hp], [240, 2 * t, 1]);
+    const fired = t === 1 || t === 91;
+    assert.equal(
+      w.events.some((event) => event.kind === "gun"),
+      fired,
+    );
+    if (fired) {
+      const shot = w.shots.at(-1);
+      assert.equal(e.recoil, 10);
+      assert.deepEqual(
+        [shot.type, shot.x, shot.y, shot.vx, shot.vy, shot.damage],
+        ["ball", e.x, e.y + armedMuzzle, 0, 6, 10],
+      );
+    }
+  }
+});
+
 test("III • multiple two-hit Drainers slow once, block recharge and release on exit", () => {
   const w = drill(true),
     p = w.player;
@@ -350,7 +374,7 @@ test("Sweeper • prepared crossings with rapid spin, live traps and a Drainer l
             assert.equal(a.start - seq[i - 1].start, phase === 1 ? 90 : 80);
           if (i)
             assert(
-              Math.abs(x - arcCenter(seq[i - 1], seq[i - 1].land)) <= 300.01,
+              Math.abs(x - arcCenter(seq[i - 1], seq[i - 1].land)) <= 220.01,
             );
           assert(w.traps.every((t) => Math.abs(t.x - x) > t.r));
           positions.add(Math.round(x - CENTER));
@@ -380,7 +404,7 @@ test("Sweeper • the muzzle reserves a slot, locks only on release and lands be
   const w = drill(),
     b = w.boss,
     p = w.player;
-  b.hp = 70;
+  b.hp = 84;
   enrage(w, b);
   b.fireAt = Infinity;
   b.trapAt = 1;
@@ -438,10 +462,11 @@ test("Sweeper • a gap above the horizon never wraps to the opposite rail", () 
 test("Sweeper • thresholds, escorts, spacing and return from a barrage", () => {
   const w = drill(),
     b = w.boss;
+  assert.deepEqual([b.hp, b.max], [120, 120]);
   for (const [phase, hp] of [
-    [0, 100],
-    [1, 70],
-    [2, 30],
+    [0, 120],
+    [1, 84],
+    [2, 36],
   ]) {
     b.hp = hp;
     enrage(w, b);

@@ -4,7 +4,7 @@ import { fieldLeft, fieldRight } from "../hazards.ts";
 import { arrivalTicks, departureTime, ease } from "../game.ts";
 import { WIDTH, HEIGHT, RAIL, CENTER, clamp, coilCapacity } from "../model.ts";
 import type { Shot, World } from "../model.ts";
-import { noise, tau } from "./effects.ts";
+import { noise, tau, layer } from "./effects.ts";
 import { lamp } from "./machines.ts";
 import type { Assets } from "./machines.ts";
 
@@ -187,6 +187,44 @@ function magnetic(c: C, w: World, x: number, active: boolean) {
     arc(c, player - 39, RAIL + 37, player + 39, RAIL + 37, seed + 821, 110, 2);
   }
 }
+// Bake the curved lattice once. A translucent center keeps the weapon
+// readable, while the denser edge cells give the shield its silhouette.
+let lattice: HTMLCanvasElement | undefined;
+function honeycomb() {
+  if (lattice) return lattice;
+  const c = layer(168, 208);
+  c.translate(84, 104);
+  c.beginPath();
+  c.ellipse(0, 0, 81, 101, 0, 0, tau);
+  c.clip();
+  const r = 6,
+    pitch = Math.sqrt(3) * r;
+  for (let j = -12; j <= 12; j++) {
+    const y = j * 1.5 * r;
+    for (let i = -9; i <= 9; i++) {
+      const x = (i + (j & 1) * 0.5) * pitch;
+      const rim = (x / 81) ** 2 + (y / 101) ** 2;
+      if (rim > 1.18) continue;
+      c.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (k * tau) / 6;
+        c.lineTo(x + 5.3 * Math.sin(a), y + 5.3 * Math.cos(a));
+      }
+      c.closePath();
+      const tint = noise(j * 41 + i);
+      c.globalAlpha = Math.min(0.94, 0.2 + 0.56 * rim ** 2 + 0.2 * tint);
+      c.fillStyle =
+        tint > 0.7 ? "#6af9ff" : tint > 0.34 ? "#15cfff" : "#287ceb";
+      c.fill();
+      c.strokeStyle = "#b0faff";
+      c.lineWidth = 0.8;
+      c.stroke();
+    }
+  }
+  lattice = c.canvas;
+  return lattice;
+}
+
 export function coils(
   c: C,
   a: Assets,
@@ -236,14 +274,15 @@ export function coils(
   } else {
     const charge = (b?.shield ?? coilCapacity) / coilCapacity;
     const hit = (b?.shieldFlash ?? 0) / 10;
-    // A tight, curved envelope distinct from the tall discharge columns.
-    if (charge || hit) {
+    // Discharge and hit sparks are independent of the actual shield.
+    if (charge > 0) {
       c.save();
-      c.globalAlpha = clamp(Math.sqrt(charge) * 0.86 + hit, 0, 1);
+      c.translate(0, 94);
+      c.scale(1 + hit * 0.055, 1 + hit * 0.055);
+      c.globalAlpha = charge;
+      c.drawImage(honeycomb(), -84, -104);
       c.beginPath();
-      c.ellipse(0, 94, 81 + hit * 5, 101 + hit * 6, 0, 0, tau);
-      c.fillStyle = "#46eaff15";
-      c.fill();
+      c.ellipse(0, 0, 81, 101, 0, 0, tau);
       for (const [width, color] of [
         [10, "#347dff63"],
         [4, "#18c4ff"],

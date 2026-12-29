@@ -9,7 +9,7 @@ export const WIDTH = wide ? 1512 : 1350,
   maxHull = 200,
   fuelCapacity = 200,
   fuelRecharge = 0.5,
-  RULES = wide ? "pre-iv-3" : "pre-iv-3-compact";
+  RULES = wide ? "pre-iv-4" : "pre-iv-4-compact";
 export const stages = [
   "",
   "Pursuer",

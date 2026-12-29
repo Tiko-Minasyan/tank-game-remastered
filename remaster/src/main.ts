@@ -804,7 +804,7 @@ function frame(ms: number) {
   }
   requestAnimationFrame(frame);
 }
-if (!wide) el("build").textContent = "FOUNDRY R3 / COMPACT";
+if (!wide) el("build").textContent = "FOUNDRY R4 / COMPACT";
 restore();
 soundIcon();
 readBest();

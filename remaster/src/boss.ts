@@ -27,7 +27,7 @@ const gates = [[], [0.3], [0.3], [0.7, 0.3], [0.75, 0.5, 0.25]];
 export function enterBoss(w: World) {
   const stage = w.level;
   if (stage > 4) throw Error("No boss in survival");
-  const max = [0, 60, 60, 100, 150][stage];
+  const max = [0, 60, 60, 120, 150][stage];
   const b: Boss = {
     ...box(CENTER, -5, stage === 4 ? 808 : 150, stage === 4 ? 171 : 200),
     stage,

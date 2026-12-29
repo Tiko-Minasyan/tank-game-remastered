@@ -1,6 +1,6 @@
 import type { C } from "../art.ts";
 import { line, rect, polygon, disk, glow, plate, tracks } from "../art.ts";
-import { aim } from "../enemies.ts";
+import { aim, armedMuzzle } from "../enemies.ts";
 import { gunnerTurn, skirtAngle } from "./effects.ts";
 import { RAIL, clamp } from "../model.ts";
 import type { Enemy, World } from "../model.ts";
@@ -127,6 +127,22 @@ function gunner(c: C, x: number, y: number, layers: number) {
   c.restore();
 }
 
+// Draw over the fitted plates so every armor tier leaves the bore clear.
+function forwardGun(c: C, recoil: number) {
+  const tip = armedMuzzle - 35 - 8 * Math.sin((Math.PI * recoil) / 10);
+  plate(c, -11, -18, 22, 27, "#292b30", 5);
+  for (const side of [-1, 1]) {
+    line(c, side * 8, -9, side * 8, 8, "#e6a359", 3);
+    disk(c, side * 8, -12, 1.7, "#e5debd");
+  }
+  plate(c, -6, tip - 40, 12, 36, "#566474", 2);
+  rect(c, -3, tip - 38, 3, 32, "#e1e8df");
+  for (const y of [tip - 31, tip - 25]) rect(c, -7, y, 14, 3, "#242329");
+  plate(c, -9, tip - 11, 18, 11, "#833c26", 2);
+  rect(c, -7, tip - 9, 14, 3, "#ffb750");
+  rect(c, -6, tip - 4, 12, 4, "#100f14");
+  if (recoil >= 8) lamp(c, 0, tip, 4, "#ff7a18");
+}
 export function reviewedUnit(
   c: C,
   a: Assets,
@@ -136,12 +152,20 @@ export function reviewedUnit(
   y: number,
 ) {
   const rifle = e.family === "sniper";
-  if (e.family === "runner" || e.family === "sprinter") {
+  if (
+    e.family === "runner" ||
+    e.family === "sprinter" ||
+    e.family === "armed"
+  ) {
     raider(c, a, e, w.tick, x, y);
     c.save();
     c.translate(x, y + e.h / 2);
     c.scale(e.w / 70, e.h / 70);
     plating(c, e.hp - 1);
+    if (e.family === "armed") {
+      forwardGun(c, e.recoil);
+      if (e.flash) disk(c, 0, 0, 30, "#ffeacd99");
+    }
     if (e.ward) disk(c, 0, 0, 40, "#6bdeff24", "#7ffaff", 3);
     c.restore();
     return true;

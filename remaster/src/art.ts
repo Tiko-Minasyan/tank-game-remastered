@@ -206,32 +206,7 @@ export function vehicle(
   plate(c, -21, -29, 42, 56, "#253036", 7);
   plate(c, -17, -24, 34, 48, steel, 6);
   for (let i = -1; i <= 1; i++) rect(c, i * 8 - 2, -22, 4, 12, "#182024");
-  if (f === "armed") {
-    const kick = 6 * Math.sin((recoil * Math.PI) / 10);
-    for (const side of [-1, 1]) {
-      plate(c, side * 22 - 7, -23, 14, 45, "#8a3324", 3);
-      rect(c, side * 22 - 4, -16, 8, 21, "#dda447");
-      for (let j = 0; j < 3; j++)
-        line(
-          c,
-          side * 22 - 4,
-          j * 6 - 11,
-          side * 22 + 4,
-          j * 6 - 15,
-          "#433936",
-          3,
-        );
-    }
-    tube(c, 0, 0, 11, 34 - kick, "#859297");
-    plate(c, -9, 24 - kick, 18, 10, "#474f51", 2);
-    rect(c, -6, 31 - kick, 12, 4, "#170e0e");
-    if (recoil > 6) glow(c, 0, 34, 28, "#ff8128ee");
-    disk(c, 0, -2, 17, "#1a252a", "#0b161c", 2);
-    plate(c, -15, -18, 30, 30, steel, 7);
-    disk(c, -3, -5, 8, "#3d5258", "#b1b6a6", 1.5);
-    rect(c, 8, -14, 4, 22, accent);
-    rect(c, -7, 6, 13, 4, accent);
-  } else if (f === "drainer") {
+  if (f === "drainer") {
     for (const d of [-1, 1]) {
       plate(c, d * 19 - 7, -19, 14, 38, "#42264f", 4);
       for (let j = -14; j < 17; j += 6)

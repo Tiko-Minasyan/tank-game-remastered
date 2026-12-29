@@ -1,4 +1,13 @@
-import { CENTER, RAIL, HEIGHT, clamp, emit, WIDTH, random } from "./model.ts";
+import {
+  CENTER,
+  RAIL,
+  HEIGHT,
+  clamp,
+  emit,
+  WIDTH,
+  wide,
+  random,
+} from "./model.ts";
 import type {
   World,
   Arc,
@@ -158,31 +167,48 @@ export function rings(w: World, x: number, phase: number) {
   const speed = (phase === 2 ? 12.5 : 11) * w.rules.speed;
   const far = Math.hypot(Math.max(x, WIDTH - x), HEIGHT - emitterY);
   const spacing = Math.round((phase === 2 ? 80 : 90) * w.rules.interval);
-  // Positions share a connected stretch of rail with the midpoint. Any
-  // capsule must already have landed before choosing this sequence.
-  let left = -440,
-    right = 440;
+  // The first crossing can use either flank. Every subsequent crossing
+  // starts from the preceding opening, with a shorter lateral budget.
+  const reach = wide ? 560 : 480;
+  const stride = wide ? 220 : 200;
+  const edge = CENTER - 40;
+  let left = -edge,
+    right = edge;
   for (const t of w.traps) {
+    if (t.end <= w.tick) continue;
     const dx = t.x - x;
     if (dx < 0) left = Math.max(left, dx + t.r + 12);
     else right = Math.min(right, dx - t.r - 12);
   }
   let previous = 0;
   for (let i = 0; i <= phase; i++) {
-    const options: number[] = [];
-    for (let dx = -440; dx <= 440; dx += 20) {
-      const travel = Math.abs(dx - previous);
-      if (
-        dx >= left &&
-        dx <= right &&
-        travel >= (i === 0 ? 60 : 120) &&
-        travel <= (i === 0 ? 340 : 300)
-      )
-        options.push(dx);
+    // Give each available third of the rail an equal chance, even if
+    // the middle contains more candidates. Two inner traps still leave
+    // [-140,140], enough for a 120 px step from any legal opening.
+    const bands: number[][] = [[], [], []];
+    const limit = i === 0 ? reach : stride;
+    for (let dx = previous - limit; dx <= previous + limit; dx += 20) {
+      if (dx < left || dx > right || Math.abs(dx - previous) < (i ? 120 : 60))
+        continue;
+      bands[dx < -edge / 3 ? 0 : dx > edge / 3 ? 2 : 1].push(dx);
     }
-    // Even two inner traps leave [-140,140] available on both fields.
-    const direction = random(w, "combat", 2) ? 1 : -1;
-    const offset = options[random(w, "combat", options.length)] ?? 0;
+    const available = bands.filter((band) => band.length);
+    // Keep four combat draws per ring as in R3 so later attacks retain
+    // their seeded sequence. Each candidate has two possible spins.
+    const turn = (80 + random(w, "combat", 41)) / 100;
+    const choices = available[random(w, "combat", available.length)];
+    const pick = random(w, "combat", choices.length * 2);
+    const offset = choices[Math.floor(pick / 2)];
+    const gap = Math.atan2(offset, RAIL + 40 - emitterY);
+    // For long first moves, rotate out toward the chosen flank. Otherwise
+    // allow either spin when both tips are visible from the start.
+    const half = phase === 2 ? 0.235 : 0.26;
+    const sign = pick % 2 ? 1 : -1;
+    const direction =
+      (!i && Math.abs(offset) > (wide ? 260 : 200)) ||
+      Math.abs(gap + sign * turn) + half >= Math.PI / 2
+        ? -Math.sign(offset)
+        : sign;
     previous = offset;
     const start = w.tick + 42 + i * spacing;
     const land =
@@ -194,10 +220,10 @@ export function rings(w: World, x: number, phase: number) {
       land,
       speed,
       end: start + Math.ceil((far + ringWidth) / speed) + 1,
-      gap: Math.atan2(offset, RAIL + 40 - emitterY),
-      drift: direction * (0.8 + random(w, "combat", 41) / 100),
+      gap,
+      drift: direction * turn,
       curve: (random(w, "combat", 41) - 40) / 100,
-      half: phase === 2 ? 0.235 : 0.26,
+      half,
     });
   }
   emit(w, "charge", x, emitterY);

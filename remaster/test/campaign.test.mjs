@@ -57,7 +57,7 @@ test("all enrage signals fire once per threshold", () => {
   for (const [l, points] of [
     [1, [18]],
     [2, [18]],
-    [3, [70, 30]],
+    [3, [84, 36]],
     [4, [112, 75, 37]],
   ]) {
     const w = practice(l),
@@ -196,14 +196,14 @@ test("Sweeper phase budgets and openings persist through a return", () => {
   const w = practice(3),
     b = w.boss;
   w.player.grace = 5000;
-  hit(w, CENTER, 197, 30);
+  hit(w, CENTER, 197, 36);
   let high = 0;
   for (let i = 0; i < 520; i++) {
     step(w);
     high = Math.max(high, w.traps.length);
   }
   assert.equal(high, 1);
-  hit(w, b.x, 197, 40);
+  hit(w, b.x, 197, 48);
   let waves = 0;
   for (let i = 0; i < 3700; i++) {
     step(w);

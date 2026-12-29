@@ -418,6 +418,9 @@ function aimedFire(w: World, e: Enemy) {
     (sniper ? 155 : e.protected && w.boss?.phase ? 65 : 84) * w.rules.interval,
   );
 }
+// The forward gun is fixed to the rusher's centerline. Its lip meets
+// the back of the new 18 px shell before the barrel kicks back.
+export const armedMuzzle = 69;
 export function enemyStep(w: World) {
   const haste = powered(w, "accelerator") ? 1.25 : 1;
   const escortWard = powered(w, "escort");
@@ -480,8 +483,17 @@ export function enemyStep(w: World) {
       e.guarded = f === "guard" && e.age % 136 >= 65 && e.age % 136 < 117;
       e.y += v * speed;
       if (f === "armed" && !e.delay && e.y >= 0 && e.y + 70 < RAIL - 155) {
-        projectile(w, "ball", e.x, e.y + 69, 16, 18, 6 * w.rules.speed, 10);
-        emit(w, "gun", e.x, e.y + 69);
+        projectile(
+          w,
+          "ball",
+          e.x,
+          e.y + armedMuzzle,
+          16,
+          18,
+          6 * w.rules.speed,
+          10,
+        );
+        emit(w, "gun", e.x, e.y + armedMuzzle);
         e.recoil = 10;
         e.delay = Math.round(90 * w.rules.interval);
       }
