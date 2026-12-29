@@ -2,7 +2,7 @@
 
 **Updated 2026-12-29, Yerevan.** The separate creative design discussion is complete enough to implement. [CAMPAIGN_SPEC.md](CAMPAIGN_SPEC.md) is authoritative. Historical behavior and experimental findings remain in the preserved branch and research. The [playable alpha](remaster/README.md) now provides a first pass at the delegated details below.
 
-## Pre-IV R3 owner review
+## Pre-IV R4 final polish (pending implementation)\n\n[PRE_IV_FINAL_POLISH.md](PRE_IV_FINAL_POLISH.md) records the next four owner-directed changes: dense filled hexagons on Twin Coils' charge-dependent shield; varied physical Sweeper ring origins and crossings; armed runner redesigned as a rusher with a cannon without behavior changes; Sweeper hull 120 (84/36 enrages). No other I–III changes requested. Keep implementation narrow and testing minimal. The Level IV design discussion may begin now; authored IV–V work awaits its agreed handoff. Further early-campaign tuning should be driven by concrete human playtest findings.\n\n## Pre-IV R3 owner review
 
 The owner has played [Foundry R2](remaster/PRE_IV_REVIEW.md); Twin Coils should be easier, Sweeper remains too weak. [PRE_IV_TUNING_R3.md](PRE_IV_TUNING_R3.md) is implemented in [Foundry R3](remaster/PRE_IV_R3_REVIEW.md). Review the ±76 px break, the −0.40 to 0 spin curve for Compact clearance, the 36-tick trap charge and the two capacitor latches. These remain trials.
 
